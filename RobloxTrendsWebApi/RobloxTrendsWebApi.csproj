@@ -4,10 +4,21 @@
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>Roblox.Trends.Api</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10"/>
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />
+        <!-- Pin the patched 2.x dependency for GHSA-v5pm-xwqc-g5wc. -->
+        <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../src/Roblox.Trends.Application/Roblox.Trends.Application.csproj" />
+        <ProjectReference Include="..\src\Roblox.Trends.Infrastructure.Analysis\Roblox.Trends.Infrastructure.Analysis.csproj" />
+        <ProjectReference Include="..\src\Roblox.Trends.Infrastructure.Sources\Roblox.Trends.Infrastructure.Sources.csproj" />
+        <ProjectReference Include="..\src\Roblox.Trends.Infrastructure.Cache\Roblox.Trends.Infrastructure.Cache.csproj" />
+        <ProjectReference Include="..\src\Roblox.Trends.Infrastructure.GoogleDrive\Roblox.Trends.Infrastructure.GoogleDrive.csproj" />
     </ItemGroup>
 
 </Project>

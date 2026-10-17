@@ -1,6 +1,107 @@
-@RobloxTrendsWebApi_HostAddress = http://localhost:5167
+@baseUrl = http://127.0.0.1:5167
+@universeId = 994732206
+@jobId = 00000000-0000-0000-0000-000000000001
+@snapshotId = 00000000-0000-0000-0000-000000000001
+@searchImportId = 00000000-0000-0000-0000-000000000002
 
-GET {{RobloxTrendsWebApi_HostAddress}}/weatherforecast/
-Accept: application/json
+GET {{baseUrl}}/health/ready
 
-###
+### Supported capabilities and current access configuration
+GET {{baseUrl}}/api/v1/sources
+
+### Request a real Roblox collection; save the returned jobId
+POST {{baseUrl}}/api/v1/games/{{universeId}}/collections
+
+### A separate collection worker processes the durable job
+GET {{baseUrl}}/api/v1/collection/jobs/{{jobId}}
+
+### Server-side pagination
+GET {{baseUrl}}/api/v1/games?page=1&pageSize=25
+
+### Metadata and factual observation summaries
+GET {{baseUrl}}/api/v1/games/{{universeId}}
+
+### A separate analysis worker creates an explainable snapshot
+POST {{baseUrl}}/api/v1/analysis/jobs
+Content-Type: application/json
+
+{
+  "periodPreset": "7d",
+  "sourceIds": ["roblox"],
+  "regions": [],
+  "languages": [],
+  "filters": { "universeIds": [994732206], "mechanic": null, "theme": null },
+  "priority": "normal"
+}
+
+### Analyze one explicitly selected Google Trends import; replace searchImportId with an imported batch ID
+POST {{baseUrl}}/api/v1/analysis/jobs
+Content-Type: application/json
+
+{
+  "periodPreset": "7d",
+  "sourceIds": ["roblox", "youtube", "google_trends"],
+  "regions": [],
+  "languages": [],
+  "filters": { "universeIds": [], "mechanic": null, "theme": null },
+  "priority": "normal",
+  "googleTrendsImportId": "{{searchImportId}}"
+}
+
+### Read the job status to get snapshotId
+GET {{baseUrl}}/api/v1/analysis/jobs/{{jobId}}
+
+### Immutable result with explanations and nullable scores
+GET {{baseUrl}}/api/v1/snapshots/{{snapshotId}}
+
+### Requires GoogleDrive credentials on the backend; no browser OAuth flow
+POST {{baseUrl}}/api/v1/reports/{{snapshotId}}/exports/google-drive?format=json
+
+### Export status returns a URL or a diagnostic error
+GET {{baseUrl}}/api/v1/exports/{{jobId}}
+
+### Saved content IDs for linking (use id, not the external Video ID)
+GET {{baseUrl}}/api/v1/content?sourceId=youtube&page=1&pageSize=25
+
+### Replace contentId with a saved content GUID and classificationId with a returned suggestion ID
+@contentId = 00000000-0000-0000-0000-000000000001
+@classificationId = 00000000-0000-0000-0000-000000000001
+
+### Produce suggestions only; rules are explicit and never automatically accepted
+POST {{baseUrl}}/api/v1/classifications/suggestions
+Content-Type: application/json
+
+{
+  "universeIds": [{{universeId}}],
+  "externalEntityIds": ["{{contentId}}"],
+  "labelRules": []
+}
+
+### Review suggested evidence before sending a decision
+GET {{baseUrl}}/api/v1/classifications/suggestions?status=suggested&page=1&pageSize=25
+
+### Manual label proposal: replace example label and reason with researched values
+POST {{baseUrl}}/api/v1/classifications/proposals
+Content-Type: application/json
+
+{
+  "targetKind": "game",
+  "targetId": "{{universeId}}",
+  "labelType": "mechanic",
+  "labelValue": "replace-with-reviewed-label",
+  "reason": "Replace with the research evidence for this label"
+}
+
+### Accept only after inspecting the returned evidence; reject is also supported
+POST {{baseUrl}}/api/v1/classifications/{{classificationId}}/review
+Content-Type: application/json
+
+{
+  "decision": "accept",
+  "expectedStatus": "suggested",
+  "reviewer": "Researcher",
+  "note": "Checked the evidence"
+}
+
+### Published related videos and labels
+GET {{baseUrl}}/api/v1/games/{{universeId}}

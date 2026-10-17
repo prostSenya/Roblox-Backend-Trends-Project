@@ -1,0 +1,178 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Roblox.Trends.Application.Jobs;
+using Roblox.Trends.Application.Discovery;
+using Roblox.Trends.Application.Persistence;
+using Roblox.Trends.Infrastructure.Analysis;
+using Roblox.Trends.Infrastructure.GoogleDrive;
+using Roblox.Trends.Infrastructure.Persistence;
+
+namespace Roblox.Trends.Worker;
+
+public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings settings, TimeProvider clock, ILogger<TrendWorker> logger) : BackgroundService
+{
+	private const int CleanupBatchSize = 500;
+	private const int MaximumCleanupPasses = 100;
+	private static readonly JsonSerializerOptions s_jsonOptions = new(JsonSerializerDefaults.Web);
+	private readonly string _owner = $"{Environment.MachineName}:{Environment.ProcessId}:{Guid.NewGuid():N}";
+
+	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+	{
+		logger.LogInformation("Worker role {Role}, source {SourceId}, owner {Owner} started", settings.Role, settings.SourceId, _owner);
+		while (stoppingToken.IsCancellationRequested == false)
+		{
+			try
+			{
+				await using var scope = scopes.CreateAsyncScope();
+				if (settings.Role == "cleanup")
+				{
+					var cleanup = scope.ServiceProvider.GetRequiredService<IRetentionCleanup>();
+					var totalDeleted = 0;
+					var moreExpiredRows = false;
+					for (var pass = 0; pass < MaximumCleanupPasses; pass++)
+					{
+						var deleted = await cleanup.DeleteExpiredAsync(CleanupBatchSize, stoppingToken);
+						totalDeleted += deleted.Values.Sum();
+						moreExpiredRows = deleted.Values.Any(count => count >= CleanupBatchSize);
+						if (moreExpiredRows == false)
+						{
+							break;
+						}
+					}
+					logger.LogInformation("Retention cleanup removed {RowCount} rows; backlog may remain {Backlog}", totalDeleted, moreExpiredRows);
+					await Task.Delay(moreExpiredRows ? TimeSpan.FromSeconds(1) : TimeSpan.FromMinutes(1), clock, stoppingToken);
+				}
+				else if (settings.Role == "scheduler")
+				{
+					await ScheduleAsync(scope.ServiceProvider.GetRequiredService<TrendsDbContext>(), scope.ServiceProvider.GetRequiredService<IJobQueue>(), stoppingToken);
+					await Task.Delay(settings.ScheduleInterval, clock, stoppingToken);
+				}
+				else
+				{
+					var queue = scope.ServiceProvider.GetRequiredService<IJobQueue>();
+					var jobTypes = settings.Role == "collection" ? new[] { "collection", "source_collection", RobloxDiscoveryJobs.JobType } : new[] { settings.Role };
+					var lease = await queue.ClaimAsync(jobTypes, settings.Role == "collection" ? settings.SourceId : null, _owner, settings.LeaseDuration, stoppingToken);
+					if (lease is null)
+					{
+						await Task.Delay(settings.PollInterval, clock, stoppingToken);
+						continue;
+					}
+
+					await ExecuteJobAsync(scope.ServiceProvider, queue, lease, stoppingToken);
+				}
+			}
+			catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+			{
+				break;
+			}
+			catch (Exception exception)
+			{
+				logger.LogError(exception, "Worker role {Role} encountered an execution error", settings.Role);
+				await Task.Delay(TimeSpan.FromSeconds(10), clock, stoppingToken);
+			}
+		}
+	}
+
+	private async Task ExecuteJobAsync(IServiceProvider scope, IJobQueue queue, JobLease lease, CancellationToken stoppingToken)
+	{
+		using var heartbeatStop = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+		using var operation = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+		var heartbeat = RenewLeaseAsync(lease, operation, heartbeatStop.Token);
+		try
+		{
+			var completed = settings.Role switch
+			{
+				"collection" when lease.JobType == RobloxDiscoveryJobs.JobType => await scope.GetRequiredService<RobloxDiscoveryJobHandler>().ExecuteAsync(lease, operation.Token),
+				"collection" when lease.JobType == "source_collection" => await scope.GetRequiredService<ExternalCollectionJobHandler>().ExecuteAsync(lease, operation.Token),
+				"collection" => await scope.GetRequiredService<CollectionJobHandler>().ExecuteAsync(lease, operation.Token),
+				"analysis" => await scope.GetRequiredService<AnalysisJobHandler>().ExecuteAsync(lease, operation.Token),
+				"export" => await scope.GetRequiredService<GoogleDriveExportHandler>().ExecuteAsync(lease, operation.Token),
+				_ => throw new InvalidOperationException("Unsupported job worker role.")
+			};
+			logger.LogInformation("Job {JobId} attempt {Attempt} completed with ownership {Owned}", lease.JobId, lease.AttemptCount, completed);
+		}
+		catch (OperationCanceledException) when (operation.IsCancellationRequested)
+		{
+			logger.LogInformation("Job {JobId} interrupted; its lease allows recovery", lease.JobId);
+		}
+		catch (Exception exception)
+		{
+			var code = exception is JobExecutionException execution ? execution.Code : SafeCode(exception);
+			var retryable = exception is JobExecutionException expected ? expected.Retryable : exception is not (ArgumentException or JsonException);
+			await queue.FailOrRetryAsync(lease.JobId, lease.LeaseToken, code, retryable,
+				TimeSpan.FromSeconds(Math.Min(300, Math.Pow(2, lease.AttemptCount) * 5)), stoppingToken);
+			logger.LogWarning("Job {JobId} attempt {Attempt} ended with {ErrorCode}; retryable {Retryable}", lease.JobId, lease.AttemptCount, code, retryable);
+		}
+		finally
+		{
+			await heartbeatStop.CancelAsync();
+			try
+			{
+				await heartbeat;
+			}
+			catch (OperationCanceledException) when (heartbeatStop.IsCancellationRequested)
+			{
+			}
+		}
+	}
+
+	private async Task RenewLeaseAsync(JobLease lease, CancellationTokenSource operation, CancellationToken cancellationToken)
+	{
+		try
+		{
+			while (cancellationToken.IsCancellationRequested == false)
+			{
+				await Task.Delay(TimeSpan.FromSeconds(30), clock, cancellationToken);
+				await using var scope = scopes.CreateAsyncScope();
+				if (await scope.ServiceProvider.GetRequiredService<IJobQueue>().RenewAsync(lease.JobId, lease.LeaseToken, settings.LeaseDuration, null, cancellationToken) == false)
+				{
+					await operation.CancelAsync();
+					return;
+				}
+			}
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+		}
+		catch (Exception exception)
+		{
+			logger.LogWarning(exception, "Unable to renew lease for {JobId}", lease.JobId);
+			await operation.CancelAsync();
+		}
+	}
+
+	private async Task ScheduleAsync(TrendsDbContext db, IJobQueue queue, CancellationToken cancellationToken)
+	{
+		var slot = clock.GetUtcNow().ToUnixTimeSeconds() / (long)settings.ScheduleInterval.TotalSeconds;
+		long lastUniverseId = 0;
+		var scheduledCount = 0;
+		while (cancellationToken.IsCancellationRequested == false)
+		{
+			var trackedIds = await db.Games.Select(game => game.UniverseId)
+				.Union(db.GameObservations.Select(observation => observation.UniverseId))
+				.Where(id => id > lastUniverseId).Distinct().OrderBy(id => id).Take(1000).ToArrayAsync(cancellationToken);
+			if (trackedIds.Length == 0)
+			{
+				break;
+			}
+			foreach (var universeId in trackedIds)
+			{
+				var identity = SHA256.HashData(Encoding.UTF8.GetBytes($"collection:roblox:{universeId}:{slot}"));
+				var jobId = new Guid(identity.AsSpan(0, 16));
+				await queue.EnqueueAsync(new JobRequest("collection", JsonSerializer.Serialize(new CollectionJobPayload(universeId), s_jsonOptions), "roblox", JobId: jobId), cancellationToken);
+			}
+			lastUniverseId = trackedIds[^1];
+			scheduledCount += trackedIds.Length;
+		}
+		logger.LogInformation("Scheduler ensured {JobCount} Roblox collection jobs for slot {Slot}", scheduledCount, slot);
+	}
+
+	private static string SafeCode(Exception exception) => exception.Message is
+		"analysis_game_capacity_exceeded" or "analysis_observation_capacity_exceeded" or "analysis_inputs_expired"
+		? exception.Message : "job_execution_failed";
+}

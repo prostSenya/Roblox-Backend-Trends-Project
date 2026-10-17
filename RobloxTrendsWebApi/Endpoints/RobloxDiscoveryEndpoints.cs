@@ -1,0 +1,42 @@
+using Roblox.Trends.Api.Foundation;
+using Roblox.Trends.Application;
+using Roblox.Trends.Application.Catalog;
+using Roblox.Trends.Application.Discovery;
+using Roblox.Trends.Contracts;
+
+namespace Roblox.Trends.Api.Endpoints;
+
+internal static class RobloxDiscoveryEndpoints
+{
+	public static IEndpointRouteBuilder MapRobloxDiscoveryEndpoints(this IEndpointRouteBuilder app)
+	{
+		var api = app.MapGroup("/api/v1/roblox/discovery").WithTags("Roblox discovery");
+		api.MapPost("/jobs", CreateAsync).WithName("CreateRobloxDiscoveryJob")
+			.Produces<JobAcceptedDto>(202).ProducesProblem(503);
+		api.MapGet("/jobs/{jobId:guid}", async (Guid jobId, IRobloxDiscoveryJobs jobs, CancellationToken token) =>
+			BackendHttpResults.From(await jobs.GetStatusAsync(jobId, token))).WithName("GetRobloxDiscoveryJob")
+			.Produces<RobloxDiscoveryJobStatusDto>().ProducesProblem(404).ProducesProblem(503);
+		api.MapGet("/runs/{runId:guid}", async (Guid runId, IRobloxDiscoveryJobs jobs, CancellationToken token) =>
+			BackendHttpResults.From(await jobs.GetRunAsync(runId, token))).WithName("GetRobloxDiscoveryRun")
+			.Produces<RobloxDiscoveryRunDto>().ProducesProblem(404).ProducesProblem(503);
+		api.MapGet("/runs", ListAsync).WithName("GetRobloxDiscoveryRuns")
+			.Produces<PagedResult<RobloxDiscoveryRunSummaryDto>>().ProducesValidationProblem().ProducesProblem(503);
+		return app;
+	}
+
+	private static async Task<IResult> CreateAsync(IRobloxDiscoveryJobs jobs, CancellationToken cancellationToken)
+	{
+		BackendResult<JobAcceptedDto> result = await jobs.CreateAsync(cancellationToken);
+		return result.Kind == BackendResultKind.Success
+			? Results.Accepted($"/api/v1/roblox/discovery/jobs/{result.Value!.JobId:D}", result.Value)
+			: BackendHttpResults.From(result);
+	}
+
+	private static async Task<IResult> ListAsync(int? page, int? pageSize, IRobloxDiscoveryJobs jobs, CancellationToken cancellationToken)
+	{
+		var query = new PageQuery(page ?? 1, pageSize ?? 25);
+		return query.IsValid
+			? BackendHttpResults.From(await jobs.ListRunsAsync(query, cancellationToken))
+			: BackendHttpResults.Invalid("pagination", "Use page >= 1 and pageSize between 1 and 100.");
+	}
+}

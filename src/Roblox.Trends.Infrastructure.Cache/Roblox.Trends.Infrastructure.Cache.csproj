@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../Roblox.Trends.Application/Roblox.Trends.Application.csproj" />
+		<ProjectReference Include="../Roblox.Trends.Infrastructure.Persistence/Roblox.Trends.Infrastructure.Persistence.csproj" />
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+		<PackageReference Include="StackExchange.Redis" Version="3.4.5" />
+	</ItemGroup>
+
+</Project>

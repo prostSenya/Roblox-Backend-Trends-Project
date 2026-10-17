@@ -1,0 +1,173 @@
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Roblox.Trends.Infrastructure.Persistence.Entities;
+
+namespace Roblox.Trends.Infrastructure.Persistence;
+
+public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, TimeProvider timeProvider) : DbContext(options)
+{
+	public DateTime RetentionNowUtc => timeProvider.GetUtcNow().UtcDateTime;
+	public DbSet<GameRow> Games => Set<GameRow>();
+	public DbSet<GameObservationRow> GameObservations => Set<GameObservationRow>();
+	public DbSet<ExternalEntityRow> ExternalEntities => Set<ExternalEntityRow>();
+	public DbSet<ExternalObservationRow> ExternalObservations => Set<ExternalObservationRow>();
+	public DbSet<ClassificationRow> Classifications => Set<ClassificationRow>();
+	public DbSet<AnalysisSnapshotRow> AnalysisSnapshots => Set<AnalysisSnapshotRow>();
+	public DbSet<SnapshotResultRow> SnapshotRows => Set<SnapshotResultRow>();
+	public DbSet<JobRow> Jobs => Set<JobRow>();
+	public DbSet<ExportJobRow> ExportJobs => Set<ExportJobRow>();
+	public DbSet<NoteRow> Notes => Set<NoteRow>();
+	public DbSet<SearchImportRow> SearchImports => Set<SearchImportRow>();
+	public DbSet<RobloxDiscoveryRunRow> RobloxDiscoveryRuns => Set<RobloxDiscoveryRunRow>();
+
+	public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => SaveChangesAsync(true, cancellationToken);
+
+	public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+	{
+		PrepareRetention();
+		if (ChangeTracker.Entries<SearchImportRow>().Any(entry => entry.State == EntityState.Modified)
+			|| ChangeTracker.Entries<RobloxDiscoveryRunRow>().Any(entry => entry.State == EntityState.Modified))
+		{
+			throw new InvalidOperationException("Search imports and discovery runs are immutable.");
+		}
+		foreach (var entry in ChangeTracker.Entries<SnapshotResultRow>().Where(entry => entry.State == EntityState.Added))
+		{
+			var parent = AnalysisSnapshots.Local.FirstOrDefault(row => row.SnapshotId == entry.Entity.SnapshotId)
+				?? await AnalysisSnapshots.IgnoreQueryFilters().SingleAsync(row => row.SnapshotId == entry.Entity.SnapshotId, cancellationToken);
+			entry.Entity.ExpiresAtUtc = new[] { entry.Entity.ExpiresAtUtc, parent.ExpiresAtUtc }.Min();
+		}
+
+		foreach (var entry in ChangeTracker.Entries<ExportJobRow>().Where(entry => entry.State == EntityState.Added))
+		{
+			var parent = Jobs.Local.FirstOrDefault(row => row.JobId == entry.Entity.JobId)
+				?? await Jobs.IgnoreQueryFilters().SingleAsync(row => row.JobId == entry.Entity.JobId, cancellationToken);
+			entry.Entity.ExpiresAtUtc = new[] { entry.Entity.ExpiresAtUtc, parent.ExpiresAtUtc }.Min();
+		}
+
+		return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+	}
+
+	public override int SaveChanges(bool acceptAllChangesOnSuccess)
+	{
+		throw new NotSupportedException("Use SaveChangesAsync so retention and owned-row expiry are validated.");
+	}
+
+	protected override void OnModelCreating(ModelBuilder modelBuilder)
+	{
+		modelBuilder.Ignore<RetainedRow>();
+		modelBuilder.Ignore<ObservationRow>();
+		Configure(modelBuilder.Entity<GameRow>(), "games").HasKey(row => row.UniverseId);
+		ConfigureObservation(Configure(modelBuilder.Entity<GameObservationRow>(), "game_observations"));
+		ConfigureObservation(Configure(modelBuilder.Entity<ExternalObservationRow>(), "external_observations"));
+		Configure(modelBuilder.Entity<ExternalEntityRow>(), "external_entities").HasKey(row => row.Id);
+		Configure(modelBuilder.Entity<ClassificationRow>(), "classifications").HasKey(row => row.Id);
+		Configure(modelBuilder.Entity<AnalysisSnapshotRow>(), "analysis_snapshots").HasKey(row => row.SnapshotId);
+		Configure(modelBuilder.Entity<SnapshotResultRow>(), "snapshot_rows").HasKey(row => row.Id);
+		Configure(modelBuilder.Entity<JobRow>(), "jobs").HasKey(row => row.JobId);
+		Configure(modelBuilder.Entity<ExportJobRow>(), "export_jobs").HasKey(row => row.JobId);
+		Configure(modelBuilder.Entity<NoteRow>(), "notes").HasKey(row => row.Id);
+		Configure(modelBuilder.Entity<SearchImportRow>(), "search_imports").HasKey(row => row.Id);
+		Configure(modelBuilder.Entity<RobloxDiscoveryRunRow>(), "roblox_discovery_runs").HasKey(row => row.Id);
+		modelBuilder.Entity<RobloxDiscoveryRunRow>().Property(row => row.Status).HasMaxLength(32);
+		modelBuilder.Entity<RobloxDiscoveryRunRow>().Property(row => row.ContentJson).HasColumnType("jsonb");
+		modelBuilder.Entity<RobloxDiscoveryRunRow>().HasIndex(row => new { row.CompletedAtUtc, row.Id });
+		modelBuilder.Entity<RobloxDiscoveryRunRow>().ToTable("roblox_discovery_runs", table =>
+		{
+			table.HasCheckConstraint("ck_roblox_discovery_runs_bounds", "unique_game_count BETWEEN 0 AND 2000 AND octet_length(content_json::text) <= 2097152 AND started_at_utc <= completed_at_utc");
+			table.HasCheckConstraint("ck_roblox_discovery_runs_status", "status IN ('completed', 'partial', 'unavailable')");
+		});
+		modelBuilder.Entity<SearchImportRow>().Property(row => row.PayloadHash).HasMaxLength(64);
+		modelBuilder.Entity<SearchImportRow>().Property(row => row.ContextHash).HasMaxLength(64);
+		modelBuilder.Entity<SearchImportRow>().Property(row => row.RawCsvSha256).HasMaxLength(64);
+		modelBuilder.Entity<SearchImportRow>().Property(row => row.ContentJson).HasColumnType("jsonb");
+		modelBuilder.Entity<SearchImportRow>().HasIndex(row => new { row.PersistedAtUtc, row.Id });
+		modelBuilder.Entity<SearchImportRow>().ToTable("search_imports", table =>
+		{
+			table.HasCheckConstraint("ck_search_imports_bounds", "series_count BETWEEN 1 AND 8 AND point_count BETWEEN 1 AND 360 AND octet_length(raw_csv) <= 65536");
+			table.HasCheckConstraint("ck_search_imports_hashes", "payload_hash ~ '^[A-Fa-f0-9]{64}$' AND context_hash ~ '^[A-Fa-f0-9]{64}$' AND raw_csv_sha256 ~ '^[A-Fa-f0-9]{64}$'");
+		});
+		modelBuilder.Entity<SnapshotResultRow>().HasOne<AnalysisSnapshotRow>().WithMany().HasForeignKey(row => row.SnapshotId).OnDelete(DeleteBehavior.Cascade);
+		modelBuilder.Entity<ExportJobRow>().HasOne<JobRow>().WithOne().HasForeignKey<ExportJobRow>(row => row.JobId).OnDelete(DeleteBehavior.Cascade);
+		modelBuilder.Entity<ExternalEntityRow>().HasIndex(row => new { row.SourceId, row.EntityKind, row.ExternalEntityId }).IsUnique();
+		modelBuilder.Entity<ExternalEntityRow>().Property(row => row.ChannelId).HasMaxLength(128);
+		modelBuilder.Entity<ExternalEntityRow>().Property(row => row.MetadataProvenance).HasMaxLength(2048);
+		modelBuilder.Entity<GameRow>().HasIndex(row => new { row.Name, row.UniverseId });
+		modelBuilder.Entity<GameObservationRow>().HasIndex(row => new { row.UniverseId, row.MetricKey, row.ObservedAtUtc, row.Id });
+		modelBuilder.Entity<ExternalObservationRow>().HasIndex(row => new { row.EntityId, row.MetricKey, row.ObservedAtUtc, row.Id });
+		modelBuilder.Entity<ClassificationRow>().HasIndex(row => new { row.TargetKind, row.TargetId, row.LabelType, row.Id });
+		modelBuilder.Entity<ClassificationRow>().HasIndex(row => new { row.Status, row.TargetKind, row.TargetId, row.Id });
+		modelBuilder.Entity<ClassificationRow>().Property(row => row.Status).HasDefaultValue("accepted");
+		modelBuilder.Entity<ClassificationRow>().Property(row => row.EvidenceJson).HasColumnType("jsonb");
+		modelBuilder.Entity<ClassificationRow>().ToTable("classifications", table =>
+			table.HasCheckConstraint("ck_classifications_status", "status IN ('suggested', 'accepted', 'rejected')"));
+		modelBuilder.Entity<NoteRow>().HasIndex(row => new { row.TargetKind, row.TargetId, row.CreatedAtUtc, row.Id });
+		modelBuilder.Entity<JobRow>().HasIndex(row => new { row.JobType, row.SourceId, row.Status, row.AvailableAtUtc, row.Priority, row.JobId });
+		modelBuilder.Entity<JobRow>().HasIndex(row => new { row.Status, row.LeaseUntilUtc });
+		modelBuilder.Entity<JobRow>().Property(row => row.PayloadJson).HasColumnType("jsonb");
+		modelBuilder.Entity<JobRow>().Property(row => row.CheckpointJson).HasColumnType("jsonb");
+		modelBuilder.Entity<AnalysisSnapshotRow>().Property(row => row.GamesJson).HasColumnType("jsonb");
+		modelBuilder.Entity<AnalysisSnapshotRow>().Property(row => row.InputsJson).HasColumnType("jsonb");
+		modelBuilder.Entity<JobRow>().ToTable("jobs", table =>
+		{
+			table.HasCheckConstraint("ck_jobs_status", "status IN ('queued', 'running', 'completed', 'failed')");
+			table.HasCheckConstraint("ck_jobs_attempts", "max_attempts BETWEEN 1 AND 100 AND attempt_count BETWEEN 0 AND max_attempts");
+		});
+
+		foreach (var entity in modelBuilder.Model.GetEntityTypes())
+		{
+			foreach (var property in entity.GetProperties())
+			{
+				property.SetColumnName(ToSnakeCase(property.Name));
+				if (property.ClrType == typeof(decimal) || property.ClrType == typeof(decimal?))
+				{
+					property.SetColumnType("numeric");
+				}
+			}
+		}
+	}
+
+	private static string ToSnakeCase(string name) => Regex.Replace(name, "([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant();
+
+	private static void ConfigureObservation<T>(EntityTypeBuilder<T> entity) where T : ObservationRow
+	{
+		entity.HasKey(row => row.Id);
+		entity.HasIndex(row => row.SemanticKey).IsUnique();
+		entity.Property(row => row.SemanticKey).HasMaxLength(64);
+		entity.Property(row => row.PayloadHash).HasMaxLength(64);
+		entity.ToTable(table => table.HasCheckConstraint($"ck_{entity.Metadata.GetTableName()}_window", "window_start_utc <= window_end_utc"));
+	}
+
+	private EntityTypeBuilder<T> Configure<T>(EntityTypeBuilder<T> entity, string tableName) where T : RetainedRow
+	{
+		entity.HasBaseType((Type?)null);
+		entity.ToTable(tableName, table => table.HasCheckConstraint($"ck_{tableName}_retention", "expires_at_utc > persisted_at_utc AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'"));
+		entity.HasQueryFilter(row => row.ExpiresAtUtc > RetentionNowUtc);
+		entity.HasIndex(row => row.ExpiresAtUtc);
+		return entity;
+	}
+
+	private void PrepareRetention()
+	{
+		var now = RetentionNowUtc;
+		foreach (var entry in ChangeTracker.Entries<RetainedRow>())
+		{
+			if (entry.State == EntityState.Added)
+			{
+				if (entry.Entity.PersistedAtUtc == default)
+				{
+					entry.Entity.PersistedAtUtc = now;
+				}
+				if (entry.Entity.ExpiresAtUtc == default)
+				{
+					entry.Entity.ExpiresAtUtc = entry.Entity.PersistedAtUtc.AddDays(45);
+				}
+			}
+			else if (entry.State == EntityState.Modified && (entry.Property(row => row.PersistedAtUtc).IsModified || entry.Property(row => row.ExpiresAtUtc).IsModified))
+			{
+				throw new InvalidOperationException("Retention timestamps are immutable.");
+			}
+		}
+	}
+}
+

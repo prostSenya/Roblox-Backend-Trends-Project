@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <ProjectReference Include="../Roblox.Trends.Adapters.Roblox/Roblox.Trends.Adapters.Roblox.csproj" />
+        <ProjectReference Include="../Roblox.Trends.Adapters.YouTube/Roblox.Trends.Adapters.YouTube.csproj" />
+        <ProjectReference Include="../Roblox.Trends.Adapters.TikTok/Roblox.Trends.Adapters.TikTok.csproj" />
+        <ProjectReference Include="../Roblox.Trends.Adapters.GoogleTrends/Roblox.Trends.Adapters.GoogleTrends.csproj" />
+        <ProjectReference Include="../Roblox.Trends.Adapters.Wordstat/Roblox.Trends.Adapters.Wordstat.csproj" />
+    </ItemGroup>
+</Project>

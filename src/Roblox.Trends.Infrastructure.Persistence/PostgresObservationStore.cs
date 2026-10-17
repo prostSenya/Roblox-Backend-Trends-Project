@@ -1,0 +1,161 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Roblox.Trends.Application.Persistence;
+using Roblox.Trends.Contracts;
+
+namespace Roblox.Trends.Infrastructure.Persistence;
+
+public sealed class PostgresObservationStore(TrendsDbContext db) : IObservationStore
+{
+	public async Task<IngestionResult> SaveAsync(GameMetadata? game, IReadOnlyList<ObservationDto> observations, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(observations);
+		if (observations.Count > 1000)
+		{
+			throw new ArgumentOutOfRangeException(nameof(observations));
+		}
+		foreach (var observation in observations)
+		{
+			Validate(observation);
+		}
+		await using var transaction = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(cancellationToken) : null;
+		if (game is not null)
+		{
+			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(game.UniverseId);
+			ValidateText(game.Name, nameof(game.Name), 512);
+			ValidateText(game.DeveloperName, nameof(game.DeveloperName), 512);
+			if (game.CreatedAtUtc is { Kind: not DateTimeKind.Utc })
+			{
+				throw new ArgumentException("Metadata dates must use UTC.", nameof(game));
+			}
+			await using var delete = await PostgresCommands.CreateAsync(db,
+				"DELETE FROM games WHERE universe_id = @id AND expires_at_utc <= statement_timestamp()", cancellationToken, ("id", game.UniverseId));
+			await delete.ExecuteNonQueryAsync(cancellationToken);
+			await using var upsert = await PostgresCommands.CreateAsync(db, """
+				INSERT INTO games (universe_id, root_place_id, name, developer_name, created_at_utc, first_seen_at_utc, persisted_at_utc, expires_at_utc)
+				VALUES (@id, @place::bigint, @name, @developer, @created::timestamptz, statement_timestamp(), statement_timestamp(), statement_timestamp() + INTERVAL '1080 hours')
+				ON CONFLICT (universe_id) DO UPDATE SET root_place_id = EXCLUDED.root_place_id, name = EXCLUDED.name,
+				    developer_name = EXCLUDED.developer_name, created_at_utc = EXCLUDED.created_at_utc
+				""", cancellationToken, ("id", game.UniverseId), ("place", game.RootPlaceId), ("name", game.Name),
+				("developer", game.DeveloperName), ("created", game.CreatedAtUtc));
+			await upsert.ExecuteNonQueryAsync(cancellationToken);
+		}
+
+		var inserted = 0;
+		var duplicates = 0;
+		var conflicts = new List<string>();
+		foreach (var observation in observations)
+		{
+			var semanticKey = Hash([observation.SourceId, observation.EntityKind, observation.ExternalEntityId, observation.MetricKey,
+				observation.UnitScale, Instant(observation.WindowStartUtc), Instant(observation.WindowEndUtc), Instant(observation.ObservedAtUtc), observation.Region, observation.Language]);
+			var payloadHash = Hash([semanticKey, observation.Value.ToString("G29", CultureInfo.InvariantCulture), observation.DataQuality,
+				observation.Provenance, observation.AdapterVersion]);
+			var isGame = observation.EntityKind == "game";
+			object entityId;
+			if (isGame)
+			{
+				if (long.TryParse(observation.ExternalEntityId, NumberStyles.None, CultureInfo.InvariantCulture, out var universeId) == false || universeId <= 0)
+				{
+					throw new ArgumentException("Game observations require a positive numeric Universe ID.", nameof(observations));
+				}
+				entityId = universeId;
+			}
+			else
+			{
+				entityId = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new[] { observation.SourceId, observation.EntityKind, observation.ExternalEntityId })))[..16]);
+				await using var entity = await PostgresCommands.CreateAsync(db, """
+					INSERT INTO external_entities (id, source_id, external_entity_id, entity_kind, title, persisted_at_utc, expires_at_utc)
+					VALUES (@id, @source, @external, @kind, '', statement_timestamp(), statement_timestamp() + INTERVAL '1080 hours')
+					ON CONFLICT (source_id, entity_kind, external_entity_id) DO NOTHING
+					""", cancellationToken, ("id", entityId), ("source", observation.SourceId), ("external", observation.ExternalEntityId), ("kind", observation.EntityKind));
+				await entity.ExecuteNonQueryAsync(cancellationToken);
+			}
+			var table = isGame ? "game_observations" : "external_observations";
+			var entityColumn = isGame ? "universe_id" : "entity_id";
+			await using var command = await PostgresCommands.CreateAsync(db, $"""
+				INSERT INTO {table} (id, {entityColumn}, semantic_key, payload_hash, source_id, external_entity_id, entity_kind,
+				    metric_key, value, unit_scale, window_start_utc, window_end_utc, observed_at_utc, collected_at_utc,
+				    region, language, data_quality, provenance, adapter_version, persisted_at_utc, expires_at_utc)
+				VALUES (@id, @entity, @key, @hash, @source, @external, @kind, @metric, @value, @unit, @start, @end,
+				    @observed, @collected, @region, @language, @quality, @provenance, @version, statement_timestamp(), statement_timestamp() + INTERVAL '1080 hours')
+				ON CONFLICT (semantic_key) DO NOTHING
+				""", cancellationToken, ("id", Guid.NewGuid()), ("entity", entityId), ("key", semanticKey), ("hash", payloadHash),
+				("source", observation.SourceId), ("external", observation.ExternalEntityId), ("kind", observation.EntityKind), ("metric", observation.MetricKey),
+				("value", observation.Value), ("unit", observation.UnitScale), ("start", observation.WindowStartUtc), ("end", observation.WindowEndUtc),
+				("observed", observation.ObservedAtUtc), ("collected", observation.CollectedAtUtc), ("region", observation.Region), ("language", observation.Language),
+				("quality", observation.DataQuality), ("provenance", observation.Provenance), ("version", observation.AdapterVersion));
+			if (await command.ExecuteNonQueryAsync(cancellationToken) == 1)
+			{
+				inserted++;
+				continue;
+			}
+			await using var read = await PostgresCommands.CreateAsync(db, $"SELECT payload_hash FROM {table} WHERE semantic_key = @key", cancellationToken, ("key", semanticKey));
+			if ((string?)await read.ExecuteScalarAsync(cancellationToken) == payloadHash)
+			{
+				duplicates++;
+			}
+			else
+			{
+				conflicts.Add(semanticKey);
+			}
+		}
+		if (transaction is not null)
+		{
+			await transaction.CommitAsync(cancellationToken);
+		}
+		return new(inserted, duplicates, conflicts);
+	}
+
+	public async Task<bool> SaveAndCompleteAsync(Guid jobId, Guid leaseToken, GameMetadata? game, IReadOnlyList<ObservationDto> observations, CancellationToken cancellationToken)
+	{
+		await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+		if (await JobFence.LockAsync(db, jobId, leaseToken, cancellationToken) == false)
+		{
+			return false;
+		}
+		var result = await SaveAsync(game, observations, cancellationToken);
+		if (result.ConflictKeys.Count > 0)
+		{
+			throw new InvalidOperationException("Observation identity conflicts with an existing payload.");
+		}
+		if (await new PostgresJobQueue(db).CompleteAsync(jobId, leaseToken, null, cancellationToken) == false)
+		{
+			return false;
+		}
+		await transaction.CommitAsync(cancellationToken);
+		return true;
+	}
+
+	private static string Instant(DateTime value) => (value.Ticks / 10).ToString(CultureInfo.InvariantCulture);
+	private static string Hash(string?[] values) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(values))));
+
+	private static void Validate(ObservationDto observation)
+	{
+		ArgumentNullException.ThrowIfNull(observation);
+		ValidateText(observation.SourceId, nameof(observation.SourceId), 64);
+		ValidateText(observation.ExternalEntityId, nameof(observation.ExternalEntityId), 256);
+		ValidateText(observation.EntityKind, nameof(observation.EntityKind), 64);
+		ValidateText(observation.MetricKey, nameof(observation.MetricKey), 128);
+		ValidateText(observation.UnitScale, nameof(observation.UnitScale), 128);
+		ValidateText(observation.DataQuality, nameof(observation.DataQuality), 128);
+		ValidateText(observation.Provenance, nameof(observation.Provenance), 8192);
+		ValidateText(observation.AdapterVersion, nameof(observation.AdapterVersion), 128);
+		if (new[] { observation.WindowStartUtc, observation.WindowEndUtc, observation.ObservedAtUtc, observation.CollectedAtUtc }.Any(time => time.Kind != DateTimeKind.Utc)
+			|| observation.WindowStartUtc > observation.WindowEndUtc || observation.Region?.Length > 64 || observation.Language?.Length > 64)
+		{
+			throw new ArgumentException("Observation dimensions and UTC measurement window must be valid.", nameof(observation));
+		}
+	}
+
+	private static void ValidateText(string value, string name, int maximum)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(value, name);
+		if (value.Length > maximum)
+		{
+			throw new ArgumentOutOfRangeException(name);
+		}
+	}
+}

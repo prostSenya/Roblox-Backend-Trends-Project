@@ -74,7 +74,7 @@ public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, T
 		modelBuilder.Entity<RobloxDiscoveryRunRow>().HasIndex(row => new { row.CompletedAtUtc, row.Id });
 		modelBuilder.Entity<RobloxDiscoveryRunRow>().ToTable("roblox_discovery_runs", table =>
 		{
-			table.HasCheckConstraint("ck_roblox_discovery_runs_bounds", "unique_game_count BETWEEN 0 AND 2000 AND octet_length(content_json::text) <= 2097152 AND started_at_utc <= completed_at_utc");
+			table.HasCheckConstraint("ck_roblox_discovery_runs_bounds", "unique_game_count BETWEEN 0 AND 2000 AND octet_length(content_json::text) <= 20971520 AND started_at_utc <= completed_at_utc");
 			table.HasCheckConstraint("ck_roblox_discovery_runs_status", "status IN ('completed', 'partial', 'unavailable')");
 		});
 		modelBuilder.Entity<SearchImportRow>().Property(row => row.PayloadHash).HasMaxLength(64);

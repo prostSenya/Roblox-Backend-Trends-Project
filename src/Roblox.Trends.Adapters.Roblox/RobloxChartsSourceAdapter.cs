@@ -45,6 +45,7 @@ public sealed class RobloxChartsSourceAdapter(HttpClient httpClient, TimeProvide
 			for (int attempt = 0; attempt < 3; attempt++)
 			{
 				using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
+				request.Options.Set(RobloxChartsRequestOptions.FailFastOnLongRateLimit, true);
 				using HttpResponseMessage response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, operation.Token);
 				if (response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500)
 				{
@@ -71,6 +72,7 @@ public sealed class RobloxChartsSourceAdapter(HttpClient httpClient, TimeProvide
 			}
 			return Failed("provider_unavailable");
 		}
+		catch (RobloxChartsRateLimitDeferredException) { return Failed("rate_limited"); }
 		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return Failed("provider_timeout"); }
 		catch (HttpRequestException) { return Failed("provider_network_error"); }
 		catch (IOException) { return Failed("provider_network_error"); }

@@ -1,3 +1,4 @@
+using Roblox.Trends.Adapters.Roblox;
 using System.Globalization;
 
 namespace Roblox.Trends.Infrastructure.Sources;
@@ -5,6 +6,7 @@ namespace Roblox.Trends.Infrastructure.Sources;
 public sealed class RobloxChartsRateLimitHandler(RobloxChartsThrottleState state, TimeProvider timeProvider)
 	: DelegatingHandler
 {
+	private static readonly TimeSpan s_maximumDiscoveryWait = TimeSpan.FromSeconds(5);
 	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
 	{
 		await state.Gate.WaitAsync(cancellationToken);
@@ -14,6 +16,13 @@ public sealed class RobloxChartsRateLimitHandler(RobloxChartsThrottleState state
 			{
 				var delay = state.NextAllowedUtc - timeProvider.GetUtcNow();
 				if (delay <= TimeSpan.Zero) break;
+				// Do not spend a 30-second chart request timeout waiting for a known 429 reset.
+				// No network request is sent; the adapter records rate_limited rather than provider_timeout.
+				if (delay > s_maximumDiscoveryWait
+					&& request.Options.TryGetValue(RobloxChartsRequestOptions.FailFastOnLongRateLimit, out bool failFast) && failFast)
+				{
+					throw new RobloxChartsRateLimitDeferredException();
+				}
 				// Task.Delay has a finite timer range. Long server deadlines remain intact across chunks.
 				await Task.Delay(delay > TimeSpan.FromDays(1) ? TimeSpan.FromDays(1) : delay, timeProvider, cancellationToken);
 			}

@@ -15,6 +15,13 @@ using Roblox.Trends.Infrastructure.Persistence;
 using Roblox.Trends.Infrastructure.Sources;
 
 var builder = WebApplication.CreateBuilder(args);
+// The packaged desktop edition exposes the local UI and API only on loopback.
+// Public hosting retains the production HTTPS pipeline and does not expose this UI.
+var localDesktop = builder.Configuration.GetValue<bool>("RobloxTrends:LocalDesktop");
+if (localDesktop)
+{
+	builder.WebHost.UseUrls("http://127.0.0.1:5167");
+}
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BackendExceptionHandler>();
@@ -55,9 +62,14 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || localDesktop)
 {
-	app.MapOpenApi();
+	// The bundled local diagnostic UI is available without exposing it on a public host.
+	app.UseStaticFiles();
+	if (app.Environment.IsDevelopment())
+	{
+		app.MapOpenApi();
+	}
 }
 else
 {

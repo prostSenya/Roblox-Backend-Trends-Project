@@ -632,3 +632,23 @@ BEGIN
 END $EF$;
 COMMIT;
 
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261018120000_RobloxChartsDiscoveryPayloadBound') THEN
+    ALTER TABLE roblox_discovery_runs DROP CONSTRAINT ck_roblox_discovery_runs_bounds;
+    ALTER TABLE roblox_discovery_runs ADD CONSTRAINT ck_roblox_discovery_runs_bounds
+        CHECK (unique_game_count BETWEEN 0 AND 2000 AND octet_length(content_json::text) <= 20971520 AND started_at_utc <= completed_at_utc);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261018120000_RobloxChartsDiscoveryPayloadBound') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261018120000_RobloxChartsDiscoveryPayloadBound', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;

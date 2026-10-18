@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Roblox.Trends.Adapters.Roblox;
 using Roblox.Trends.Infrastructure.Sources;
 using Xunit;
 
@@ -71,6 +72,27 @@ public sealed class RobloxChartsRateLimitTests
 		clock.Advance(TimeSpan.FromSeconds(31));
 		using var next = await client.GetAsync("https://example.test");
 		Assert.Equal(2, count);
+	}
+
+	[Fact]
+	public async Task BoundedDiscoveryFailsFastOnLongKnownCooldownWithoutSending()
+	{
+		var clock = new Clock();
+		var state = new RobloxChartsThrottleState(clock);
+		var requests = 0;
+		using var client = Client(state, clock, () =>
+		{
+			requests++;
+			var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+			response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromMinutes(1));
+			return response;
+		});
+		using var first = await client.GetAsync("https://example.test");
+		Assert.Equal(HttpStatusCode.TooManyRequests, first.StatusCode);
+		using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test");
+		request.Options.Set(RobloxChartsRequestOptions.FailFastOnLongRateLimit, true);
+		await Assert.ThrowsAsync<RobloxChartsRateLimitDeferredException>(() => client.SendAsync(request));
+		Assert.Equal(1, requests);
 	}
 
 	[Fact]

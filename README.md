@@ -2,6 +2,8 @@
 
 Локальный backend MVP для сбора публичных сигналов Roblox и YouTube: ASP.NET Core REST API, PostgreSQL, отдельные worker-процессы, объяснимые снимки анализа, Redis-кэш и серверный экспорт в Google Drive. WinForms-клиент в этом репозитории не реализуется.
 
+**Windows Release без PowerShell для пользователя:** [ONE_CLICK_README.md](ONE_CLICK_README.md) — `Build-Release.cmd` один раз публикует self-contained API/worker из **этого же репозитория** в `artifacts/RobloxTrends-win-x64/`. Далее пользователь запускает `RobloxTrends.exe` двойным кликом: никакого `dotnet build`, `.sln` и .NET SDK на машине запуска не требуется. Нужна однократно настроенная локальная PostgreSQL 17. Это кандидат для локального тестирования, реальная проверка на Windows ещё требуется.
+
 Это версия для локальной разработки и проверки потока данных. Реализованы четыре индикатора отслеживаемого YouTube-контента; полный рейтинг трендов ещё требует поисковых сигналов, истории и правил фаз/confidence. Отсутствующие показатели возвращаются как `null`, `insufficient_history`, `unavailable` или `manual`.
 
 ## Требования и конфигурация
@@ -62,7 +64,42 @@ dotnet build .\RobloxTrendsWebApi.sln --nologo
 
 API доступен на [http://127.0.0.1:5167](http://127.0.0.1:5167). Скрипт задаёт окружение Development, где доступен [OpenAPI JSON](http://127.0.0.1:5167/openapi/v1.json). `/health/live` проверяет работу процесса, `/health/ready` — готовность PostgreSQL. В Production OpenAPI скрыт.
 
-План нового режима мониторинга — [ТЗ TASK 16](Tasks/TASK_16_ROBLOX_CHARTS_MONITORING.md) и TASK 17–22: автоматический состав Top Trending/Up-and-Coming раз в сутки, показатели каждые 6 часов, отдельные Roblox-only результаты и будущая браузерная страница. **Этот режим пока не реализован**; описанный выше существующий scheduler остаётся пятиминутным и работает по известным играм. Не запускать его в ожидании нового расписания и автоматического discovery.
+План нового режима мониторинга — [ТЗ TASK 16](Tasks/TASK_16_ROBLOX_CHARTS_MONITORING.md) и TASK 17–22: автоматический состав Top Trending/Up-and-Coming раз в сутки, показатели каждые 6 часов, отдельные Roblox-only результаты и будущая браузерная страница. **Автоматический режим 24h/6h пока не реализован**: Task 17 обнаруживает состав только по явно созданному job, но не включает автоматический сбор; описанный выше существующий scheduler остаётся пятиминутным и работает по известным играм. Не запускать его в ожидании нового расписания и автоматического discovery.
+
+## Task 17: проверка discovery и тестовая страница
+
+Текущая версия умеет **по запросу** обнаружить Top Trending и Up-and-Coming, сохранить immutable run в PostgreSQL и прочитать его через API. Автоматического опроса и истории Visits/CCU для всех обнаруженных игр **ещё нет**: это Task 18. Не путайте Charts `playerCount` при обнаружении с регулярно собираемым временным рядом.
+
+После сборки и запуска PostgreSQL **примените актуальный** [`deploy.sql`](src/Roblox.Trends.Infrastructure.Persistence/Migrations/deploy.sql). В частности, migration `20261018120000_RobloxChartsDiscoveryPayloadBound` повышает предельный размер discovery JSON с 2 до 20 MiB **без удаления старых записей**. API и worker сами миграции не выполняют. Убедитесь, что они запущены на одной и той же прикладной БД.
+
+В PowerShell 7 сначала один раз проверьте backend (тесты PostgreSQL используют только собственные временные БД):
+
+```powershell
+.\scripts\Start-Postgres.ps1
+.\scripts\Apply-LocalMigrations.ps1     # Confirm the local DB to update
+.\scripts\Check-Task17.ps1
+# При отдельной проверке реального Roblox API, с временной БД:
+.\scripts\Check-Task17.ps1 -LiveSmoke
+```
+
+Затем в двух терминалах **из корня репозитория** запустите:
+
+```powershell
+.\scripts\Start-Local.ps1 -Role api
+.\scripts\Start-Local.ps1 -Role collection -SourceId roblox
+```
+
+Откройте **http://127.0.0.1:5167/discovery-lab/index.html**. Эта Development-only страница обслуживается API на том же origin. Нажмите «Запустить discovery»: UI отправит `POST /api/v1/roblox/discovery/jobs`, дождётся статуса persisted worker job, затем прочитает `GET /api/v1/roblox/discovery/runs/{runId}` и покажет обе подборки, Union и причину partial/unavailable. Сохранённые результаты доступны после обновления страницы, поскольку они находятся в PostgreSQL, а не в браузере.
+
+Для независимой проверки того же run **в PostgreSQL** возьмите Run ID с экрана и выполните:
+
+```powershell
+.\scripts\Verify-DiscoveryRun.ps1 -RunId '00000000-0000-0000-0000-000000000000'
+```
+
+Замените демонстрационный GUID фактическим. Скрипт сравнит SQL-запись `jobs` + `roblox_discovery_runs` с данными GET и проверит численность `universeIds`. Скрипт читает локальный `dev-state.json` снаружи репозитория и не модифицирует БД. Если использована другая БД или её connection string, SQL-проверку нужно адаптировать к этому подключению.
+
+`get-sort-content` в исследованном публичном ответе не содержит токена перехода к следующей странице игр. Поэтому текущий `available` означает «текущий возвращённый провайдером ограниченный срез получен успешно», **не** полноту каталога. Неизвестный курсор явно вызывает `partial`; `CanConfirmAbsence` всегда `false`. Отдельный полнофункциональный UI с графиками и мониторингом — Task 21, после задач 18–20.
 
 ## Работа через API
 

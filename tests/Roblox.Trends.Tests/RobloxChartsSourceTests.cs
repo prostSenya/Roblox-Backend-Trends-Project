@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Roblox.Trends.Adapters.Roblox;
 using Roblox.Trends.Contracts;
+using Roblox.Trends.Infrastructure.Sources;
 using Xunit;
 
 namespace Roblox.Trends.Tests;
@@ -135,6 +136,27 @@ public sealed class RobloxChartsSourceTests
 		Assert.Equal("partial", run.Status);
 		Assert.Equal("rate_limited", run.Charts[0].ReasonCode);
 		Assert.Equal(new long[] { 2 }, run.UniverseIds);
+	}
+
+	[Fact]
+	public async Task SharedThrottleClassifiesSecondChartAsRateLimitedWithoutWaitingForProviderTimeout()
+	{
+		var state = new RobloxChartsThrottleState(TimeProvider.System);
+		int requests = 0;
+		using var client = new HttpClient(new RobloxChartsRateLimitHandler(state, TimeProvider.System)
+		{
+			InnerHandler = new Handler((_, _) =>
+			{
+				requests++;
+				var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+				response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(60));
+				return Task.FromResult(response);
+			})
+		});
+		RobloxDiscoveryRunDto run = await RunAsync(client);
+		Assert.Equal("unavailable", run.Status);
+		Assert.All(run.Charts, chart => Assert.Equal("rate_limited", chart.ReasonCode));
+		Assert.Equal(1, requests);
 	}
 
 	[Theory]

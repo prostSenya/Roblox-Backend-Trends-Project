@@ -1,0 +1,4 @@
+{
+  "ConnectionString": "Host=127.0.0.1;Port=5432;Database=roblox_trends;Username=trends;Password=REPLACE_WITH_YOUR_LOCAL_PASSWORD",
+  "PsqlPath": "C:\\Program Files\\PostgreSQL\\17\\bin\\psql.exe"
+}

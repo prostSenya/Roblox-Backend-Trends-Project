@@ -10,7 +10,10 @@ namespace Roblox.Trends.Infrastructure.Persistence;
 
 public sealed class PostgresRobloxDiscoveryRunStore(TrendsDbContext db) : IRobloxDiscoveryRunStore
 {
-	private const int MaximumJsonBytes = 2097152;
+	// Two Charts responses can each be 4 MiB. Re-serialization of JSON strings can
+	// expand escaped characters, so a 2 MiB persisted bound would reject valid runs.
+	// Keep an independent, bounded upper limit that covers both accepted slices.
+	private const int MaximumJsonBytes = 20 * 1024 * 1024;
 	private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web);
 
 	public async Task<bool> SaveAndCompleteAsync(Guid jobId, Guid leaseToken, RobloxDiscoveryRunDto run, CancellationToken cancellationToken)

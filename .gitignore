@@ -7,3 +7,6 @@ TestResults/
 .env
 .env.*
 !.env.example
+
+# Published Windows distributions: never commit runtime binaries or local configuration.
+artifacts/

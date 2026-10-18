@@ -105,7 +105,7 @@
 | Документ | Назначение и статус |
 | --- | --- |
 | [TASK 16](Tasks/TASK_16_ROBLOX_CHARTS_MONITORING.md) | Основное ТЗ, интервью, архитектура и аудит API |
-| [TASK 17](Tasks/TASK_17_ROBLOX_CHARTS_DISCOVERY.md) | Исследование Charts начато, код discovery не реализован |
+| [TASK 17](Tasks/TASK_17_ROBLOX_CHARTS_DISCOVERY.md) | Реализация Charts discovery, jobs/worker/API и immutable PostgreSQL выполнена; исправления throttle/размера/тестовый UI ждут свежего сборочного и live прогона |
 | [TASK 18](Tasks/TASK_18_LOCAL_MONITORING.md) | Фоновый запуск, расписание и жизненный цикл наблюдения — не начато |
 | [TASK 19](Tasks/TASK_19_ROBLOX_GROWTH.md) | Новые Roblox-only показатели и API истории — не начато |
 | [TASK 20](Tasks/TASK_20_MECHANIC_MONITORING.md) | Описания/механики/групповые показатели — не начато |
@@ -115,7 +115,7 @@
 | [Roadmap](Tasks/ROADMAP_TASKS.md) | Зависимости и проверки переходов, номер не заменяет порядок зависимостей |
 | [Сводка](Tasks/TASK.md), [бэклог](.agents/references/BACKLOG.md) | Текущее состояние и история выполненных работ |
 
-Начало накопления данных возможно после TASK 18, до готовности UI/жанров и независимо от полного Opportunity. Следующая основная программная работа — TASK 17.
+Начало накопления данных возможно после TASK 18, до готовности UI/жанров и независимо от полного Opportunity. Следующая проверка — повторный build/tests/live smoke TASK 17; затем основной программный этап — TASK 18.
 
 ## 7. Основания проверки текущего кода
 

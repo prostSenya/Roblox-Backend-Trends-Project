@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Roblox Trends · Discovery Lab</title>
+  <style>
+    :root {color-scheme: dark;--base:#10131b;--panel:#1b202c;--line:#30394b;--text:#e9edf5;--muted:#a3aec0;--accent:#7fb1ff;--good:#70d8b4;--warn:#f7bb72;--bad:#ff8484}
+    * {box-sizing:border-box} body {margin:0;background:var(--base);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    main {max-width:1200px;margin:0 auto;padding:40px 24px 65px} h1 {font-size:30px;letter-spacing:-.8px;margin:5px 0 5px} h2 {font-size:18px;margin:0 0 14px} p {margin:0 0 14px;color:var(--muted)}
+    .eyebrow {color:var(--accent);font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:2px}
+    .flex {display:flex;align-items:center;gap:14px;flex-wrap:wrap} .space {justify-content:space-between} .stack {display:grid;gap:20px}
+    .panel {border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:22px;margin-top:20px;min-width:0}
+    .muted,.hint {color:var(--muted)} .hint {font-size:12px} .stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+    .stat {border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:18px} .stat b {font-size:25px;display:block;font-variant-numeric:tabular-nums}
+    .stat span {font-size:12px;color:var(--muted)} .button {border:1px solid #6b99df;border-radius:10px;color:#0c1828;background:var(--accent);font:700 14px system-ui;cursor:pointer;padding:11px 18px}
+    .button:disabled {opacity:.6;cursor:wait} .secondary {color:var(--text);background:#292f3f;border-color:#454f65} .button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+    input {border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#141925;color:var(--text);max-width:300px;width:100%}
+    .pill {border:1px solid #465066;padding:3px 9px;border-radius:16px;font-size:12px;white-space:nowrap;color:var(--muted)}
+    .ok {color:var(--good)} .warning {color:var(--warn)} .error {color:var(--bad)}
+    table {width:100%;border-collapse:collapse;text-align:left;font-size:13px} th {color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+    th,td {padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle} tbody tr:hover {background:#222838}
+    .scroller {overflow-x:auto} .now {word-break:break-word} a {color:var(--accent);text-decoration:none} a:hover {text-decoration:underline}
+    .chartrow {display:flex;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)} .chartrow:last-child {border-bottom:0}
+    .chartrow .grow {flex:1;min-width:0} .positions {font-size:11px;white-space:nowrap;border:1px solid var(--line);border-radius:4px;padding:2px 5px;margin-right:5px;color:var(--muted)}
+    .recent {display:flex;gap:8px;flex-wrap:wrap} .recent button {color:var(--accent);cursor:pointer;background:#151b27;border:1px solid var(--line);border-radius:9px;padding:8px 11px;text-align:left;font-size:12px}
+    code {font-size:12px;color:#bed2f5;word-break:break-all} .hide {display:none!important} .dot {width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--warn)}
+    @media(max-width:650px){main{padding:24px 14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:16px}h1{font-size:25px}th,td{padding:9px 7px}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="flex space">
+    <div><div class="eyebrow">Local diagnostics · Task 17</div><h1>Roblox Discovery Lab</h1><p>Проверка цепочки Charts → worker → PostgreSQL → API → интерфейс</p></div>
+    <div class="flex"><span id="health" class="pill">Проверка БД…</span><button type="button" class="button secondary" id="refresh">Обновить</button></div>
+  </header>
+  <section class="stats" aria-label="Сводка discovery">
+    <div class="stat"><b id="stat-unique">—</b><span>Уникальных игр</span></div>
+    <div class="stat"><b id="stat-top">—</b><span>Top Trending</span></div>
+    <div class="stat"><b id="stat-up">—</b><span>Up-and-Coming</span></div>
+    <div class="stat"><b id="stat-status">—</b><span>Состояние run</span></div>
+  </section>
+  <section class="panel" aria-label="Запуск обнаружения">
+    <div class="flex space"><div><h2>Обнаружение игр</h2><p class="hint">POST создаёт задание в PostgreSQL. Отдельный collection worker должен работать.</p></div><button id="discover" type="button" class="button">Запустить discovery</button></div>
+    <p id="message" role="status" aria-live="polite">Готово к запуску. Можно также открыть один из сохранённых результатов ниже.</p>
+    <div class="hint">Job: <code id="job-id">—</code> · Run: <code id="run-id">—</code></div>
+  </section>
+  <section class="panel"><h2>Сохранённые результаты PostgreSQL</h2><div id="recent" class="recent"><span class="hint">Загрузка…</span></div><p class="hint" style="margin-top:12px">Результаты читаются из API/БД, не из localStorage. Срок хранения — до 45 суток. Для независимой SQL-проверки см. README.</p></section>
+  <section class="panel" id="detail"><div class="flex space"><h2>Подборки и охват</h2><span id="saved" class="hint">Выберите run</span></div><div id="charts"><span class="hint">Пока нет открытого результата.</span></div></section>
+  <section class="panel"><div class="flex space"><h2>Обнаруженные игры</h2><input id="filter" type="search" aria-label="Поиск игры" placeholder="Название / Universe ID"></div>
+    <p class="hint" id="count">Для просмотра выберите результат.</p>
+    <div class="scroller"><table><thead><tr><th>Игра</th><th>Universe ID</th><th>Подборки / место</th><th>CCU в Charts</th><th>Жанр</th></tr></thead><tbody id="games"></tbody></table></div>
+  </section>
+  <p class="hint" style="margin-top:20px">Это диагностический интерфейс Task 17, а не полноценная аналитика Task 18–21. Наличие игры здесь ещё не означает, что для неё запущен мониторинг метрик.</p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  let run = null;
+  let pendingJob = null;
+  let pollTimer = null;
+  let pollGeneration = 0;
+  const sleepPoll = (jobId, generation) => {
+    clearTimeout(pollTimer);
+    if (generation === pollGeneration) pollTimer = setTimeout(() => pollJob(jobId, generation), 1800);
+  };
+  const setText = (id, value) => { byId(id).textContent = value == null ? '—' : String(value); };
+  const date = value => value ? new Date(value).toLocaleString('ru-RU') : 'неизвестно';
+  const info = (message, kind = '') => { setText('message', message); byId('message').className = kind; };
+  const node = (tag, content, cls) => {
+    const element = document.createElement(tag);
+    if (content !== undefined) element.textContent = String(content);
+    if (cls) element.className = cls;
+    return element;
+  };
+  const api = async (path, options) => {
+    const response = await fetch(path, { cache:'no-store', ...options });
+    if (!response.ok) {
+      let problem = null;
+      try { problem = await response.json(); } catch { /* no JSON */ }
+      throw new Error(`${response.status}: ${problem?.detail || problem?.title || response.statusText}`);
+    }
+    return response.json();
+  };
+  const refreshHealth = async () => {
+    try { const data = await api('/health/ready'); setText('health', data.status === 'ready' ? 'PostgreSQL готова' : data.status); byId('health').className = 'pill ok'; }
+    catch(e) { setText('health', `БД не готова: ${e.message}`); byId('health').className = 'pill error'; }
+  };
+  const refreshRecent = async () => {
+    const holder = byId('recent'); holder.replaceChildren();
+    try {
+      const page = await api('/api/v1/roblox/discovery/runs?page=1&pageSize=10');
+      if (!page.items?.length) { holder.append(node('span', 'Сохранённых run пока нет', 'hint')); return; }
+      for (const item of page.items) {
+        const btn = node('button', `${date(item.completedAtUtc)} · ${item.status} · ${item.uniqueGameCount} игр`);
+        btn.type = 'button'; btn.addEventListener('click', () => loadRun(item.id)); holder.append(btn);
+      }
+    } catch (e) { holder.append(node('span', e.message, 'error')); }
+  };
+  const loadRun = async id => {
+    try {
+      const result = await api('/api/v1/roblox/discovery/runs/' + encodeURIComponent(id));
+      run = result;
+      setText('run-id', result.id);
+      setText('stat-unique', result.universeIds?.length ?? 0);
+      setText('stat-top', result.charts?.find(c => c.sortId === 'top-trending')?.games?.length ?? 0);
+      setText('stat-up', result.charts?.find(c => c.sortId === 'up-and-coming')?.games?.length ?? 0);
+      setText('stat-status', result.status);
+      setText('saved', `Запись: ${date(result.persistedAtUtc)} · Истекает: ${date(result.expiresAtUtc)}`);
+      const holder = byId('charts'); holder.replaceChildren();
+      for (const chart of result.charts || []) {
+        const row = node('div', undefined, 'chartrow'); const body = node('div', undefined, 'grow');
+        body.append(node('strong', `${chart.displayName || chart.sortId} · ${chart.games?.length || 0} игр`));
+        body.append(node('div', `Статус: ${chart.status} · Coverage: ${chart.coverage} · Страниц: ${chart.pageCount}`, 'hint'));
+        body.append(node('div', `Контекст: ${chart.appliedFilters || 'нет'} · Получено: ${date(chart.fetchedAtUtc)}`, 'hint'));
+        if (chart.reasonCode) body.append(node('div', `Причина неполноты: ${chart.reasonCode}`, 'warning'));
+        if (chart.continuationToken) body.append(node('div', `Неразобранный курсор: ${chart.continuationToken.slice(0,70)}`, 'hint'));
+        const cover = node('span', chart.canConfirmAbsence ? 'Отсутствие подтверждено' : 'Не подтверждает отсутствие', 'pill');
+        row.append(body, cover); holder.append(row);
+      }
+      renderGames();
+    } catch (e) { info(`Не удалось загрузить run: ${e.message}`, 'error'); }
+  };
+  const renderGames = () => {
+    const holder = byId('games'); holder.replaceChildren();
+    if (!run?.charts) { setText('count', 'Нет данных'); return; }
+    const search = byId('filter').value.trim().toLowerCase();
+    const union = new Map();
+    for (const chart of run.charts) for (const game of chart.games || []) {
+      const id = String(game.universeId);
+      if (!union.has(id)) union.set(id, { game, membership: [] });
+      union.get(id).membership.push({ chart: chart.sortId, position: game.position });
+    }
+    const items = [...union.values()].filter(row => !search || row.game.name.toLowerCase().includes(search) || String(row.game.universeId).includes(search));
+    setText('count', `Показано ${items.length} из ${union.size} уникальных игр · объединение по Universe ID`);
+    for (const entry of items.slice(0, 500)) {
+      const game = entry.game;
+      const tr = node('tr');
+      const title = node('td'); const link = node('a', game.name);
+      link.href = `https://www.roblox.com/games/${encodeURIComponent(game.rootPlaceId || game.universeId)}`;
+      link.rel = 'noopener noreferrer'; link.target = '_blank'; title.append(link);
+      tr.append(title, node('td', game.universeId));
+      const membership = node('td'); for (const item of entry.membership) membership.append(node('span', `${item.chart === 'top-trending' ? 'Top Trending' : 'Up-and-Coming'} #${item.position}`, 'positions'));
+      tr.append(membership, node('td', game.playerCount == null ? '—' : Number(game.playerCount).toLocaleString('ru-RU')), node('td', game.genre || '—'));
+      holder.append(tr);
+    }
+    if (items.length > 500) holder.append(node('tr', `Показаны первые 500. Используйте поиск.`));
+  };
+  const pollJob = async (jobId, generation) => {
+    if (generation !== pollGeneration) return;
+    try {
+      const job = await api('/api/v1/roblox/discovery/jobs/' + encodeURIComponent(jobId));
+      if (generation !== pollGeneration) return;
+      if (job.status === 'completed') {
+        pendingJob = null; byId('discover').disabled = false;
+        info('Job завершён. Читаю сохранённый результат через API…', 'ok');
+        await loadRun(job.runId || jobId); await refreshRecent();
+        return;
+      }
+      if (job.status === 'failed') {
+        pendingJob = null; byId('discover').disabled = false;
+        info(`Job завершился ошибкой: ${job.errorCode || 'unknown'}`, 'error'); return;
+      }
+      info(`Job ${job.status}. Ожидаю выполнение collection worker…`);
+      sleepPoll(jobId, generation);
+    } catch(e) { info(`Ошибка проверки задания: ${e.message}. Повторяю…`, 'warning'); sleepPoll(jobId, generation); }
+  };
+  byId('discover').addEventListener('click', async () => {
+    if (pendingJob) return;
+    byId('discover').disabled = true;
+    try {
+      const accepted = await api('/api/v1/roblox/discovery/jobs', { method:'POST' });
+      pendingJob = accepted.jobId; setText('job-id', pendingJob);
+      info('Job добавлен в PostgreSQL. Жду collection worker…');
+      clearTimeout(pollTimer); ++pollGeneration; await pollJob(pendingJob, pollGeneration);
+    } catch(e) { pendingJob = null; byId('discover').disabled = false; info(`Не удалось создать задание: ${e.message}`, 'error'); }
+  });
+  byId('refresh').addEventListener('click', async () => { await Promise.all([refreshHealth(), refreshRecent()]); if (run?.id) await loadRun(run.id); });
+  byId('filter').addEventListener('input', renderGames);
+  window.addEventListener('pagehide', () => { ++pollGeneration; clearTimeout(pollTimer); });
+  Promise.all([refreshHealth(), refreshRecent()]);
+})();
+</script>
+</body>
+</html>

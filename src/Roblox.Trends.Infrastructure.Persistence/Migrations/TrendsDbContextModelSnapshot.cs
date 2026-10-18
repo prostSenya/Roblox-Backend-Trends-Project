@@ -758,7 +758,7 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
 
                     b.ToTable("roblox_discovery_runs", null, t =>
                         {
-                            t.HasCheckConstraint("ck_roblox_discovery_runs_bounds", "unique_game_count BETWEEN 0 AND 2000 AND octet_length(content_json::text) <= 2097152 AND started_at_utc <= completed_at_utc");
+                            t.HasCheckConstraint("ck_roblox_discovery_runs_bounds", "unique_game_count BETWEEN 0 AND 2000 AND octet_length(content_json::text) <= 20971520 AND started_at_utc <= completed_at_utc");
 
                             t.HasCheckConstraint("ck_roblox_discovery_runs_retention", "expires_at_utc > persisted_at_utc AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'");
 

@@ -109,6 +109,28 @@ public sealed class RobloxDiscoveryStoreTests(PostgresFixture fixture) : IClassF
 	}
 
 	[Fact]
+	public async Task LargeValidDiscoveryRunExceedingOldTwoMiBBoundRoundTrips()
+	{
+		await using var db = fixture.CreateContext();
+		var lease = await LeaseAsync(db);
+		RobloxDiscoveryRunDto baseline = Run(lease.JobId);
+		var charts = baseline.Charts.Select((chart, index) => chart with
+		{
+			Games = Enumerable.Range(1 + index * 1000, 1000)
+				.Select(position => new RobloxDiscoveryGameDto(position, position + 10000,
+					position - index * 1000, new string('N', 512), 10, 8, 1, new string('G', 512), false))
+				.ToArray()
+		}).ToArray();
+		var run = baseline with { Charts = charts, UniverseIds = Enumerable.Range(1, 2000).Select(id => (long)id).ToArray() };
+		Assert.True(System.Text.Encoding.UTF8.GetByteCount(System.Text.Json.JsonSerializer.Serialize(run)) > 2 * 1024 * 1024);
+		var store = new PostgresRobloxDiscoveryRunStore(db);
+		Assert.True(await store.SaveAndCompleteAsync(lease.JobId, lease.LeaseToken, run, default));
+		var restored = Assert.IsType<RobloxDiscoveryRunDto>(await store.ReadAsync(lease.JobId, default));
+		Assert.Equal(2000, restored.UniverseIds.Count);
+		Assert.All(restored.Charts, chart => Assert.Equal(1000, chart.Games.Count));
+	}
+
+	[Fact]
 	public async Task ExpiryBoundaryHidesRunAndSummaryAndBoundedCleanupDeletesIt()
 	{
 		await using var db = fixture.CreateContext();
@@ -225,9 +247,9 @@ public sealed class RobloxDiscoveryStoreTests(PostgresFixture fixture) : IClassF
 		db.Games.Add(new GameRow { UniverseId = 91, Name = "Preserved", DeveloperName = "Developer", FirstSeenAtUtc = DateTime.UtcNow });
 		await db.SaveChangesAsync();
 		string[] migrations = db.Database.GetMigrations().ToArray();
-		Assert.EndsWith("_RobloxChartsDiscovery", migrations[^1]);
+		Assert.EndsWith("_RobloxChartsDiscoveryPayloadBound", migrations[^1]);
 		var migrator = db.GetService<IMigrator>();
-		await migrator.MigrateAsync(migrations[^2]);
+		await migrator.MigrateAsync(migrations[^3]);
 		Assert.Equal("Preserved", await db.Games.AsNoTracking().Select(game => game.Name).SingleAsync());
 		await using (var connection = new NpgsqlConnection(fixture.ConnectionString))
 		{

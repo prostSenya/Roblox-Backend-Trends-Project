@@ -65,7 +65,10 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment() || localDesktop)
 {
 	// The bundled local diagnostic UI is available without exposing it on a public host.
-	app.UseStaticFiles();
+	// Explicitly serve ES modules with a JavaScript MIME type on Windows releases.
+	var staticTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+	staticTypes.Mappings[".mjs"] = "text/javascript";
+	app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = staticTypes });
 	if (app.Environment.IsDevelopment())
 	{
 		app.MapOpenApi();

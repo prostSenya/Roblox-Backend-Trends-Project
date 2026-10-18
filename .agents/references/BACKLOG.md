@@ -1,3 +1,5 @@
+> 2026-10-18: добавлен локальный продуктовый экран на сохранённых discovery-run (TASK 25). Пять JS unit пройдены, Go launcher пересобран, Windows UI/DB smoke ещё требуется. Новые временные ряды и Task 18–21 пока не реализованы.
+
 
 **Windows self-contained release (Task 24; 2026-10-18).** Подготовлена публикация из одного репозитория без source duplication, SDK/build во время запуска; Go-тесты прошли и лаунчер кросс-собран. Windows .NET publish, реальный PostgreSQL/UI smoke и подписанный установщик пока не подтверждены. Подробнее [TASK 24](../../Tasks/TASK_24_WINDOWS_RELEASE.md).
 

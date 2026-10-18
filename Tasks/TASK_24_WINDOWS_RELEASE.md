@@ -27,3 +27,7 @@
 - `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build` — успешная сборка EXE.
 - Чтение/структурная проверка release layout и согласование copy-путей — выполнены.
 - .NET 10 SDK, PostgreSQL и Windows отсутствуют в окружении редактирования: самостоятельный `dotnet publish` и live UI/DB не выполнены, ожидается прогон у пользователя.
+
+## Дополнение: подтверждённый smoke основного release (18.10.2026)
+
+По скриншотам пользователя EXE запустил API, worker и browser discovery-lab, PostgreSQL стала ready. Два live-run завершились `completed`, COUNT в PostgreSQL сменился 1 → 2, данные первого run читались после перезапуска. Эти наблюдения подтверждают основной рабочий путь Windows release; отдельного подтверждения полного CI build/negative tests, корректного завершения worker-процессов и новой версии экрана Task 25 ещё нет.

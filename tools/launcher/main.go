@@ -22,7 +22,7 @@ import (
 
 const (
 	urlBase = "http://127.0.0.1:5167"
-	uiURL   = urlBase + "/discovery-lab/index.html"
+	uiURL   = urlBase + "/app/index.html"
 )
 
 type localState struct {

@@ -1,0 +1,19 @@
+ROBLOX TRENDS — IN-PLACE UI UPDATE (18.10.2026)
+=================================================
+
+This is a PATCH, not another copy of your source project. It does NOT include any PostgreSQL data, connection.json, migrations, .NET source dependencies, or existing discovery runs.
+
+1. Close RobloxTrends.exe (the launcher) and stop API/worker before updating.
+2. Save a Git commit or make a backup of modified files. If you've edited these paths since the previous project version, merge changes instead of blindly overwriting.
+3. Extract THIS ZIP into the root of your EXISTING Roblox-Backend-Trends-Project repository, beside RobloxTrendsWebApi.sln, preserving directories and allowing replacement of the listed files.
+4. Double-click Build-Release.cmd. It will publish binaries into artifacts/RobloxTrends-win-x64 and copy the new launcher. Do NOT run the old EXE from a previous release folder.
+5. Double-click artifacts/RobloxTrends-win-x64/RobloxTrends.exe.
+6. New start page: http://127.0.0.1:5167/app/index.html
+   Original Task 17 lab remains at http://127.0.0.1:5167/discovery-lab/index.html
+7. You should see your EXISTING PostgreSQL runs immediately, without pressing discovery. Try filters, clicking a game, History > compare, then launching a new discovery and checking the latest run.
+
+No PowerShell commands or new SQL scripts are required to apply THIS UI patch. PostgreSQL 17 remains your existing local service; connection.json remains in %LOCALAPPDATA%\RobloxTrends and is not changed.
+
+Automated checks completed: 5 Node.js unit tests for catalog data transforms; Go launcher unit tests; Windows amd64 launcher cross-build; HTML/JS static checks. .NET publish and live browser/PostgreSQL end-to-end test of this NEW UI need to be done on your Windows computer. No .NET SDK or PostgreSQL is available in the code editing environment.
+
+Changes: RobloxTrendsWebApi/wwwroot/app/*, RobloxTrendsWebApi/Program.cs (explicit .mjs MIME), tools/launcher/main.go, RobloxTrendsLauncher.exe, Build-Release.cmd, README.md and RELEASE_README.md, Task25/doc status, tests/ui/data.test.mjs.

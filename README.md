@@ -1,3 +1,5 @@
+> **Локальный интерфейс каталога:** после `Build-Release.cmd` и запуска `RobloxTrends.exe` откройте `http://127.0.0.1:5167/app/index.html`. Это первый UI-срез на persisted discovery runs: таблица, фильтры, карточка, история и сравнение снимков. Графики 1/3/7d и автоматический мониторинг пока не реализованы (TASK 18–21). Старый `/discovery-lab/index.html` оставлен для диагностики. См. [UI implementation notes](Tasks/TASK_25_DISCOVERY_CATALOG_UI.md).
+
 # Roblox Backend Trends Project
 
 Локальный backend MVP для сбора публичных сигналов Roblox и YouTube: ASP.NET Core REST API, PostgreSQL, отдельные worker-процессы, объяснимые снимки анализа, Redis-кэш и серверный экспорт в Google Drive. WinForms-клиент в этом репозитории не реализуется.

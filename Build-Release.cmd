@@ -37,6 +37,13 @@ if not exist "%DEST%\app\api\wwwroot\discovery-lab\index.html" (
     echo ERROR: UI static files were not published.
     goto Failed
 )
+if not exist "%DEST%\app\api\wwwroot\app\index.html" (
+    echo ERROR: Dashboard UI static files were not published.
+    goto Failed
+)
+if not exist "%DEST%\app\api\wwwroot\app\main.mjs" goto Failed
+if not exist "%DEST%\app\api\wwwroot\app\data.mjs" goto Failed
+if not exist "%DEST%\app\api\wwwroot\app\styles.css" goto Failed
 if not exist "%DEST%\app\api\RobloxTrendsWebApi.exe" goto Failed
 if not exist "%DEST%\app\worker\Roblox.Trends.Worker.exe" goto Failed
 

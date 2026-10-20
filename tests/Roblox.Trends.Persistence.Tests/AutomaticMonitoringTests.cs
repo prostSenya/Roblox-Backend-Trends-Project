@@ -131,12 +131,15 @@ public sealed class AutomaticMonitoringTests(PostgresFixture fixture) : IClassFi
 			new PostgresObservationDeadlineStore(db, new ConfigurationBuilder().Build()));
 		Assert.Equal("active", (await candidate.GetGameStatusAsync(300, true, default)).Mode);
 		Assert.Equal(collections * 2, await db.GameObservations.CountAsync());
+		// Keep historical measurement slots, but read after their real database persistence timestamps.
+		DateTime historyAsOfUtc = await db.Database.SqlQueryRaw<DateTime>(
+			"SELECT statement_timestamp() AS \"Value\"").SingleAsync();
 		var history = new PostgresGameGrowthReader(db);
 		foreach (long id in new long[] { 100, 200, 300 })
 		{
 			foreach (string metric in new[] { "ccu", "visits" })
 			{
-				var page = await history.HistoryAsync(id, metric, observedAt[0], null, null, 100, default);
+				var page = await history.HistoryAsync(id, metric, historyAsOfUtc, null, null, 100, default);
 				Assert.Equal(observedAt, page.Items.Select(item => item.ObservedAtUtc).ToArray());
 				Assert.Equal(observedAt.Select(at => Value(id, metric, at)).ToArray(), page.Items.Select(item => item.Value).ToArray());
 				Assert.Null(page.NextBeforeId);

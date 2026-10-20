@@ -71,12 +71,26 @@ public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, T
 		Configure(modelBuilder.Entity<NoteRow>(), "notes").HasKey(row => row.Id);
 		Configure(modelBuilder.Entity<SearchImportRow>(), "search_imports").HasKey(row => row.Id);
 		Configure(modelBuilder.Entity<RobloxDiscoveryRunRow>(), "roblox_discovery_runs").HasKey(row => row.Id);
-        Configure(modelBuilder.Entity<TrendLifecycleCaptureRow>(), "trend_lifecycle_captures").HasKey(row => row.Id);
+        Configure(modelBuilder.Entity<TrendLifecycleCaptureRow>(), "trend_lifecycle_captures").HasKey(row => row.Id)
+            .HasName("trend_lifecycle_captures_pkey");
         modelBuilder.Entity<TrendLifecycleCaptureRow>().Property(row => row.ContentJson).HasColumnType("jsonb");
         modelBuilder.Entity<TrendLifecycleCaptureRow>().Property(row => row.LabelType).HasMaxLength(16);
         modelBuilder.Entity<TrendLifecycleCaptureRow>().Property(row => row.Metric).HasMaxLength(16);
         modelBuilder.Entity<TrendLifecycleCaptureRow>().Property(row => row.PolicyVersion).HasMaxLength(128);
-        modelBuilder.Entity<TrendLifecycleCaptureRow>().HasIndex(row => new { row.DayUtc, row.LabelType, row.Metric, row.Days }).IsUnique();
+        modelBuilder.Entity<TrendLifecycleCaptureRow>().HasIndex(row => new { row.DayUtc, row.LabelType, row.Metric, row.Days })
+            .IsUnique().HasDatabaseName("ux_trend_lifecycle_capture_day");
+        modelBuilder.Entity<TrendLifecycleCaptureRow>().HasIndex(row => row.ExpiresAtUtc)
+            .HasDatabaseName("ix_trend_lifecycle_capture_expiry");
+        modelBuilder.Entity<TrendLifecycleCaptureRow>().ToTable("trend_lifecycle_captures", table =>
+            table.HasCheckConstraint("ck_trend_lifecycle_captures_bounds", """
+                label_type IN ('mechanic', 'theme')
+                AND metric IN ('visits', 'ccu')
+                AND days IN (1, 3, 7)
+                AND (date_trunc('day', day_utc AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') = day_utc
+                AND sampled_at_utc >= day_utc
+                AND sampled_at_utc < day_utc + interval '24 hours'
+                AND octet_length(content_json::text) <= 1048576
+                """));
 		modelBuilder.Entity<RobloxDiscoveryRunRow>().Property(row => row.Status).HasMaxLength(32);
 		modelBuilder.Entity<RobloxDiscoveryRunRow>().Property(row => row.ContentJson).HasColumnType("jsonb");
 		modelBuilder.Entity<RobloxDiscoveryRunRow>().HasIndex(row => new { row.CompletedAtUtc, row.Id });

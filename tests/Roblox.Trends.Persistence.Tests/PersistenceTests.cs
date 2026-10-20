@@ -1,5 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Npgsql;
 using Roblox.Trends.Application.Catalog;
 using Roblox.Trends.Application.Jobs;
@@ -32,6 +34,35 @@ public sealed class PersistenceTests(PostgresFixture fixture) : IClassFixture<Po
 		await using var command = new NpgsqlCommand("SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name = ANY(@tables)", connection);
 		command.Parameters.AddWithValue("tables", s_tables);
 		Assert.Equal(12L, await command.ExecuteScalarAsync());
+	}
+
+	[Fact]
+	public async Task LifecycleMappingMatchesMigratedIndexAndBoundsConstraintNames()
+	{
+		await using var db = fixture.CreateContext();
+		var entity = db.GetService<IDesignTimeModel>().Model.FindEntityType(typeof(TrendLifecycleCaptureRow));
+		Assert.NotNull(entity);
+		var dayIndex = Assert.Single(entity.GetIndexes(), index => index.Properties.Select(property => property.Name)
+			.SequenceEqual(new[] { nameof(TrendLifecycleCaptureRow.DayUtc), nameof(TrendLifecycleCaptureRow.LabelType),
+				nameof(TrendLifecycleCaptureRow.Metric), nameof(TrendLifecycleCaptureRow.Days) }));
+		var expiryIndex = Assert.Single(entity.GetIndexes(), index => index.Properties.Count == 1
+			&& index.Properties[0].Name == nameof(TrendLifecycleCaptureRow.ExpiresAtUtc));
+		Assert.True(dayIndex.IsUnique);
+		Assert.Equal("ux_trend_lifecycle_capture_day", dayIndex.GetDatabaseName());
+		Assert.Equal("ix_trend_lifecycle_capture_expiry", expiryIndex.GetDatabaseName());
+		Assert.Contains(entity.GetCheckConstraints(), constraint => constraint.Name == "ck_trend_lifecycle_captures_bounds");
+
+		string[] databaseIndexes = await db.Database.SqlQueryRaw<string>("""
+			SELECT indexname AS "Value" FROM pg_indexes
+			WHERE schemaname = 'public' AND tablename = 'trend_lifecycle_captures'
+			""").ToArrayAsync();
+		Assert.Contains(dayIndex.GetDatabaseName(), databaseIndexes);
+		Assert.Contains(expiryIndex.GetDatabaseName(), databaseIndexes);
+		string[] databaseChecks = await db.Database.SqlQueryRaw<string>("""
+			SELECT conname AS "Value" FROM pg_constraint
+			WHERE conrelid = 'public.trend_lifecycle_captures'::regclass AND contype = 'c'
+			""").ToArrayAsync();
+		Assert.Contains("ck_trend_lifecycle_captures_bounds", databaseChecks);
 	}
 
 	[Fact]

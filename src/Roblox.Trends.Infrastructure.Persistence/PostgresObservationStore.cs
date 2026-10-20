@@ -63,7 +63,7 @@ public sealed class PostgresObservationStore(TrendsDbContext db) : IObservationS
 				    description, description_observed_at_utc, description_provenance,
 				    first_seen_at_utc, persisted_at_utc, expires_at_utc)
 				VALUES (@id, @place::bigint, @name, @developer, @created::timestamptz,
-				    @description, CASE WHEN @description::text IS NULL THEN NULL ELSE COALESCE(@observed::timestamptz, statement_timestamp()) END,
+				    @description::text, CASE WHEN @description::text IS NULL THEN NULL ELSE COALESCE(@observed::timestamptz, statement_timestamp()) END,
 				    CASE WHEN @description::text IS NULL THEN NULL ELSE 'roblox-games-v1' END,
 				    statement_timestamp(), statement_timestamp(), statement_timestamp() + INTERVAL '1080 hours')
 				ON CONFLICT (universe_id) DO UPDATE SET root_place_id = EXCLUDED.root_place_id, name = EXCLUDED.name,

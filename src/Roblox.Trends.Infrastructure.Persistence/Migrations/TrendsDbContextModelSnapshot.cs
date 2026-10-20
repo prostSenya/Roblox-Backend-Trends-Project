@@ -916,6 +916,74 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Roblox.Trends.Infrastructure.Persistence.Entities.TrendLifecycleCaptureRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("content_json");
+
+                    b.Property<DateTime>("DayUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("day_utc");
+
+                    b.Property<int>("Days")
+                        .HasColumnType("integer")
+                        .HasColumnName("days");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
+
+                    b.Property<string>("LabelType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("label_type");
+
+                    b.Property<string>("Metric")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("metric");
+
+                    b.Property<DateTime>("PersistedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("persisted_at_utc");
+
+                    b.Property<string>("PolicyVersion")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("policy_version");
+
+                    b.Property<DateTime>("SampledAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sampled_at_utc");
+
+                    b.HasKey("Id")
+                        .HasName("trend_lifecycle_captures_pkey");
+
+                    b.HasIndex("ExpiresAtUtc")
+                        .HasDatabaseName("ix_trend_lifecycle_capture_expiry");
+
+                    b.HasIndex("DayUtc", "LabelType", "Metric", "Days")
+                        .IsUnique()
+                        .HasDatabaseName("ux_trend_lifecycle_capture_day");
+
+                    b.ToTable("trend_lifecycle_captures", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_trend_lifecycle_captures_bounds", "label_type IN ('mechanic', 'theme')\nAND metric IN ('visits', 'ccu')\nAND days IN (1, 3, 7)\nAND (date_trunc('day', day_utc AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') = day_utc\nAND sampled_at_utc >= day_utc\nAND sampled_at_utc < day_utc + interval '24 hours'\nAND octet_length(content_json::text) <= 1048576");
+
+                            t.HasCheckConstraint("ck_trend_lifecycle_captures_retention", "expires_at_utc > persisted_at_utc AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'");
+                        });
+                });
+
             modelBuilder.Entity("Roblox.Trends.Infrastructure.Persistence.Entities.ExportJobRow", b =>
                 {
                     b.HasOne("Roblox.Trends.Infrastructure.Persistence.Entities.JobRow", null)

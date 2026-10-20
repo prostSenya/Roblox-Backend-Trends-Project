@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Roblox.Trends.Application.Persistence;
@@ -16,6 +17,7 @@ public sealed class RedisSnapshotStoreTests
 	public void RegistrationDecoratesPersistenceWithoutADependencyCycleAndSharesOnlyTheLimiter()
 	{
 		var services = new ServiceCollection();
+		services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
 		services.AddLogging();
 		services.AddSingleton<IRedisSnapshotCache>(new FakeCache());
 		services.AddSingleton<ISnapshotVisibilityReader>(new FakeVisibility());

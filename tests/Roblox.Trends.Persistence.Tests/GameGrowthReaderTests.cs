@@ -78,7 +78,8 @@ public sealed class GameGrowthReaderTests(PostgresFixture fixture) : IClassFixtu
     private async Task SeedAsync(DateTime now, long universeId, decimal start)
     {
         await using var db = fixture.CreateContext();
-        DateTime persisted = DateTime.UtcNow;
+        // Fixture observations must already be persisted at the requested as-of cutoff.
+        DateTime persisted = now;
         db.Games.Add(new GameRow
         {
             UniverseId = universeId, Name = $"Game {universeId}", DeveloperName = "fixture",

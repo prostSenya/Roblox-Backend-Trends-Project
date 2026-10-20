@@ -85,15 +85,23 @@ public sealed class AnalysisReaderTests(PostgresFixture fixture) : IClassFixture
 		await using var db = fixture.CreateContext(clock);
 		db.Games.Add(Game(1, now));
 		await db.SaveChangesAsync();
-		await db.Database.ExecuteSqlInterpolatedAsync($"""
+		const int BatchSize = 1000;
+		int observationCount = PostgresAnalysisInputReader.MaximumObservations + 1;
+		int inserted = 0;
+		for (int first = 1; first <= observationCount; first += BatchSize)
+		{
+			int last = Math.Min(first + BatchSize - 1, observationCount);
+			inserted += await db.Database.ExecuteSqlInterpolatedAsync($"""
 			INSERT INTO game_observations (id, semantic_key, payload_hash, universe_id, source_id, external_entity_id,
 			    entity_kind, metric_key, value, unit_scale, window_start_utc, window_end_utc, observed_at_utc, collected_at_utc,
 			    region, language, data_quality, provenance, adapter_version, persisted_at_utc, expires_at_utc)
 			SELECT md5('analysis_obs_' || entry)::uuid, md5('analysis_obs_' || entry), md5('payload_' || entry),
 			    1, 'roblox', '1', 'game', 'ccu', entry, 'concurrent_players', {now}, {now}, {now}, {now},
 			    NULL, NULL, 'observed', 'capacity-test', 'test-v1', {now}, {expiry}
-			FROM generate_series(1, {PostgresAnalysisInputReader.MaximumObservations + 1}) AS entry
+			FROM generate_series({first}, {last}) AS entry
 			""");
+		}
+		Assert.Equal(observationCount, inserted);
 		db.ChangeTracker.Clear();
 
 		InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(

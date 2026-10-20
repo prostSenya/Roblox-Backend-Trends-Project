@@ -1,6 +1,6 @@
 # Task 63 — восстановление сборки тестовых проектов
 
-**Статус: ошибки сборки исправлены; интеграционная проверка заблокирована отдельным расхождением EF-модели и снимка миграций.**
+**Статус: выполнено; выявленный интеграционный блокер устранён в Task 64.** Первоначальные результаты ниже сохранены.
 
 ## Проблема и ожидаемый результат
 
@@ -13,7 +13,7 @@ Release-сборка решения падает с 12 CS7036 и 4 xUnit2031. Т
 - [x] Заменить четыре Assert.Single с Where на перегрузку с predicate: условия и ожидаемые результаты сохранены, xUnit2031 больше не возникает.
 - [x] Проверить Release-сборку решения: `dotnet build .\RobloxTrendsWebApi.sln -c Release --no-restore --nologo`, код 0, 0 предупреждений, 0 ошибок.
 - [x] Проверить затронутые discovery-тесты: 16/16 пройдено, без пропусков; [TRX](../artifacts/verification/task63/discovery.trx).
-- [ ] Подтвердить успешное выполнение 14 затронутых Persistence-тестов: запуск выполнен, все 14 остановлены в PostgresFixture.InitializeAsync на `PendingModelChangesWarning` до выполнения сценариев; [TRX](../artifacts/verification/task63/persistence.trx). Нужно отдельно согласовать актуальную модель и историю миграций, затем повторить фильтр ниже. Предупреждение не подавлялось, production и миграции не изменены.
+- [x] Подтвердить успешное выполнение 14 затронутых Persistence-тестов: исходный запуск остановлен на `PendingModelChangesWarning` ([TRX](../artifacts/verification/task63/persistence.trx)); в продолжении [Task 64](TASK_64_LIFECYCLE_MODEL_SNAPSHOT.md) блокер и скрытые runtime/fixture дефекты исправлены, весь Persistence-набор 194/194 (включая эти 14) прошёл. Полный набор решения 993/993; [отчёт](../reports/2026-10-20-task64-model-snapshot-and-tests.md). Предупреждение не подавлялось.
 - [x] Проверить diff и локальные ссылки, синхронизировать TASK.md и BACKLOG.md: `git diff --check` и проверка ссылок выполнены; независимый review 7 тестовых файлов замечаний не выявил.
 
 ## Связи и порядок
@@ -29,4 +29,4 @@ Release-сборка решения падает с 12 CS7036 и 4 xUnit2031. Т
 - `dotnet test .\tests\Roblox.Trends.Tests\Roblox.Trends.Tests.csproj --filter 'FullyQualifiedName~RobloxDiscoveryCandidateAdaptersTests|FullyQualifiedName~RobloxGenreDiscoveryTests' --logger 'trx;LogFileName=discovery.trx'` — код 0, 16/16.
 - `dotnet test .\tests\Roblox.Trends.Persistence.Tests\Roblox.Trends.Persistence.Tests.csproj --filter 'FullyQualifiedName~AutomaticMonitoringTests|FullyQualifiedName~CandidateMonitoringTests|FullyQualifiedName~ChartsMonitoringSchedulerTests|FullyQualifiedName~RetainedQualificationSummaryTests|FullyQualifiedName~DiscoveryWorkQueueTests' --logger 'trx;LogFileName=persistence.trx'` — код 1, 14/14 с общей ошибкой подготовки EF.
 
-Точка продолжения: установить точный diff текущей EF-модели и snapshot и проверить полноту существующих миграций; этот самостоятельный production-дефект выходит за механическое исправление 16 ошибок компиляции. Исправление сборки подтверждено независимо от этого блокера; общая PG-приёмка не заявляется.
+Первоначальная точка продолжения была вынесена в отдельную [Task 64](TASK_64_LIFECYCLE_MODEL_SNAPSHOT.md): модель/snapshot согласованы, runtime/test-fixture дефекты исправлены, проверка завершена полным прогоном 993/993. Исторические SQL-миграции не менялись. Это подтверждает существующий набор тестов, не заменяя отдельную продуктовую/live-приёмку функций.

@@ -10,8 +10,15 @@ using Roblox.Trends.Application.Discovery;
 using Roblox.Trends.Worker;
 
 var builder = Host.CreateApplicationBuilder(args);
-var connection = builder.Configuration.GetConnectionString("Trends")
-	?? throw new InvalidOperationException("Configure ConnectionStrings__Trends before starting the worker.");
+var connection = builder.Configuration.GetConnectionString("Trends");
+if (string.IsNullOrWhiteSpace(connection))
+{
+	Console.Error.WriteLine("Worker cannot start: ConnectionStrings:Trends is missing or empty.");
+	Console.Error.WriteLine("Set ConnectionStrings__Trends, or configure shared User Secrets and use the Development launch profile.");
+	Console.Error.WriteLine("Setup instructions: docs/LOCAL_DATABASE_SETUP.md");
+	return 1;
+}
+
 builder.Services.AddTrendsPersistence(connection);
 builder.Services.AddTrendsAnalysis();
 builder.Services.AddTrendsGoogleDrive(builder.Configuration);
@@ -53,3 +60,4 @@ else
 	builder.Services.AddHostedService<TrendWorker>();
 }
 await builder.Build().RunAsync();
+return 0;

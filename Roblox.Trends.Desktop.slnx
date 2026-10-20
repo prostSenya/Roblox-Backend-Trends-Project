@@ -1,6 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/Roblox.Trends.Desktop/Roblox.Trends.Desktop.csproj" />
-    <Project Path="src/Roblox.Trends.ServerContracts/Roblox.Trends.ServerContracts.csproj" />
-  </Folder>
-</Solution>

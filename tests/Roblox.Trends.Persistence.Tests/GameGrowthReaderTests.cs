@@ -112,8 +112,13 @@ public sealed class GameGrowthReaderTests(PostgresFixture fixture) : IClassFixtu
         {
             builder.UseEnvironment("Development");
             builder.UseSetting("ConnectionStrings:Trends", connection ?? string.Empty);
+            builder.UseSetting("ConnectionStrings:Redis", string.Empty);
             builder.ConfigureAppConfiguration((_, settings) => settings.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["ConnectionStrings:Trends"] = connection ?? string.Empty }));
+                new Dictionary<string, string?>
+                {
+                    ["ConnectionStrings:Trends"] = connection ?? string.Empty,
+                    ["ConnectionStrings:Redis"] = string.Empty
+                }));
         }
     }
 }

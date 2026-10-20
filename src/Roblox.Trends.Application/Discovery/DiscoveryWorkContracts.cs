@@ -35,10 +35,6 @@ public sealed record DiscoveryRouteBudget(
 
 public sealed record DiscoveryPermit(bool Granted, DateTime RetryAtUtc);
 
-public sealed record DiscoveryPlanStatus(string PlanKey, int WorkCount, int MaximumWorkItems,
-	long Pending, long Deferred, long Running, long Completed, long Partial, long Failed, long Expired,
-	long PendingPathReplays = 0);
-
 public interface IDiscoveryWorkQueue
 {
 	Task<DiscoveryEnqueueResult> EnqueueAsync(DiscoveryWorkRequest request, CancellationToken cancellationToken);

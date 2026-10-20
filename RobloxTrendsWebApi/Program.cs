@@ -16,8 +16,8 @@ using Roblox.Trends.Infrastructure.Persistence;
 using Roblox.Trends.Infrastructure.Sources;
 
 var builder = WebApplication.CreateBuilder(args);
-// The packaged desktop edition exposes the local UI and API only on loopback.
-// Public hosting retains the production HTTPS pipeline and does not expose this UI.
+// Local native clients use a loopback API with local diagnostics.
+// Public hosting retains the production HTTPS pipeline.
 var localDesktop = builder.Configuration.GetValue<bool>("RobloxTrends:LocalDesktop");
 if (localDesktop)
 {
@@ -67,19 +67,11 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-if (app.Environment.IsDevelopment() || localDesktop)
+if (app.Environment.IsDevelopment())
 {
-	// The bundled local diagnostic UI is available without exposing it on a public host.
-	// Explicitly serve ES modules with a JavaScript MIME type on Windows releases.
-	var staticTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
-	staticTypes.Mappings[".mjs"] = "text/javascript";
-	app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = staticTypes });
-	if (app.Environment.IsDevelopment())
-	{
-		app.MapOpenApi();
-	}
+	app.MapOpenApi();
 }
-else
+else if (!localDesktop)
 {
 	app.UseHsts();
 	app.UseHttpsRedirection();
@@ -93,6 +85,7 @@ app.MapGet("/health/ready", async (IReadinessProbe probe, CancellationToken canc
 		: Results.Ok(new { status = "ready" }))
 	.WithName("Readiness").WithTags("Health").ProducesProblem(503);
 app.MapTrendEndpoints();
+app.MapReportDownloadEndpoints();
 app.MapClassificationEndpoints();
 app.MapSearchImportEndpoints();
 app.MapRobloxDiscoveryEndpoints();

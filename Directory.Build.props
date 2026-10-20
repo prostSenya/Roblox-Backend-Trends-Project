@@ -6,5 +6,8 @@
     <AnalysisLevel>latest</AnalysisLevel>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <Deterministic>true</Deterministic>
+    <!-- Keep self-contained release graphs from rewriting ordinary development locks. -->
+    <NuGetLockFilePath Condition="'$(RuntimeIdentifier)' != '' and '$(NuGetLockFilePath)' == ''">$(MSBuildProjectDirectory)/packages.$(RuntimeIdentifier).lock.json</NuGetLockFilePath>
+    <NuGetLockFilePath Condition="'$(RuntimeIdentifier)' == '' and '$(RuntimeIdentifiers)' == 'win-x64' and '$(NuGetLockFilePath)' == ''">$(MSBuildProjectDirectory)/packages.win-x64.lock.json</NuGetLockFilePath>
   </PropertyGroup>
 </Project>

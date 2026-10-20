@@ -164,6 +164,7 @@ public sealed class GoogleTrendsImportHttpTests(PostgresFixture fixture) : IClas
 		{
 			builder.UseEnvironment("Development");
 			builder.UseSetting("ConnectionStrings:Trends", connection);
+			builder.UseSetting("ConnectionStrings:Redis", string.Empty);
 			builder.ConfigureLogging(logging => logging.ClearProviders());
 			if (clock is not null)
 			{

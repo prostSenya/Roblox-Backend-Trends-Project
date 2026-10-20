@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("RobloxTrends-LocalDevelopment")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("RobloxTrendsWebApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+47e60acaf20dd1fcf7540f8d55deba2447895761")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e35905cf4f3dc52524d6057f409354e7f32d9b75")]
 [assembly: System.Reflection.AssemblyProductAttribute("RobloxTrendsWebApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RobloxTrendsWebApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

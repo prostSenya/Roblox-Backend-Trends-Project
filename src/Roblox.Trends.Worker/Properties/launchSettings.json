@@ -1,0 +1,27 @@
+
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "collection": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "Worker__Role": "collection",
+        "Worker__SourceId": "roblox",
+        "Roblox__SharedBudget__Enabled": "true",
+        "Roblox__SharedBudget__RequestsPerMinute": "24",
+        "Roblox__SharedBudget__MinimumIntervalMs": "2500"
+      }
+    },
+    "scheduler": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "Worker__Role": "scheduler",
+        "Worker__SourceId": "roblox"
+      }
+    }
+  }
+}

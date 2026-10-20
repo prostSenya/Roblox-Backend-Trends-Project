@@ -27,41 +27,6 @@ public sealed record MechanicThemePairInput(string Mechanic, string Theme,
 	IReadOnlyList<MechanicThemeGame> MechanicWithoutTheme,
 	IReadOnlyList<MechanicThemeGame> ThemeWithoutMechanic);
 
-public sealed record MechanicThemeCombination(
-	string Mechanic,
-	string Theme,
-	string Status,
-	LabelTrendAggregate Joint,
-	LabelTrendAggregate MechanicOnlyBaseline,
-	LabelTrendAggregate ThemeOnlyBaseline,
-	int RecentGames,
-	int RisingDeveloperDisplayNames,
-	decimal? LargestPositiveGrowthSharePercent,
-	decimal? MedianPercentAboveMechanicOnly,
-	decimal? MedianPercentAboveThemeOnly,
-	string RelativeComparisonStatus,
-	IReadOnlyList<long> ExampleUniverseIds,
-	IReadOnlyList<string> Evidence,
-	IReadOnlyList<string> BlockingReasons,
-	IReadOnlyList<string> Cautions);
-
-public sealed record MechanicThemeCombinationReport(
-	string Status,
-	string Metric,
-	string Unit,
-	int Days,
-	DateTime AsOfUtc,
-	string PolicyVersion,
-	string GrowthPolicyVersion,
-	string MembershipScope,
-	int? CatalogGames,
-	int? GamesWithBothLabelTypes,
-	int TotalPairs,
-	int ReturnedPairs,
-	bool Truncated,
-	IReadOnlyList<MechanicThemeCombination> Combinations,
-	IReadOnlyList<string> Cautions);
-
 public interface IMechanicThemeCombinationReader
 {
 	Task<MechanicThemeCombinationReport> ReadAsync(string metric, int days, DateTime asOfUtc,

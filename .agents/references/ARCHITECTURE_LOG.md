@@ -1,3 +1,11 @@
+## ADR-0020 — Pure wire Contracts и отдельный native frontend (2026-10-20)
+
+- Решение: backend публикует immutable версионированный NuGet Roblox.Trends.Contracts, frontend импортирует готовый пакет с SHA-256 manifest и exact version [1.0.0]. Серверные policies/calculators/interfaces остаются в Application; старый клиентский ServerContracts snapshot удалён. Имена/namespace перенесённых wire records сохраняются ради совместимости, в том числе исторические Roblox.Trends.Application.*: это namespace DTO внутри Contracts assembly, а не ссылка frontend на Application.
+- Альтернативы: source-copy snapshot и ProjectReference на серверные слои отклонены из-за дублирования бизнес-правил/несогласованных DTO. Package import не копирует backend source и запрещает подмену уже импортированной версии иным hash.
+- Native UI владеет представлениями, async presenters, HTTP cancellation/stale-response ownership и локальным атомарным Save As. Backend владеет формулами, storage/providers/workers, retention и serializers. Существующий JSON/CSV export serializer раскрыт тонким read-only GET /reports/{id}/download; клиент не создаёт CSV/JSON заново. Новые formulas, providers и auth не добавлены ради миграции.
+- Совместимость: DTO поля/маршруты сохраняются, download route additive; schema/data миграция для переноса UI не требуется. Удаление wwwroot/static middleware/duplicate Desktop после native gate меняет только product UI serving. Loopback safeguards, health, Development OpenAPI и REST остаются серверными.
+- Поставка: normal и win-x64 self-contained lock graphs разделены на packages.lock.json и packages.win-x64.lock.json. Release выполняет locked restore и publish --no-restore в новую папку; normal hashes до/после runtime restore совпадают. Generated lockfiles исключены из publish, прежние staticwebassets manifests очищаются build-командой.
+- Проверки: Contracts/public HTTP RED→GREEN, consumer 5/5, frontend build/runner, backend 1152/1152 и API-only 6/6 приняты. Exact API/worker self-contained package smoke прошёл все 12 native разделов, 43 PNG/DPI 120/resize/close; source/publish границы подтверждены. Tasks 71–74 и frontend 62/63 завершены в согласованном объёме. Production installer/внешние providers не объявлены принятыми по fixture smoke.
 
 ## 2026-10-20 — Operator expectations are not owner attestation; scheduler checkpoint is not observation SLA
 

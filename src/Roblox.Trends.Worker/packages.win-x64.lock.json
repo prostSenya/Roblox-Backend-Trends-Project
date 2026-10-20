@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Microsoft.NET.ILLink.Tasks": {
+        "type": "Direct",
+        "requested": "[10.0.10, )",
+        "resolved": "10.0.10",
+        "contentHash": "f5VCIE7AJpd5YvzNTeMGVzQIgyE9tX+AreTYwQF+REbu+DZo/2Ae+jNSwhPEYrVz6RRkd7y8ubXjk6Nn6Ka+Cg=="
+      },
+      "Microsoft.EntityFrameworkCore": {
+        "type": "Transitive",
+        "resolved": "10.0.10",
+        "contentHash": "a0V7zj/VbYP6dTdWpUgE/r2PuLKtUGe2aJ0lVKkn/wP9ZhaxUz2kQydVfvOjCv2SKxlrqdBfHhPD4Cvlf+4ffA==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.10",
+          "Microsoft.EntityFrameworkCore.Analyzers": "10.0.10"
+        }
+      },
+      "Microsoft.EntityFrameworkCore.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.10",
+        "contentHash": "bOzrFCl6uZCjaSh2bG1ToRQRdx+iXvxosCg9hFyG9OWeAzOFI4xev9OqKeWfKf/kAHyox2JnbcvLVf2ceA7sqA=="
+      },
+      "Microsoft.EntityFrameworkCore.Analyzers": {
+        "type": "Transitive",
+        "resolved": "10.0.10",
+        "contentHash": "2gLDordUCGf3aNOOuqtTbP5mxhiP9nk6TnvGiE3RnqT891O+Zf/qKu1PIREubs1M16A0SImr4vULBfU5BTDs1Q=="
+      },
+      "Microsoft.EntityFrameworkCore.Relational": {
+        "type": "Transitive",
+        "resolved": "10.0.10",
+        "contentHash": "wNonj40aZxia+GtuBiiD6ZqVh4h6y5Nje1bGdmzZ8/ui0QRsAN+S0SIrLHFCEGbG9cDbeaE40sh+Lr7o9rRs6g==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "10.0.10"
+        }
+      },
+      "Npgsql": {
+        "type": "Transitive",
+        "resolved": "10.0.3",
+        "contentHash": "7nb5YzXuvWWJxB0J8DiyL3we+X4FOctZrt0fIBnucOIaIevFEEwGQVZKtiu9olXdlNAK1eNgqSral6r/jlhI4w=="
+      },
+      "Npgsql.EntityFrameworkCore.PostgreSQL": {
+        "type": "Transitive",
+        "resolved": "10.0.3",
+        "contentHash": "IPGrrZnRkuW7OlHDhUESZz4G5DLkW7Nej/O3Cx+0iTsgyU5XJxBgpsvTHLloo3WWuAKKbDHXBvWPVkX1deRh1Q==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "[10.0.4, 11.0.0)",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.4, 11.0.0)",
+          "Npgsql": "10.0.3"
+        }
+      },
+      "roblox.trends.adapters.googletrends": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.adapters.roblox": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.adapters.tiktok": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.adapters.wordstat": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.adapters.youtube": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.application": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Contracts": "[1.0.0, )",
+          "Roblox.Trends.Domain": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.contracts": {
+        "type": "Project"
+      },
+      "roblox.trends.domain": {
+        "type": "Project"
+      },
+      "roblox.trends.infrastructure.analysis": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.10, )",
+          "Roblox.Trends.Application": "[1.0.0, )",
+          "Roblox.Trends.Infrastructure.Persistence": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.infrastructure.googledrive": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )",
+          "Roblox.Trends.Infrastructure.Persistence": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.infrastructure.persistence": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.10, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.3, )",
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.infrastructure.sources": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Adapters.GoogleTrends": "[1.0.0, )",
+          "Roblox.Trends.Adapters.Roblox": "[1.0.0, )",
+          "Roblox.Trends.Adapters.TikTok": "[1.0.0, )",
+          "Roblox.Trends.Adapters.Wordstat": "[1.0.0, )",
+          "Roblox.Trends.Adapters.YouTube": "[1.0.0, )"
+        }
+      }
+    },
+    "net10.0/win-x64": {}
+  }
+}

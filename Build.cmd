@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 pushd "%~dp0"
-echo === Roblox Trends: build ===
+echo === Roblox Trends backend: build ===
 where dotnet >nul 2>&1
 if errorlevel 1 (
   echo [ERROR] dotnet was not found in PATH.
@@ -11,9 +11,12 @@ if errorlevel 1 (
 echo Installed SDK versions:
 dotnet --list-sdks
 echo.
-dotnet restore Roblox.Trends.Desktop.slnx
+dotnet restore RobloxTrendsWebApi.sln --locked-mode -m:1
 if errorlevel 1 goto failed
-dotnet build Roblox.Trends.Desktop.slnx -c Release --no-restore --nologo
+echo Cleaning generated outputs, including manifests from the former browser UI...
+dotnet clean RobloxTrendsWebApi.sln -c Release --nologo -m:1
+if errorlevel 1 goto failed
+dotnet build RobloxTrendsWebApi.sln -c Release --no-restore --nologo -m:1 --disable-build-servers
 if errorlevel 1 goto failed
 set "taskExitCode=0"
 goto finished

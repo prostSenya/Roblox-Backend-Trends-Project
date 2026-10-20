@@ -28,49 +28,6 @@ public sealed record EarlySignalGame(
     DateTime? CreatedAtUtc,
     IReadOnlyList<GrowthWindow> Windows);
 
-public sealed record EarlySignalSnapshot(
-    DateTime AtUtc,
-    string Status,
-    int TotalGames,
-    int MetricEligibleGames,
-    int UnknownGames,
-    int RisingGames,
-    int FallingGames,
-    int UnchangedGames,
-    int PercentEligibleGames,
-    decimal? MedianPercent,
-    int GamesWithKnownCreationDate,
-    int RecentGames,
-    int RisingGamesWithDeveloperName,
-    int DistinctRisingDeveloperNames,
-    int AccelerationEligibleGames,
-    int AcceleratingGames,
-    decimal? TopPositiveDeltaSharePercent,
-    IReadOnlyList<string> Evidence,
-    IReadOnlyList<string> BlockingReasons,
-    IReadOnlyList<string> Cautions);
-
-public sealed record EarlySignalLabel(
-    string Label,
-    string CurrentStatus,
-    bool NewlyEmergingComparedWithPreviousDay,
-    IReadOnlyList<EarlySignalSnapshot> History);
-
-public sealed record EarlySignalReport(
-    string Status,
-    string LabelType,
-    string Metric,
-    string Unit,
-    int Days,
-    DateTime AsOfUtc,
-    string PolicyVersion,
-    string GrowthPolicyVersion,
-    string MembershipScope,
-    string HistoryMethod,
-    int? CatalogGames,
-    int? AcceptedLabeledGames,
-    IReadOnlyList<EarlySignalLabel> Signals);
-
 public interface IEarlyTrendSignalReader
 {
     Task<EarlySignalReport> ReadAsync(string labelType, string metric, int days,

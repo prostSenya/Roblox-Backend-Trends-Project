@@ -42,6 +42,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Roblox.Trends.Infrastructur
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Roblox.Trends.Export.Tests", "tests\Roblox.Trends.Export.Tests\Roblox.Trends.Export.Tests.csproj", "{E40F2072-1B48-45DF-967E-CE540C03C4C4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Roblox.Trends.Contracts.Tests", "tests\Roblox.Trends.Contracts.Tests\Roblox.Trends.Contracts.Tests.csproj", "{7BA65353-303E-4E4A-B568-5914D797C355}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -280,6 +282,18 @@ Global
 		{E40F2072-1B48-45DF-967E-CE540C03C4C4}.Release|x64.Build.0 = Release|Any CPU
 		{E40F2072-1B48-45DF-967E-CE540C03C4C4}.Release|x86.ActiveCfg = Release|Any CPU
 		{E40F2072-1B48-45DF-967E-CE540C03C4C4}.Release|x86.Build.0 = Release|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Debug|x64.Build.0 = Debug|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Debug|x86.Build.0 = Debug|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Release|x64.ActiveCfg = Release|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Release|x64.Build.0 = Release|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Release|x86.ActiveCfg = Release|Any CPU
+		{7BA65353-303E-4E4A-B568-5914D797C355}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -303,5 +317,6 @@ Global
 		{B131C166-DFA5-4810-AE0C-F18AC101FA6F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{660770DF-157F-46D5-B2D1-AAB07544161D} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{E40F2072-1B48-45DF-967E-CE540C03C4C4} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{7BA65353-303E-4E4A-B568-5914D797C355} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

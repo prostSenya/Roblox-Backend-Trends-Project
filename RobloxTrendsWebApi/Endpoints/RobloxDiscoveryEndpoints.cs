@@ -47,14 +47,15 @@ internal static class RobloxDiscoveryEndpoints
 	}
 
 	private static async Task<IResult> GetUniqueGamesAsync(Guid runId, int? page, int? pageSize, string? sourceSortId,
-		string? genreL1, IRobloxDiscoveryJobs jobs, CancellationToken cancellationToken)
+		string? genreL1, string? search, string? sortBy, bool? bothGeneral, IRobloxDiscoveryJobs jobs, CancellationToken cancellationToken)
 	{
 		var pagination = new PageQuery(page ?? 1, pageSize ?? 25);
-		if (!pagination.IsValid || sourceSortId?.Length > 128 || genreL1?.Length > 512)
-			return BackendHttpResults.Invalid("discovery_query", "Use valid pagination and bounded sort/genre filters.");
+		if (!pagination.IsValid || sourceSortId?.Length > 128 || genreL1?.Length > 512 || search?.Length > 256
+			|| sortBy is not (null or "universe_id" or "ccu_desc" or "ccu_asc" or "top_position" or "up_position" or "collection_position" or "name"))
+			return BackendHttpResults.Invalid("discovery_query", "Use valid pagination, supported sortBy and bounded source-sort, genre and search filters.");
 		var result = await jobs.GetRunAsync(runId, cancellationToken);
 		return result.Kind == BackendResultKind.Success
-			? Results.Ok(RobloxDiscoveryGames.Read(result.Value!, pagination, sourceSortId, genreL1))
+			? Results.Ok(RobloxDiscoveryGames.Read(result.Value!, pagination, sourceSortId, genreL1, search, sortBy, bothGeneral ?? false))
 			: BackendHttpResults.From(result);
 	}
 

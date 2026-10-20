@@ -131,6 +131,7 @@ public sealed class ClassificationHttpTests(PostgresFixture fixture) : IClassFix
 		{
 			builder.UseEnvironment("Development");
 			builder.UseSetting("ConnectionStrings:Trends", connection);
+			builder.UseSetting("ConnectionStrings:Redis", string.Empty);
 			builder.ConfigureLogging(logging => logging.ClearProviders());
 		}
 	}

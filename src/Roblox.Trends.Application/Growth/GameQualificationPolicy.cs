@@ -19,12 +19,6 @@ public static class GameQualificationPolicy
     public const decimal ReserveMaximumVisitsPerDay = 100m;
 }
 
-public sealed record GrowthQualification(
-    string Status, string Reason, string PolicyVersion,
-    string CcuSignal, string VisitsSignal,
-    decimal? CurrentCcuMean, decimal? PreviousCcuMean,
-    decimal? CurrentVisitsPerDay, decimal? PreviousVisitsPerDay);
-
 /// <summary>
 /// A positive signal from either independent metric is enough. No failure, missing sample,
 /// counter reset or single CCU spike is interpreted as evidence of stagnation.

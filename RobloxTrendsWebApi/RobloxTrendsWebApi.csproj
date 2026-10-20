@@ -5,7 +5,12 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>Roblox.Trends.Api</RootNamespace>
+        <UserSecretsId>RobloxTrends-LocalDevelopment</UserSecretsId>
     </PropertyGroup>
+
+    <ItemGroup>
+        <Content Update="packages.*.lock.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+    </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />

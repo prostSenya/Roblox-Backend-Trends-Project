@@ -11,40 +11,6 @@ public static class MechanicTrendPolicy
 	public const int MaximumDistinctLabels = 300;
 }
 
-/// <summary>Counts are scoped to retained games and current accepted/current-evidence labels.</summary>
-public sealed record LabelTrendAggregate(
-	int TotalGames,
-	int MetricEligibleGames,
-	int RisingGames,
-	int FallingGames,
-	int UnchangedGames,
-	int UnknownGames,
-	int PercentEligibleGames,
-	decimal? PercentMedian,
-	int VisitsDeltaEligibleGames,
-	decimal? VisitsDeltaSum,
-	string? VisitsDeltaUnavailableReason,
-	IReadOnlyDictionary<string, int> IncompleteReasons);
-
-public sealed record LabelTrendRow(string Label, LabelTrendAggregate Aggregate);
-
-public sealed record LabelTrendReport(
-	string LabelType,
-	string Metric,
-	string Unit,
-	int Days,
-	DateTime AsOfUtc,
-	string GrowthPolicyVersion,
-	string AggregatePolicyVersion,
-	string MembershipScope,
-	string Status,
-	int? CatalogGames,
-	int? LabeledGames,
-	int? OverlappingGames,
-	LabelTrendAggregate? AllGames,
-	LabelTrendAggregate? UnlabeledGames,
-	IReadOnlyList<LabelTrendRow> Labels);
-
 public interface ILabelTrendReader
 {
 	Task<LabelTrendReport> ReadAsync(string labelType, string metric, int days, DateTime asOfUtc,

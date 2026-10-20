@@ -76,26 +76,6 @@ public interface ICandidateMonitoringScheduler
     Task<CandidateMonitoringOutcome> RunOnceAsync(CancellationToken cancellationToken);
 }
 
-public sealed record CandidateMonitoringStatus(string PolicyVersion, DateTime CheckedAtUtc,
-    int EligibleGames, int ActiveGames, int ReserveGames, int ProbeGames, int ChartsOwnedGames,
-    int DueGames, int DeferredGames, DateTime? NextDueAtUtc, bool SchedulerEnabled);
-
-public sealed record CandidateGameMonitoringStatus(long UniverseId, DateTime CheckedAtUtc,
-    bool Eligible, IReadOnlyList<string> Sources, string? Mode, string? Reason,
-    string? QualificationStatus, string? QualificationPolicyVersion,
-    DateTime? ModeSinceUtc, DateTime? NextDueAtUtc, DateTime? LastObservationUtc,
-    bool SchedulerEnabled);
-
-/// <summary>
-/// A lower-bound analytical count over CURRENTLY retained Universe IDs. Unknowns include
-/// never-evaluated, incomplete history, expired and stale qualifications.
-/// </summary>
-public sealed record RetainedQualificationSummary(DateTime AsOfUtc, string PolicyVersion,
-    long RetainedCandidates, long FreshQualifiedRising, long FreshEvaluatedNotRising,
-    long UnknownOrStale, long GenreDiscoveryCandidates, string Coverage,
-    string Scope = "live_retained_discovery_origins_only",
-    string CountMeaning = "qualified_rising_is_a_fresh_confirmed_lower_bound");
-
 public interface ICandidateMonitoringReader
 {
     Task<CandidateMonitoringStatus> GetStatusAsync(bool schedulerEnabled, CancellationToken cancellationToken);

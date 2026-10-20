@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 pushd "%~dp0"
-echo === Roblox Trends: diagnostic launcher ===
+echo === Roblox Trends backend: local API ===
 echo Working folder: %CD%
 echo.
 where dotnet >nul 2>&1
@@ -13,15 +13,15 @@ if errorlevel 1 (
 echo Installed SDK versions:
 dotnet --list-sdks
 echo.
-echo Running the desktop app (the output remains visible after exit)...
+echo Running the loopback API. Open the separate WinForms client to connect.
 echo.
-dotnet run --project "src/Roblox.Trends.Desktop/Roblox.Trends.Desktop.csproj" --configuration Release
+dotnet run --project "RobloxTrendsWebApi/RobloxTrendsWebApi.csproj" --configuration Release --no-launch-profile -- --RobloxTrends:LocalDesktop true %*
 set "taskExitCode=%ERRORLEVEL%"
 :finished
 echo.
 echo === Application exited with code %taskExitCode% ===
 echo If an error occurred, copy the text above or send this log:
-echo   %LOCALAPPDATA%\RobloxTrends\logs\desktop-startup.log
+echo   Configure ConnectionStrings__Trends and apply the managed schema before use.
 echo.
 pause
 popd

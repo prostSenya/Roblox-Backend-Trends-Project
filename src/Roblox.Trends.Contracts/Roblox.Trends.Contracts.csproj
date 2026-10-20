@@ -4,6 +4,17 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
+		<PackageId>Roblox.Trends.Contracts</PackageId>
+		<Version>1.0.0</Version>
+		<Authors>Roblox Trends</Authors>
+		<Description>Backend-owned wire DTOs for Roblox Trends REST API. No server policies, algorithms or service interfaces.</Description>
+		<IsPackable>true</IsPackable>
+		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+		<PathMap>$(MSBuildProjectDirectory)=/_/contracts</PathMap>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 	</PropertyGroup>
+	<ItemGroup>
+		<None Include="README.md" Pack="true" PackagePath="/" />
+	</ItemGroup>
 
 </Project>

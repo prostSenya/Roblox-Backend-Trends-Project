@@ -13,52 +13,6 @@ public static class TrendDiscoveryFeedPolicy
 	public const int SourceResultLimit = 100;
 }
 
-public sealed record TrendFeedTransition(
-	DateTime FromDayUtc, DateTime ToDayUtc, string FromStage, string ToStage);
-
-public sealed record TrendDiscoveryFeedItem(
-	string Id,
-	string Kind,
-	string Priority,
-	string SourceStatus,
-	string? LabelType,
-	string? Label,
-	string? Mechanic,
-	string? Theme,
-	string SuggestedAction,
-	int Games,
-	int EligibleGames,
-	int RisingGames,
-	int RecentGames,
-	decimal? MedianGrowthPercent,
-	string? LastCapturedStage,
-	TrendFeedTransition? RecentObservedTransition,
-	IReadOnlyList<long> ExampleUniverseIds,
-	IReadOnlyList<string> Evidence,
-	IReadOnlyList<string> BlockingReasons,
-	IReadOnlyList<string> Cautions);
-
-public sealed record TrendDiscoveryFeedReport(
-	string Status,
-	string Metric,
-	int Days,
-	int HistoryDays,
-	DateTime GeneratedAtUtc,
-	string PolicyVersion,
-	string OpportunityPolicyVersion,
-	string CombinationPolicyVersion,
-	string LifecyclePolicyVersion,
-	string MembershipScope,
-	int TotalEligibleFindings,
-	int ReturnedItems,
-	bool Truncated,
-	int ResearchNowLabels,
-	int CandidatePairs,
-	int WatchItems,
-	int RecentObservedTransitions,
-	IReadOnlyList<TrendDiscoveryFeedItem> Items,
-	IReadOnlyList<string> Cautions);
-
 public interface ITrendDiscoveryFeedReader
 {
 	Task<TrendDiscoveryFeedReport> ReadAsync(string metric, int days, int historyDays,

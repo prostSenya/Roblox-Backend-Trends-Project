@@ -13,52 +13,6 @@ public static class TrendOpportunityPolicy
     public const int MaximumFreshCaptureAgeDays = 1;
 }
 
-public sealed record TrendOpportunityItem(
-    string Label,
-    string Priority,
-    string SuggestedAction,
-    string CurrentSignalStatus,
-    string? LastCapturedStage,
-    DateTime? LastCapturedDayUtc,
-    bool HasComparableConsecutiveCaptures,
-    bool NewlyEmergingInReconstructedHistory,
-    int TotalGames,
-    int EligibleGames,
-    int RisingGames,
-    int RecentGames,
-    int AcceleratingGames,
-    int DistinctRisingDeveloperDisplayNames,
-    decimal? MedianGrowthPercent,
-    decimal? TopPositiveDeltaSharePercent,
-    decimal? OpportunityScore,
-    string Confidence,
-    IReadOnlyList<string> Evidence,
-    IReadOnlyList<string> BlockingReasons,
-    IReadOnlyList<string> Cautions);
-
-public sealed record TrendOpportunityReport(
-    string Status,
-    string LabelType,
-    string Metric,
-    int Days,
-    int HistoryDays,
-    DateTime GeneratedAtUtc,
-    string PolicyVersion,
-    string EarlySignalPolicyVersion,
-    string LifecyclePolicyVersion,
-    string ScoreStatus,
-    string MembershipScope,
-    int TotalCurrentLabels,
-    int PastLabelsNotCurrentlyAccepted,
-    int ReturnedItems,
-    bool Truncated,
-    int ResearchNowCount,
-    int WatchCount,
-    int DeferredCount,
-    int InsufficientEvidenceCount,
-    IReadOnlyList<TrendOpportunityItem> Opportunities,
-    IReadOnlyList<string> Cautions);
-
 public interface ITrendOpportunityReader
 {
     Task<TrendOpportunityReport> ReadAsync(string labelType, string metric, int days,

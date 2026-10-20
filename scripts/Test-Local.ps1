@@ -24,7 +24,12 @@ if (-not $UnitOnly -and [string]::IsNullOrWhiteSpace($trendsTestConnection) -and
 Push-Location $trendsRepo
 try {
     if ($UnitOnly) {
-        $trendsTestProjects = @('tests/Roblox.Trends.Tests/Roblox.Trends.Tests.csproj', 'tests/Roblox.Trends.Cache.Tests/Roblox.Trends.Cache.Tests.csproj', 'tests/Roblox.Trends.Export.Tests/Roblox.Trends.Export.Tests.csproj')
+        $trendsTestProjects = @(
+            'tests/Roblox.Trends.Tests/Roblox.Trends.Tests.csproj',
+            'tests/Roblox.Trends.Contracts.Tests/Roblox.Trends.Contracts.Tests.csproj',
+            'tests/Roblox.Trends.Cache.Tests/Roblox.Trends.Cache.Tests.csproj',
+            'tests/Roblox.Trends.Export.Tests/Roblox.Trends.Export.Tests.csproj'
+        )
         foreach ($trendsTestProject in $trendsTestProjects) {
             & $trendsDotnet test $trendsTestProject -c $Configuration --nologo --filter 'Category!=Integration'
             if ($LASTEXITCODE -ne 0) { throw "Tests failed: $trendsTestProject" }

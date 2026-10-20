@@ -17,22 +17,6 @@ public static class TrendLifecyclePolicy
     public const int MinimumBroadAdoptionTotal = 15;
 }
 
-public sealed record TrendLifecyclePoint(
-    string Label,
-    string Stage,
-    string SignalStatus,
-    int TotalGames,
-    int EligibleGames,
-    int RisingGames,
-    int FallingGames,
-    int RecentGames,
-    decimal? MedianPercent,
-    int AcceleratingGames,
-    decimal? TopPositiveDeltaSharePercent,
-    IReadOnlyList<string> Evidence,
-    IReadOnlyList<string> BlockingReasons,
-    IReadOnlyList<string> Cautions);
-
 /// <summary>Immutable daily observation: one capture for one label type/metric/window/UTC date.</summary>
 public sealed record TrendLifecycleCapture(
     DateTime DayUtc,
@@ -50,26 +34,6 @@ public sealed record TrendLifecycleCapture(
 
 public sealed record TrendLifecycleCaptureResult(
     string Status, DateTime DayUtc, int Labels, string? Reason);
-
-public sealed record TrendLifecycleDay(DateTime DayUtc, DateTime SampledAtUtc,
-    string Stage, string SignalStatus, string? CapturePolicySignature, TrendLifecyclePoint? Evidence);
-
-public sealed record TrendLifecycleTransition(
-    DateTime FromDayUtc, DateTime ToDayUtc, string FromStage, string ToStage,
-    string Kind, int UnobservedDays);
-
-public sealed record TrendLifecycleLabelHistory(
-    string Label, string CurrentStage, DateTime? FirstObservedAtUtc,
-    int ConsecutiveObservedDaysInStage, int? ObservedDaysFromEmergingToAcceleration,
-    IReadOnlyList<TrendLifecycleDay> History,
-    IReadOnlyList<TrendLifecycleTransition> Transitions,
-    IReadOnlyList<string> Cautions);
-
-public sealed record TrendLifecycleReport(
-    string Status, string LabelType, string Metric, int Days, int HistoryDays,
-    string PolicyVersion, string CaptureMethod, string MembershipScope,
-    int CapturedDays, int MissingCaptureDays,
-    IReadOnlyList<TrendLifecycleLabelHistory> Labels);
 
 public interface ITrendLifecycleStore
 {

@@ -1,42 +1,45 @@
-# Roblox Trends — Windows release (local workstation)
+# Roblox Trends backend — Windows win-x64
 
-> 2026-10-19: основной будущий клиент — [WinForms, TASK 33](Tasks/TASK_33_WINFORMS_MIGRATION.md); реализация не начата. Ниже остаётся инструкция существующего browser/Go release. Новый native пакет и переход без потери БД принимаются в TASK 38/39; не считать это руководство доказательством готовности WinForms.
+Статус 2026-10-20: API-only source cutover выполнен после native parity; чистая self-contained win-x64 публикация и проверка package boundary прошли по Task 73. UI находится в отдельном WinForms-проекте. Сборка не является production deployment или многодневной provider-приёмкой.
 
-Это локальная сборка API и Roblox workers: collection, scheduler и cleanup. В папке релиза **нет исходников, .sln и зависимости от .NET SDK**. `RobloxTrends.exe` подключает PostgreSQL, проверяет схему и готовность API, затем запускает сборщик, планировщик и очистку и открывает интерфейс.
+Поставка содержит self-contained API и worker, managed `db/deploy.sql` и эту инструкцию. Она не открывает браузер, не запускает WinForms и не требует .NET SDK, Go или Node на серверной машине.
 
-## Первый запуск (один раз)
+## Подготовка PostgreSQL
 
-1. Установите **PostgreSQL 17** с локальной службой Windows. .NET SDK и PowerShell для запуска релиза не нужны.
-2. В pgAdmin создайте роль `trends` (Login, пароль) и базу `roblox_trends` с владельцем `trends` (если они ещё не существуют). Используйте отдельную базу приложения; не указывайте базу с чужими данными.
-3. Создайте `%LOCALAPPDATA%\RobloxTrends\connection.json` с содержимым (подставьте **свой** пароль):
+Используйте существующую настроенную PostgreSQL 17 и прикладную базу. Задайте `ConnectionStrings__Trends` вне Git для каждого серверного процесса. Проверьте выбранную базу и сделайте необходимую резервную копию перед отдельным управляемым применением `db/deploy.sql`. API/worker при запуске не применяют миграции.
 
-   ```json
-   {
-     "ConnectionString": "Host=127.0.0.1;Port=5432;Database=roblox_trends;Username=trends;Password=REPLACE_WITH_YOUR_PASSWORD",
-     "PsqlPath": "C:\\Program Files\\PostgreSQL\\17\\bin\\psql.exe"
-   }
-   ```
+Пример применения установленным psql; пароль задаётся вашим административным способом:
 
-   Не передавайте этот файл третьим лицам и не кладите его в репозиторий. Приоритет подключения: переменная `ConnectionStrings__Trends`, затем явный `connection.json`, затем портативный `%LOCALAPPDATA%\RobloxTrends\dev-state.json`. Наличие тестового portable state не переключает приложение с явно настроенной базы.
-4. Запустите **`RobloxTrends.exe`**. В первый запуск будет применён пакет SQL-миграций к выбранной базе. Перед обновлением базы с ценными данными сделайте резервную копию.
+```cmd
+psql -h 127.0.0.1 -p 5432 -U trends -d roblox_trends -v ON_ERROR_STOP=1 -f db\deploy.sql
+```
 
-## Работа
+Секреты и пользовательские данные не должны храниться в репозитории или поставляться другим пользователям вместе с релизом.
 
-После запуска открывается `http://127.0.0.1:5167/app/index.html`. Планировщик сразу выполняет первый tick и затем повторяет его раз в пять минут: создаёт суточные задания legacy и genre discovery, шестичасовые замеры Charts и задания наблюдения остальных живых кандидатов. Ручной discovery остаётся доступен дополнительно. Данные сохраняются в PostgreSQL.
+## Запуск API и ролей
 
-Жанровые кандидаты подключаются через каталожный мониторинг: не более восьми новых заданий за tick, поэтому первый охват большого каталога распределяется во времени. Активные/probe игры измеряются раз в шесть часов, reserve — раз в сутки. Отсутствие истории остаётся `undetermined`/`insufficient_history`; один замер ещё не доказывает рост. Численные правила квалификации и резерва пока экспериментальные.
+После настройки подключения в обычном cmd задайте `set RobloxTrends__LocalDesktop=true` и запустите `app\api\RobloxTrendsWebApi.exe`. В этом режиме API слушает `http://127.0.0.1:5167` и включает локальные diagnostics endpoints. Подключите отдельный native WinForms-клиент к этому адресу.
 
-У локального лаунчера по умолчанию включены `Roblox__SharedBudget__Enabled=true` и `Worker__EnableCatalogMonitoring=true` для всех процессов. Значения backend при отдельном серверном запуске не менялись. Для явного отключения каталожного мониторинга задайте `Worker__EnableCatalogMonitoring=false`; бюджет рекомендуется сохранять включённым. Отключение обоих допускается только с двумя явными `false`. Общий текущий предел — 24 HTTP-запроса в минуту с интервалом не менее 2500 мс; это локальная настройка, не гарантия квоты Roblox. HTTP 429 и Retry-After откладывают сбор.
+Нужные workers запускаются отдельными процессами с тем же подключением:
 
-Состояние: `/api/v1/monitoring/charts/status` показывает legacy tracking и общие задания измерений; `/api/v1/monitoring/candidates/status` — охват всего каталога. `trackedGames` не обязан совпадать с числом discovery-кандидатов. История CCU/Visits доступна через `/api/v1/roblox/growth/games/{universeId}/history?metric=ccu` (или `visits`).
+```cmd
+app\worker\Roblox.Trends.Worker.exe --Worker:Role collection --Worker:SourceId roblox
+app\worker\Roblox.Trends.Worker.exe --Worker:Role scheduler
+app\worker\Roblox.Trends.Worker.exe --Worker:Role analysis
+app\worker\Roblox.Trends.Worker.exe --Worker:Role cleanup
+app\worker\Roblox.Trends.Worker.exe --Worker:Role export
+```
 
-Лаунчер работает локально и не требует VPS. Его окно отвечает за API и все три worker-процесса; **Enter** останавливает их, оставляя PostgreSQL и данные нетронутыми. После перезапуска планировщик продолжает текущие слоты без дублирования и искусственного заполнения пропущенных измерений.
+Каждая строка — отдельный долгоживущий процесс. Для YouTube collection требуется отдельная роль с `--Worker:SourceId youtube` и серверным ключом. Разрешённые роли и ограниченные one-shot команды описаны в основном руководстве backend. Запуск collection/scheduler может создавать реальные provider запросы; режимы, budget и credentials настраиваются сервером.
 
-Логи: `%LOCALAPPDATA%\RobloxTrends\logs\launcher.log`, `migrations.log`, `api.log`, `collection.log`, `scheduler.log`, `cleanup.log`. Если порт `5167` занят, закройте старую копию приложения. При недоступности PostgreSQL проверьте службу `postgresql-x64-17`, базу, роль и конфигурацию.
+Для candidate monitoring нужны явные `Worker__EnableCatalogMonitoring=true` и `Roblox__SharedBudget__Enabled=true`; запуск API отдельно не включает их. Scheduler использует шестичасовые measurement slots и суточные Charts discovery slots, а очередь сохраняет принятое задание независимо от окна клиента. Наличие процесса или HTTP 200 не подтверждает достаточность истории 1/3/7 суток.
 
-## Важные ограничения
+`/health/live` проверяет API-процесс, `/health/ready` — PostgreSQL/schema. `/api/v1/monitoring/runtime`, `/jobs`, `/events`, `/alerts`, Charts/candidate status показывают собственные серверные факты и ограничения.
 
-- Это **локальный release-кандидат для тестирования Task 17**, а не проверенный публичный облачный production-deployment. HTTP API намеренно ограничен loopback; не публикуйте его в Интернет без авторизации, TLS и отдельной защиты.
-- Автоматический мониторинг работает, пока открыто окно лаунчера и компьютер включён; это локальный runtime, не Windows Service и не автозапуск после загрузки ОС.
-- `RobloxTrends.exe` и публикуемые бинарники не подписаны цифровой подписью. Полный реальный запуск Windows/.NET 10/PostgreSQL должен быть подтверждён на целевой машине.
-- Для новой версии приложения выполните новую release-сборку. Данные в PostgreSQL остаются вне папки релиза и не теряются при её замене.
+Закрытие WinForms не завершает эти отдельно запущенные процессы. Останавливайте выбранные серверные процессы штатно; PostgreSQL и его данные остаются вне папки релиза. Это поставка исполняемых ролей, без автоматически установленной Windows Service, общего remote auth или механизма обновления.
+
+## Обновление и восстановление
+
+Собирайте новую версию в новую папку. Сохраните предыдущие проверенные server artifacts и нужный backup перед изменением схемы; не направляйте новую сборку в новую пустую базу вместо существующей. Совместимость схемы проверяется readiness. Автоматический database downgrade не выполняется.
+
+Старый browser launcher исключён из этой поставки. Его source history сохранена в Git; восстановление прежней версии делается целиком в отдельной checkout с совместимой схемой. Production deployment, auth/TLS и многодневная provider-приёмка остаются отдельными этапами.

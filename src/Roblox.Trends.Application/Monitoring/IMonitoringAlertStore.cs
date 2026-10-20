@@ -19,28 +19,6 @@ public sealed record MonitoringAlertEvaluation(DateTime EvaluatedAtUtc, string S
     int Candidates, int Opened, int Confirmed, int Resolved, int Unverified,
     IReadOnlyList<string> UnsupportedEvidence, string? Reason);
 
-public sealed record MonitoringAlertsQuery(string Status = "all", string? Severity = null,
-    string? RuleCode = null, string? SourceId = null, int Limit = 50, string? Cursor = null,
-    string? WorkerRole = null, Guid? WorkerInstanceId = null);
-
-public sealed record MonitoringAlertItem(Guid IncidentId, string AlertKey, string RuleCode,
-    string PolicyVersion, string Severity, string State, string ReasonCode,
-    string EvidenceKind, Guid? JobId, string? JobType, string? SourceId,
-    DateTime OpenedAtUtc, DateTime LastConfirmedAtUtc, DateTime LastEvaluatedAtUtc,
-    DateTime? ResolvedAtUtc, string? ResolutionCode, DateTime ExpiresAtUtc,
-    string NextAction, string Confidence, Guid? WorkerInstanceId, string? WorkerRole);
-
-public sealed record MonitoringAlertTransition(Guid TransitionId, string Kind, string ReasonCode,
-    DateTime RecordedAtUtc);
-
-public sealed record MonitoringAlertsPage(DateTime ObservedAtUtc, string Coverage,
-    string PolicyVersion, DateTime? LastEvaluationAtUtc, string EvaluationStatus,
-    IReadOnlyList<string> UnsupportedEvidence, IReadOnlyList<MonitoringAlertItem> Items,
-    string? NextCursor);
-
-public sealed record MonitoringAlertDetail(MonitoringAlertItem Incident,
-    IReadOnlyList<MonitoringAlertTransition> Transitions);
-
 /// <summary>Shared incident policy. The timeout agrees with Task 50 runtime reporting.
 /// Future changes to the 20-second producer interval or grace require reviewing this policy.</summary>
 public static class MonitoringAlertPolicy

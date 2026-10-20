@@ -50,14 +50,6 @@ public sealed class ApiFoundationTests : IClassFixture<DevelopmentApiFactory>, I
 		Assert.Equal("persistence_not_configured", document.RootElement.GetProperty("code").GetString());
 	}
 
-	[Fact]
-	public async Task WeatherForecastTemplateIsRemovedAsync()
-	{
-		using HttpResponseMessage response = await _client.GetAsync("/weatherforecast");
-
-		Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-	}
-
 	[Theory]
 	[InlineData("/api/v1/games")]
 	[InlineData("/api/v1/games/1")]
@@ -161,13 +153,15 @@ public sealed class ApiFoundationTests : IClassFixture<DevelopmentApiFactory>, I
 		JsonElement paths = document.RootElement.GetProperty("paths");
 		Assert.True(paths.TryGetProperty("/api/v1/games", out _));
 		Assert.True(paths.TryGetProperty("/api/v1/analysis/jobs", out _));
-		Assert.False(paths.TryGetProperty("/weatherforecast", out _));
 	}
 
 	[Fact]
 	public async Task ProductionDoesNotPublishOpenApiAsync()
 	{
-		using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
+		using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+			.UseEnvironment("Production")
+			.UseSetting("ConnectionStrings:Trends", string.Empty)
+			.UseSetting("ConnectionStrings:Redis", string.Empty));
 		using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
 		{
 			BaseAddress = new Uri("https://localhost"),

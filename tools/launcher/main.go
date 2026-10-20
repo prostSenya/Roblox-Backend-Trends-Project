@@ -20,10 +20,7 @@ import (
 	"time"
 )
 
-const (
-	urlBase = "http://127.0.0.1:5167"
-	uiURL   = urlBase + "/app/index.html"
-)
+const urlBase = "http://127.0.0.1:5167"
 
 type localState struct {
 	BinaryDirectory  string
@@ -175,12 +172,9 @@ func start() error {
 	catalogMonitoring, _ := environmentValue(env, "Worker__EnableCatalogMonitoring")
 	sharedBudget, _ := environmentValue(env, "Roblox__SharedBudget__Enabled")
 	l.print("Catalog monitoring: %s; shared Roblox HTTP budget: %s.", catalogMonitoring, sharedBudget)
-	l.print("Interface: %s", uiURL)
-	if err := exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", uiURL).Start(); err != nil {
-		l.print("Could not open the browser automatically: %v", err)
-	}
+	l.print("API: %s. Connect the separate native WinForms client to this address.", urlBase)
 	l.print("Logs: %s (api.log, collection.log, scheduler.log, cleanup.log)", logs)
-	l.print("Keep this window open while using the interface. Press ENTER to stop API and all workers.")
+	l.print("Keep this server window open while collection is required. Press ENTER to stop API and all workers.")
 	input := make(chan struct{}, 1)
 	go func() { bufio.NewReader(os.Stdin).ReadString('\n'); input <- struct{}{} }()
 	for {

@@ -26,7 +26,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
@@ -54,8 +53,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -66,7 +64,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
             "Microsoft.AspNetCore.OpenApi": {
@@ -537,7 +534,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
@@ -553,8 +549,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -565,7 +560,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -883,7 +877,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
@@ -899,8 +892,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -911,7 +903,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -1229,7 +1220,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
@@ -1245,8 +1235,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -1257,7 +1246,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -1575,7 +1563,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
@@ -1591,8 +1578,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -1603,7 +1589,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -1921,7 +1906,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
@@ -1937,8 +1921,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -1949,7 +1932,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -2267,7 +2249,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj": {
@@ -2286,8 +2267,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -2298,7 +2278,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -2616,7 +2595,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {}
           }
@@ -2628,8 +2606,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -2640,7 +2617,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -2958,7 +2934,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {}
           }
@@ -2970,8 +2945,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -2982,7 +2956,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -3300,7 +3273,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
@@ -3319,8 +3291,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -3331,7 +3302,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
             "Microsoft.EntityFrameworkCore.Relational": {
@@ -3798,7 +3768,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
@@ -3817,8 +3786,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -3829,7 +3797,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
             "StackExchange.Redis": {
@@ -4296,7 +4263,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
@@ -4315,8 +4281,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -4327,7 +4292,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -4788,7 +4752,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
@@ -4804,8 +4767,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -4816,7 +4778,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
             "Microsoft.EntityFrameworkCore.Design": {
@@ -5292,7 +5253,6 @@
         },
         "frameworks": {
           "net10.0": {
-            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
               "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj": {
@@ -5320,8 +5280,7 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true",
-          "restoreLockedMode": true
+          "restorePackagesWithLockFile": "true"
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -5332,7 +5291,6 @@
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",

@@ -79,10 +79,12 @@ public static class AnalysisSnapshotBuilder
 					/ (decimal)TimeSpan.TicksPerSecond;
 				if (HasConsistentVisitsHistory(points, baseline, currentVisits, limitations))
 				{
-					delta = currentVisits.Value - baseline.Value;
-					velocityPerDay = delta / (elapsedTicks / (decimal)TimeSpan.TicksPerDay);
-					deltaSamples.Add(Sample(currentVisits, game.UniverseId, "visits_delta_7d", delta.Value, "count"));
-					velocitySamples.Add(Sample(currentVisits, game.UniverseId, "visits_velocity_7d", velocityPerDay.Value, "count_per_day"));
+					decimal visitsDelta = currentVisits.Value - baseline.Value;
+					decimal visitsVelocityPerDay = visitsDelta / (elapsedTicks / (decimal)TimeSpan.TicksPerDay);
+					delta = visitsDelta;
+					velocityPerDay = visitsVelocityPerDay;
+					deltaSamples.Add(Sample(currentVisits, game.UniverseId, "visits_delta_7d", visitsDelta, "count"));
+					velocitySamples.Add(Sample(currentVisits, game.UniverseId, "visits_velocity_7d", visitsVelocityPerDay, "count_per_day"));
 					if (baselineOffsetSeconds != 0m)
 					{
 						limitations.Add("approximate_7d_visits_window");

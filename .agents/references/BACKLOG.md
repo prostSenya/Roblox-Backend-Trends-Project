@@ -1,3 +1,22 @@
+# Текущий срез — диагностика запуска backend, 2026-10-20
+
+**Статус: выполнено в согласованном объёме**, [Task 75](../../Tasks/TASK_75_BACKEND_STARTUP_DIAGNOSTICS.md). Промежуточные Visits delta/velocity в AnalysisSnapshotBuilder вычисляются через decimal, без lifted nullable-арифметики и без изменения формул/null-семантики. Worker при отсутствующей, пустой или пробельной строке подключения выводит инструкцию и завершается с exit code 1 вместо unhandled exception. API и Worker используют общий Development User Secrets, Worker имеет явный collection launch profile.
+
+Удалена историческая проверка шаблона WeatherForecast. Актуальные PublishedContractsTests перенесены в отдельный Contracts.Tests без двойного выполнения, проект добавлен в Test-Local -UnitOnly. Тестовые API явно используют пустую/fixture PostgreSQL и отключают Redis разработчика; ApiPipeline также изолирован от его YouTube key.
+
+Проверки: solution build **0 warnings/errors**; **753 main + 31 Contracts + 3 startup = 787 passed, 0 failed/skipped**. Startup regression сначала воспроизвела проблему 3/3, затем прошла 3/3. Временное фиктивное User Secrets хранилище подтвердило загрузку настройки Worker до запуска hosted services; реальная БД не подключалась. TRX: `artifacts/verification/backend-startup/`.
+
+По уточнению пользователя PostgreSQL есть, но пока не настроена. Добавлена [инструкция локальной настройки и последующего серверного запуска](../../docs/LOCAL_DATABASE_SETUP.md), README ссылается на неё. Пользовательские БД/секреты, миграции и внешние сервисы не менялись. PostgreSQL integration tests и полноценный запуск с пользовательской БД остаются для шага после настройки; Rider inspection отдельно в IDE не запускался.
+
+# Предыдущий срез — визуальная миграция, 2026-10-20
+
+**Статус: выполнено в согласованном объёме**, [Tasks 71–74](../../Tasks/TASK.md). Existing browser workflows и реализованные API отображаются отдельным native WinForms frontend. Backend product UI/static middleware/duplicate Desktop удалены после native parity; policies/calculators/storage/providers/workers остаются серверными. Pure Contracts [1.0.0] и server-byte download приняты, normal/runtime lock graphs независимы.
+
+Финальные проверки: locked restore, Release 0 errors/warnings; main 785 + Persistence 259 + Export 52 + Cache 25 + Contracts 31 = **1152/1152 case executions**, 0 failed/skipped. API-only subset 6/6 входит в main. Frontend build/runner/consumer и оба self-contained пакета прошли. Final exact API/worker EXE → disposable PG → JSON/CSV → native smoke: 12 разделов, 43 PNG, DPI 120, resize и close PASS, навигация 0–80 мс при прежнем лимите 200 мс.
+
+Все собственные процессы завершены, тестовая PostgreSQL остановлена и только её data directory удалён. Пользовательские БД/конфиги не менялись; внешние providers/Drive не вызывались. Неуспешные pool/lock/harness/performance attempts сохранены отдельно от принятого результата. Итоговые команды, границы и доказательства: [regressions](../../reports/2026-10-20-migration-regressions.md), [cutover](../../reports/2026-10-20-api-only-cutover.md), [frontend acceptance](../../../Roblox-Trends-WinForms/docs/MIGRATION_ACCEPTANCE.md).
+
+Будущие формулы/providers/production-инфраструктура сохраняют отдельные задачи. Подтверждённая история прежних ТЗ ниже не является текущей migration приёмкой.
 # Актуальный срез — аудит backend, Tasks 65–70 (2026-10-20)
 
 **Статус: ТЗ аудита выполнено.** По поручению пользователя прежние 64 задачи закрыты как прежнее ТЗ, с сохранением подтверждённой истории и непроверенных критериев. Новое ТЗ: [Tasks/TASK.md](../../Tasks/TASK.md); шесть отдельных файлов 65–70.

@@ -1,43 +1,23 @@
-# Windows release: одна кнопка, без копии репозитория
+# Windows-поставка backend
 
-> 2026-10-19: [WinForms-переход](Tasks/TASK_33_WINFORMS_MIGRATION.md) пока только спланирован. Этот файл описывает существующий browser/Go пакет. Новый entry point/независимый host/обновление реализуются в 38 и принимаются в 39; сейчас инструкции запуска и исполняемые файлы не заменены.
+Статус 2026-10-20: после native parity gate Task 73 из backend удалены web assets и дубликат клиента. Серверные build/run команды и чистая self-contained win-x64 поставка проверены; результаты runtime-приёмки и оставшиеся внешние gates фиксируются в [отчёте](reports/2026-10-20-api-only-cutover.md).
 
-**Старый Go-лаунчер требовал всю папку исходников и собирал API/worker командой `dotnet build` при каждом старте. Это поведение удалено.** Теперь опубликованный Windows-дистрибутив содержит только готовые бинарники, SQL-миграцию и краткую инструкцию. Исходный репозиторий один.
+`Build.cmd` собирает `RobloxTrendsWebApi.sln`. `Run.cmd` запускает loopback API. Native UI собирается и запускается в соседнем `Roblox-Trends-WinForms`; этот backend не собирает Desktop и не открывает браузер.
 
-## Сборка разработчиком в существующем репозитории
-
-В Проводнике дважды щёлкните по **`Build-Release.cmd`** в корне проекта. Нужен установленный **.NET 10 SDK** только на машине сборки. Скрипт использует `dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=false` для API и worker, копирует предварительно собранный `RobloxTrendsLauncher.exe` и файл `deploy.sql`.
-
-Результат находится в `artifacts/RobloxTrends-win-x64/`:
+Разработчик с .NET 10 SDK запускает `Build-Release.cmd`. Новый output по умолчанию — `artifacts/RobloxTrends-backend-win-x64`; существующая папка не перезаписывается, другой новый путь можно передать первым аргументом. Скрипт публикует self-contained win-x64 API/worker, копирует schema и backend README, затем запускает `scripts/Test-BackendPackage.ps1`.
 
 ```text
-RobloxTrends-win-x64/
-  RobloxTrends.exe              <- открыть двойным кликом
-  README.md                     <- инструкция пользователя
-  app/
-    api/
-      RobloxTrendsWebApi.exe    <- опубликованное ASP.NET API
-      wwwroot/discovery-lab/    <- UI (static assets)
-      ... runtime dependencies
-    worker/
-      Roblox.Trends.Worker.exe  <- опубликованный worker
-      ... runtime dependencies
-  db/
-    deploy.sql                  <- версионированные миграции
+RobloxTrends-backend-win-x64/
+  README.md
+  app/api/RobloxTrendsWebApi.exe
+  app/worker/Roblox.Trends.Worker.exe
+  db/deploy.sql
 ```
 
-**Это не второй проект**: в релизе нет исходников C#, `.sln` и инструментов разработки. В Git каталог `artifacts/` игнорируется. Сборка всегда производится из того же репозитория, где вносится код. Для конечного пользователя на машине, где будет работать приложение, SDK не требуется.
+В пакете нет browser launcher, Desktop, backend source и инструментов сборки. Publish boundary отвергает HTML/JS/CSS, `wwwroot`, WinForms assemblies и прежний `RobloxTrendsLauncher.exe`/`RobloxTrends.exe`. Сам опубликованный API/worker не требует SDK, Go или Node. PowerShell используется только разработчиком для проверки пакета.
 
-## Запуск пользователем
+Порядок подготовки PostgreSQL, серверная конфигурация и запуск ролей описаны в [RELEASE_README](RELEASE_README.md). Само построение пакета не применяет SQL и не запускает providers. Данные PostgreSQL находятся вне каталога релиза.
 
-Распакуйте содержимое папки релиза в произвольную папку и дважды щёлкните `RobloxTrends.exe`. Локальный PostgreSQL 17 должен быть установлен и один раз настроен; см. `README.md` **в папке релиза**. Все секреты и история БД находятся за пределами дистрибутива в `%LOCALAPPDATA%/RobloxTrends` / PostgreSQL.
+Прежний Go source остаётся серверной оркестрацией API и workers, но его browser-open удалён. Он не включается в новую поставку как непроверенный старый binary. Пересборка Go требует установленного Go 1.23+; в текущей среде compiler не обнаружен, Go build/tests не подтверждены.
 
-При запуске приложение проверяет структуру релиза, подключение и схему, запускает API, затем после readiness — collection, scheduler и cleanup без `dotnet build`, и открывает `http://127.0.0.1:5167/app/index.html`. Локальный лаунчер включает мониторинг всего сохранённого каталога и общий Roblox HTTP budget; подробности расписания и отключения — в [инструкции релиза](RELEASE_README.md). Явный `connection.json` имеет приоритет над portable `dev-state.json`; `ConnectionStrings__Trends` — выше обоих. API привязан к `127.0.0.1:5167` в режиме `RobloxTrends:LocalDesktop`; публичный production режим сохраняет прежние TLS/HSTS правила.
-
-Go 1.23 нужен **только для пересборки самого лаунчера** из `tools/launcher` при его изменении. Готовый `RobloxTrendsLauncher.exe` поставляется вместе с исходным деревом изменений, поэтому для обычной сборки через `Build-Release.cmd` Go не нужен.
-
-## Проверки / ограничения
-
-- Компиляция Go для win-x64 и Go-тесты выполнены; исходный C# изменён только в конфигурации локального HTTP-режима.
-- .NET build/publish и живой прогон на Windows/PostgreSQL **ещё не подтверждены** в рабочем окружении подготовки. Не считать Task 17 закрытым до этого прогона.
-- Локальный исследовательский дистрибутив: нет установки Windows Service, подписанного MSI/MSIX, автообновлений и аппаратной сертификации. Плановый сбор выполняется при работающем лаунчере; многодневная live-валидация роста остаётся отдельной проверкой.
+Исторический browser release сохранён в Git. Возврат к нему требует отдельной checkout совместимой проверенной версии, а не восстановления старого launcher поверх новой папки. Откат UI не является автоматическим откатом схемы или данных.

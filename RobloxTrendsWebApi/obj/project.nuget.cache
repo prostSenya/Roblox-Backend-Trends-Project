@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "HAfr25w1UZ4=",
+  "dgSpecHash": "DuMtm8CDqus=",
   "success": true,
   "projectFilePath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj",
   "expectedPackageFiles": [
@@ -14,7 +14,8 @@
     "C:\\Users\\kuv99\\.nuget\\packages\\npgsql.entityframeworkcore.postgresql\\10.0.3\\npgsql.entityframeworkcore.postgresql.10.0.3.nupkg.sha512",
     "C:\\Users\\kuv99\\.nuget\\packages\\respite\\3.4.5\\respite.3.4.5.nupkg.sha512",
     "C:\\Users\\kuv99\\.nuget\\packages\\stackexchange.redis\\3.4.5\\stackexchange.redis.3.4.5.nupkg.sha512",
-    "C:\\Users\\kuv99\\.nuget\\packages\\system.io.hashing\\10.0.12\\system.io.hashing.10.0.12.nupkg.sha512"
+    "C:\\Users\\kuv99\\.nuget\\packages\\system.io.hashing\\10.0.12\\system.io.hashing.10.0.12.nupkg.sha512",
+    "C:\\Users\\kuv99\\.nuget\\packages\\roblox.trends.contracts\\1.0.0\\roblox.trends.contracts.1.0.0.nupkg.sha512"
   ],
   "logs": []
 }

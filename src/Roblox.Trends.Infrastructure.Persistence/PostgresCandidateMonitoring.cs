@@ -12,7 +12,8 @@ namespace Roblox.Trends.Infrastructure.Persistence;
 /// A bounded, opt-in handoff from retained Discovery origins into ordinary collection jobs.
 /// Charts continues to own its legacy follow-up. Source-neutral work is serialized in PG.
 /// </summary>
-public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue queue, TimeProvider clock)
+public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue queue, TimeProvider clock,
+    IObservationDeadlineStore deadlines)
     : ICandidateMonitoringScheduler, ICandidateMonitoringReader
 {
     private const long SchedulerLockKey = 1800222026L;
@@ -123,6 +124,7 @@ public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue qu
                 await queue.EnqueueAsync(new JobRequest("collection",
                     JsonSerializer.Serialize(new CollectionJobPayload(candidate.UniverseId), s_json),
                     "roblox", JobId: id), cancellationToken);
+                await deadlines.RecordScheduledAsync(id, candidate.UniverseId, "candidate", cancellationToken);
                 scheduled++;
             }
 

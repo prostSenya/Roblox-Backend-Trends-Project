@@ -1,3 +1,28 @@
+
+## 2026-10-20 — Operator expectations are not owner attestation; scheduler checkpoint is not observation SLA
+
+Task 50 runtime report may expose `Monitoring:ExpectedWorkers` short-lived operator hints. They are not proof the current launcher owns a live child process; no `missing` status or incidents may follow exclusively from them. Task 51/56 freshness reader exposes saved candidate scheduler `next_due_at_utc` as a scheduling checkpoint distinct from the latest retained Roblox metric timestamps. It must not be treated as an obligatory measurement deadline; only an independently verified due policy can justify future stale-measurement alerts. No SQL migration is needed; opt-in alert evaluator remains unchanged. Source-only, uncompiled.
+
+## 2026-10-20 — Task 56: evidence-scoped heartbeat incident episodes
+
+- **Decision:** use existing serialized one-shot evaluator and incident ledger, but permit a mutually exclusive `worker_instance_id`/`worker_role` scope instead of manufacturing a JobId. The WorkerHeartbeatReporter maintains incarnation identity, separate from leases. Keep timeout equal to Task 50's 90 seconds.
+- **Recovery discipline:** a new PID/instance cannot prove the old incarnation resumed; only fresh pulse of that instance or its graceful-stop marker resolves the stale incident. Missing retained heartbeat evidence is `unverified`. Distinct `same_worker_heartbeat_resumed` vs `same_worker_gracefully_stopped` reason codes.
+- **Conservative boundary:** do not infer expected-role `missing`, stalled collection, provider outage or observation freshness. Manual opt-in evaluator only; local-only read API; no Scheduler changes.
+- **Compatibility:** additive schema migration after Task 50/Task 56 phase 1; job-alert records retained, `jobId` becomes nullable in API, pagination/filter signature expanded for worker role/ID. No changes to queues or source APIs.
+- **Risk/gate:** migration/rollback/retention on PostgreSQL, concurrency and delayed pulses untested; backup before migration. Source-only static checks, no .NET build or runtime by user's decision. [Readme](../../TASK56_WORKER_HEARTBEAT_INCIDENTS_README.md).
+
+## 2026-10-20 — Task 55: единая карточка по существующему Growth contract
+
+- **Решение:** local-only read API композиции Task 19 growth+qualification и bounded history по двум метрикам. Не вводить формулы UI/новый growth score и не смешивать mode с qualification.
+- **Границы:** текущая metadata без исторического версионирования, сохраняемые UTC points по as-of/retention, понятные chart breaks (9h interval / duplicate timestamp conflict / Visits counter reset). Первая страница не доказывает полную непрерывность истории; older pages на существующем tuple cursor.
+- **Совместимость:** no schema change, no change to automatic monitoring, existing reports remain. Для old growth/history фиксируем не только `observed_at_utc <= asOf`, но и `persisted_at_utc <= asOf`, чтобы backdated writes не попадали в старый pinned page.
+- **Риски:** два metrics + metadata читаются последовательными SQL calls, это не REPEATABLE READ snapshot и retention expiry всё ещё возможен между страницами. Endpoint только localDesktop; на внешнем host для новых диагностик нужны auth/IPC.
+- **Приёмка:** исходники подготовлены; .NET build, PG/HTTP, WinForms visual и latency не проверялись по просьбе пользователя. [Task](../../Tasks/TASK_55_GAME_GROWTH_VISUALIZATION.md), [README](../../TASK55_GAME_GROWTH_CARD_README.md).
+
+
+## 2026-10-20 — Task 54: bounded retained-evidence games browse
+
+Решение: отдельный loopback-only read-only маршрут вместо несовместимой смены `/discovery/candidates`. UniverseId дедуплицируется на SQL; scope — retained discovery origins; Growth вычисляется существующей политикой по batch observations **только для выбранной страницы**. Keyset cursor содержит as-of ingest boundary, sort key, UniverseId, filter signature, 5-minute TTL; на время жизни курсора исключаются facts, чей retention истечёт раньше. Текущая `games` metadata mutable и **не** обеспечивает строгого pinned snapshot при поиске/переходах между страницами: это явно указано в ответе и оставлено для versioned metadata/server snapshot на integration gate. Никаких дополнительных Roblox HTTP, workers или миграций. Альтернатива: немедленно материализовать 50k строк в отдельную snapshot table; отклонена для обратимого MVP из-за значительной write amplification и миграции до профилирования.
 ### ADR-0018 — Trend Discovery Feed as read-only composition
 
 - Дата: 2026-10-20. Статус: подготовлено, техническая приёмка открыта.
@@ -358,3 +383,37 @@ Decision: expand only the manual `discovery_once` plan and reuse typed Recommend
 - Compatibility: no migrations, routes, task schedules, API changes or automatic collection. The verification pair is bounded, fail-closed and has stable origin keys. The existing queue remains unchanged.
 - Acceptance: not yet verified by .NET, tests, Windows PowerShell, live Roblox or PostgreSQL; no automated worker registration.
 - Documentation: [Task 58](../../Tasks/TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md), [Readme](../../TASK58_CREATOR_IDENTITY_GATE_README.md).
+
+
+<a id="adr-0015"></a>
+### ADR-0015 — Task 53: транзакционная бизнес-лента без timestamp/sequence gaps
+
+- Дата: 2026-10-20.
+- Статус: подготовлено в исходниках, не проверено PostgreSQL и конкурентным runtime.
+- Контекст: логи jobs, текущий статус очереди и сохранённые измерения не дают истории всех переходов; одна сортировка по `OccurredAtUtc` или PostgreSQL `bigserial` может пропускать поздние коммиты.
+- Решение: отдельные `monitoring_events` и `monitoring_event_clock` (одна строка) в PostgreSQL. INSERT/UPDATE triggers на `jobs`, INSERT на `game_observations`/`discovery_origins` пишут события внутри родительской транзакции. Перед присвоением event ID берётся строковый `FOR UPDATE` lock, удерживаемый до коммита; событие и инкремент clock rollback-совместимы. Poll/older cursors работают по commit-ordered ID и фиксированному верхнему пределу, привязаны к фильтрам, expire/retention разрывы требуют 410/resync.
+- Альтернативы: выгружать логи небезопасно и непрозрачно, post-commit callback неатомарен, некоммитно-упорядоченный sequence ломает cursor semantics. Outbox/broker без потребности отложен.
+- Последствия: высокая частота измерений может приводить к contention единственной строки clock и увеличению времени транзакций. Это сознательная MVP-компромиссная схема для локального профиля, требующая нагрузочного профилирования. Для remote и multi-profile обязательны Task 34/38 auth/изоляция и проверка пропускной способности, не подключать без этих проверок. Охват ленты начинается только после применения новой миграции, без ретроспективной реконструкции.
+- Совместимость: additive migration `20261020230000_MonitoringEvents`, idempotent gated `deploy.sql`; cleanup включает новый `monitoring_events`, API доступен только в LocalDesktop. Срок хранения 45d, секретов/error payload нет.
+- Проверка: статические source/ZIP проверки; C#/PG/HTTP не запускались по просьбе пользователя. [Task 53](../../Tasks/TASK_53_MONITORING_EVENT_FEED.md), [readme](../../TASK53_MONITORING_EVENT_FEED_README.md).
+
+
+### 2026-10-20 — Task 56: доказуемый минимум operational incidents
+
+Принято: отделить read-only local `alerts` от opt-in transactionally persisted `alerts_once`. Не выводить аварии `worker down`, `stale observations` и `provider quota outage` из отсутствия heartbeat/due schedule или одиночного 429. Первые правила — однозначно сохранённые `failed` jobs и истёкшие `running` leases; ни один не доказывает отказ процесса. Открытые инциденты имеют уникальный ключ на `(rule,jobId)`, собственный ID эпизода и 45d TTL от первого подтверждения; повтор не продлевает TTL, исчезновение источника не означает восстановление. Закрытие подтверждается исключительно состоянием того же job. Риск: первый ручной проход ретроспективно обнаруживает уже сохранённую ошибку; `OpenedAtUtc` означает только время первого обнаружения evaluator, не время исходного сбоя. Нет автоматических проверок; дальнейший Task 50 heartbeat / schedule evidence должен быть отдельной версионированной политикой.
+
+### ADR — task 50: independent durable heartbeat v1 (2026-10-20, code-only)
+
+Decision: separate process-incarnation heartbeat from job-lease renewal. A singleton state carrier tracks cycle success vs completed useful work; background reporter persists every 20s in a rolling 45d row. Reader uses 90s versioned freshness threshold and does **not** assert process death from missed pulses. No authoritative host ownership manifest => expected roles remain unknown; absence is never `missing`. Graceful stopped is evidence but process crash stays `stale`. Alternative rejected: infer liveness from jobs, Charts scheduling flags or API readiness; they fail in normal idle mode. Trade-offs: one database upsert per active role every 20 seconds, no true remote host inventory, no observation provenance, possible clock discrepancies. Migration and lifecycle impact require later PG/runtime acceptance; old alert rules unchanged.
+
+
+### 2026-10-20 — Task 56: separate opt-in periodic incident evaluator inside scheduler host
+
+- **Decision:** Register a dedicated `MonitoringAlertsPeriodicWorker` when the existing worker role is `scheduler` and the explicit configuration `Worker:Alerts:Enabled=true`. Default off; five-minute initial cadence, configurable 60–3600 seconds. Do not embed alert work in Scheduler job creation or enable new HTTP discovery. Keep the `alerts_once` role for manual/one-off diagnostics.
+- **Rationale:** The existing launcher already starts a scheduler role, so opting in does not require an additional process. An independent hosted service continues evaluating when scheduler job creation is paused and cannot block the scheduler job loop. Existing PostgreSQL transaction advisory lock serializes cross-instance evaluations.
+- **Trade-offs:** A DB failure is logged but not persisted as successful evaluation. API can show only the last committed timestamp; no trustworthy liveness of the periodic evaluator without new capability/role inventory. Multi-scheduler replicas may redundantly evaluate, but no duplicate open alerts. Old API status `last_known_manual_evaluation` generalized to `last_known_evaluation` to avoid false origin assertions. No new migrations, retries, Roblox traffic or external alerts. Functional acceptance is outstanding (.NET / PG / scheduler / lifecycle).
+- **Related:** [Task 56](../../Tasks/TASK_56_MONITORING_ALERTS.md), [readme](../../TASK56_AUTOMATIC_ALERT_EVALUATOR_README.md).
+
+### 2026-10-20 — Owned process attestation and collection-job SLA
+
+Use opt-in .NET supervisor role (no Go launcher source in this tree) for authoritative *per-child* OS process ownership only while the owner heartbeat is fresh. Never infer missing from configuration alone; persist due obligation only in the same transaction as an actual Charts/Candidate job enqueue. Alert only for proven owned child exit or completed job lacking both required persisted metrics at explicit deadline. Trade-off: external Go launcher remains unintegrated, and unscheduled future slots are not covered. New migration + opt-in features. Not compiled or runtime-tested.

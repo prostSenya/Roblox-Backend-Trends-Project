@@ -14,7 +14,8 @@ namespace Roblox.Trends.Infrastructure.Persistence;
 /// advisory lock; measurements are enqueued once per Universe ID per UTC six-hour slot.
 /// A missing game in an Explore slice is NOT evidence of absence, so it remains tracked.
 /// </summary>
-public sealed class PostgresChartsMonitoring(TrendsDbContext db, IJobQueue queue, TimeProvider clock)
+public sealed class PostgresChartsMonitoring(TrendsDbContext db, IJobQueue queue, TimeProvider clock,
+    IObservationDeadlineStore deadlines)
     : IChartsMonitoringScheduler, IChartsMonitoringReader
 {
     public const string PolicyVersion = "charts-six-hour-v1";
@@ -123,6 +124,7 @@ public sealed class PostgresChartsMonitoring(TrendsDbContext db, IJobQueue queue
             await queue.EnqueueAsync(new JobRequest("collection",
                 JsonSerializer.Serialize(new CollectionJobPayload(request.UniverseId), s_json),
                 "roblox", JobId: request.JobId), cancellationToken);
+            await deadlines.RecordScheduledAsync(request.JobId, request.UniverseId, "charts", cancellationToken);
             enqueued++;
         }
         await transaction.CommitAsync(cancellationToken);

@@ -1,3 +1,12 @@
+**2026-10-20 Task 56 phase 2:** stale worker-instance heartbeats, manual evaluator и nullable incident scope добавлены в source-only; новая миграция, build/PG/тесты и автоматический мониторинг не выполнены. [Readme](../TASK56_WORKER_HEARTBEAT_INCIDENTS_README.md).
+
+**2026-10-20 Task 50 heartbeat:** код producer и runtime evidence в локальном backend подготовлен, новый migration 20261020234500, обязательна общая интеграционная приёмка. Expected role ownership, snapshot security и Task 56 health-alert расширение ещё открыты. [Task 50](TASK_50_MONITORING_PROCESS_HEALTH.md) · [readme](../TASK50_WORKER_HEARTBEAT_README.md).
+
+## Текущее направление — Tasks 50–56, 2026-10-20
+
+По решению пользователя перенесены перед интеграционной приёмкой (этапы 1–2 временно пропущены); параллельный WinForms и Linux/server migration не входят в этот backend-патч. **Первая порция Tasks 50–52 — код подготовлен, не принят**: queue browse/summary, retained catalog coverage, honest runtime unknown. Требуется heartbeat producer, scope-safe snapshot и общая приёмка. Код Task 53 (persisted business-event feed) подготовлен, но без PostgreSQL/runtime проверки; Task 54 — bounded local read-only games table (partial; mutable metadata/PG acceptance open); Task 55 — local read-only Game Growth Card (первые bounded pages, фактические разрывы/рост/квалификация) подготовлен без нового UI; Task 56 — подготовлена первая manual-only job incident backend-фаза с bounded evaluator, persistent open/resolve/read API и новой миграцией; process heartbeat/measurement due/quota, автоматическая оценка и приёмка всё ещё открыты. Состояние описано в [readme](../TASKS50_52_DIAGNOSTICS_README.md). Автоматическая сеть Discovery и Scheduler не менялись; **Task 56 добавляет новую PostgreSQL-миграцию**, но она не применялась. .NET/PG не запускались по просьбе пользователя.
+
+
 ## Task 20 2026-10-20 — фаза 7: Trend Discovery Feed
 
 **Статус: финальная кодовая фаза подготовлена; Task 20 всё ещё не прошёл runtime/PG-приёмку.** Создан on-demand `/api/v1/roblox/trend-discovery-feed` поверх current Opportunity, observed Lifecycle и mechanic×theme pairs. Подборка различает двухдневно подтверждённый `research_now` одиночной метки, однократно наблюдённую `research_candidate` пару, `watch` и `context` для реально сохранённой смены стадии. Никакого числового score, отдельных запросов к Roblox, алертов, новых миграций или Scheduler. Источники с превышением capacity не дают частичный рейтинг; truncation/нехватка history отмечены. **.NET build, тесты и PostgreSQL не запускались по просьбе пользователя** — чекбоксы приёмки ниже не отмечены. [Детали](../TASK20_TREND_DISCOVERY_FEED_PHASE7_README.md).
@@ -7,6 +16,8 @@
 **Статус: код подготовлен; runtime/приёмка открыты.** Read-only `/api/v1/roblox/mechanic-theme-combinations` строит пересечения *одной игры* с accepted+current механикой и темой, сравнивает рост пары по одним и тем же Task 19 окнам с двумя **исключающими пару** baseline, показывает знаменатели, недостающие данные и причины `research_candidate/watch/no_signal/insufficient_evidence`. Уникальные UniverseId учитываются по каждой паре один раз. Нет Opportunity Score, новых миграций, Roblox HTTP и изменений Scheduler. .NET/test/PG не запускались по просьбе пользователя; [подробности](../TASK20_MECHANIC_THEME_COMBINATIONS_PHASE6_README.md).
 
 # Task 20 — фаза 5: Opportunity Detection (2026-10-20)
+
+> **2026-10-20, Task 56 phase 3:** opt-in automatic incident evaluator в scheduler host подготовлен (default off, 5 минут). Runtime-приёмка открыта; см. [README](../TASK56_AUTOMATIC_ALERT_EVALUATOR_README.md).
 
 **Статус: код подготовлен, приёмка не проведена.** Добавлены read-only `/api/v1/roblox/opportunities`, ordinal research priority, evidence/cautions, строгая связь с `Early Signals` и **фактически сохранёнными** Lifecycle-снимками. Никакого числового Opportunity Score без внешних и competition-данных. Новых миграций, Scheduler, Roblox HTTP или автоматических оповещений нет. Компиляция/тесты/PG по просьбе пользователя отложены. [Описание](../TASK20_OPPORTUNITY_DETECTION_PHASE5_README.md).
 
@@ -186,3 +197,6 @@ Task 57 и 59 можно принимать параллельно; Task 58 не
 - [ ] End-to-end verified catalog write and network creator worker: blocked on live contract/policy review and runtime verification.
 
 See [Task 58](TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md) and [readme](../TASK58_CREATOR_IDENTITY_GATE_README.md).
+
+
+**Срез 2026-10-20, joint Tasks 50/56:** В одном патче реализован отдельный opt-in .NET supervisor (прямой владелец порождённых дочерних workers, fresh owner proof, строгое `missing`) и opt-in контроль новых расписанных collection jobs (сохраняемый due contract, только completed-job отсутствие квалифицированных CCU/Visits). Добавлены два правила alert и миграция `20261021010000_SupervisorAndObservationDeadlines`, но Go launcher не модифицирован. Ни компиляции, ни тестов, ни PostgreSQL миграций/runtime не было. [Описание](../TASKS50_56_SUPERVISOR_AND_DUE_CONTRACTS_README.md).

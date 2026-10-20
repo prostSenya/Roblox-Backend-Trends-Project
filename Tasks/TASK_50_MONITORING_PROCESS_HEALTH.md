@@ -71,3 +71,16 @@
 [TASK 34](TASK_34_WINFORMS_CONTRACTS.md) принимает API/security, [TASK 38](TASK_38_WINFORMS_RUNTIME_RELEASE.md) владеет producer/ownership host, [TASK 36](TASK_36_WINFORMS_CATALOG_MONITORING.md) — клиентской интеграцией, [TASK 39](TASK_39_WINFORMS_ACCEPTANCE_CUTOVER.md) — итоговой приёмкой. [TASK 51](TASK_51_MONITORING_CATALOG_COVERAGE.md) использует отдельные coverage counts, [TASK 52](TASK_52_MONITORING_JOB_QUEUE.md) раскрывает очередь, [TASK 53](TASK_53_MONITORING_EVENT_FEED.md) — события, [TASK 54](TASK_54_MONITORED_GAMES_TABLE.md)/[55](TASK_55_GAME_GROWTH_VISUALIZATION.md) — данные игр. [TASK 56](TASK_56_MONITORING_ALERTS.md) может использовать health facts, но alert rules/delivery не реализуются в TASK 50.
 
 Начать реализацию с mapping существующих facts в предложенный DTO и согласования недостающего heartbeat producer. Не ждать полной реализации всех экранов, но не отмечать health готовым по одному API readiness или разовому process snapshot.
+
+
+## Прогресс 2026-10-20: первый read-контракт, не приёмка
+
+Добавлен loopback-only `/api/v1/monitoring/runtime`: API доказывает только обработку текущего запроса; для collection/scheduler/cleanup выводится `unknown`, `heartbeat_not_instrumented`. Достоверные owner/instance/expected-roles/heartbeat отсутствуют. **Task 50 остаётся открытым**. Нет новых migrations/worker producers. Сборка и runtime не проверялись по просьбе пользователя. [Техническое описание](../TASKS50_52_DIAGNOSTICS_README.md).
+
+## Backend phase — genuine worker heartbeat (2026-10-20; source only)
+
+**Status: partial code prepared, acceptance open.** `WorkerHeartbeatReporter` and PostgreSQL heartbeat evidence (20-second interval, 90-second stale policy) are connected to long-running roles, including idle collectors and disabled schedulers. `/api/v1/monitoring/runtime` now distinguishes fresh/overdue/stopped retained instances and independent useful work vs a successful loop. No observed row **still does not prove `missing`**, because host/expected ownership inventory remains unknown. DB migration 20261020234500 plus deploy.sql and 45d cleanup prepared; API/worker require schema update. Heartbeat producer is not enabled for `alerts_once`, `discovery_once` or `lifecycle_once`. Task 56 alert rules are unchanged. **Build/tests/PG/runtime not executed at user's request**; no acceptance checkbox is marked. See [heartbeat readme](../TASK50_WORKER_HEARTBEAT_README.md).
+
+## Прогресс 2026-10-20: операторские декларации ожидаемых ролей
+
+В `runtime` API добавлен слой явно заданных деклараций `Monitoring:ExpectedWorkers`, ограниченный TTL и максимумом записей, с provenance `operator_declared_owner_not_attested`. Это **не** владелец процессов и **не** доказательство `missing`; статус остаётся `unknown` при отсутствии heartbeat. Полная launcher attestation, host/profile ownership и remote security не реализованы. Source-only без сборки/PG приёмки. [Описание](../TASK50_56_EXPECTED_FRESHNESS_README.md).

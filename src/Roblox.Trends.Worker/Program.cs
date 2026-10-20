@@ -19,12 +19,32 @@ builder.Services.AddTrendSources(builder.Configuration);
 builder.Services.AddScoped<CollectionJobHandler>();
 builder.Services.AddScoped<ExternalCollectionJobHandler>();
 builder.Services.AddScoped<RobloxDiscoveryJobHandler>();
-builder.Services.AddSingleton(WorkerSettings.Read(builder.Configuration));
-if (WorkerSettings.Read(builder.Configuration).Role == "lifecycle_once")
+var workerSettings = WorkerSettings.Read(builder.Configuration);
+builder.Services.AddSingleton(workerSettings);
+if (workerSettings.Role is "collection" or "scheduler" or "cleanup" or "analysis" or "export")
+{
+    builder.Services.AddSingleton<WorkerHeartbeatState>();
+    builder.Services.AddHostedService<WorkerHeartbeatReporter>();
+}
+// The opt-in alerts evaluator is a separate hosted loop alongside the existing scheduler.
+// It does not modify Scheduler job creation, lease handling or collection cadence.
+if (workerSettings.EnableAutomaticAlertEvaluation)
+{
+    builder.Services.AddHostedService<MonitoringAlertsPeriodicWorker>();
+}
+if (workerSettings.Role == "supervisor")
+{
+    builder.Services.AddHostedService<WorkerProcessSupervisor>();
+}
+else if (workerSettings.Role == "alerts_once")
+{
+    builder.Services.AddHostedService<MonitoringAlertsOneShotWorker>();
+}
+else if (workerSettings.Role == "lifecycle_once")
 {
     builder.Services.AddHostedService<TrendLifecycleOneShotWorker>();
 }
-else if (WorkerSettings.Read(builder.Configuration).Role == "discovery_once")
+else if (workerSettings.Role == "discovery_once")
 {
 	builder.Services.AddHostedService<DiscoveryOneShotWorker>();
 }

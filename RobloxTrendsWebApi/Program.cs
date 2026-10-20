@@ -41,6 +41,8 @@ builder.Services.AddSingleton<IReadinessProbe, UnconfiguredReadinessProbe>();
 builder.Services.AddSingleton<IChartsMonitoringReader, UnconfiguredChartsMonitoringReader>();
 builder.Services.AddSingleton<ICandidateMonitoringReader, UnconfiguredCandidateMonitoringReader>();
 builder.Services.AddTrendSources(builder.Configuration);
+// Task 50: explicit, expiring operator hints. These do not prove launcher ownership.
+builder.Services.AddSingleton(MonitoringExpectedWorkersConfiguration.Read(builder.Configuration));
 var connection = builder.Configuration.GetConnectionString("Trends");
 if (string.IsNullOrWhiteSpace(connection) == false)
 {
@@ -96,6 +98,12 @@ app.MapSearchImportEndpoints();
 app.MapRobloxDiscoveryEndpoints();
 app.MapRobloxDiscoveryCatalogEndpoints();
 app.MapChartsMonitoringEndpoints();
+if (localDesktop)
+{
+    app.MapMonitoringDiagnosticsEndpoints();
+    app.MapMonitoredGamesEndpoints();
+    app.MapGameGrowthCardEndpoints();
+} // until authenticated multi-profile routing is implemented
 if (string.IsNullOrWhiteSpace(connection) == false) app.MapSchedulerControlEndpoints();
 app.MapCandidateMonitoringEndpoints(builder.Configuration.GetValue<bool>("Worker:EnableCatalogMonitoring"));
 app.MapGameGrowthEndpoints();

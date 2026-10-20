@@ -27,3 +27,7 @@
 ## Проверки и точка продолжения
 
 Сейчас проверено только описание/ссылки/статусы. Код/build/tests/внешние API/БД не запускались. При исполнении начать с инвентаризации точных DTO/routes и выбора клиентского размещения; публиковать матрицу и фактические protocol fixtures в документации клиента, серверные изменения — в этом репозитории. Незакрытые продуктовые числа держать явными, не отмечать 34 завершённым по одной архитектурной схеме.
+
+## Task 55 — серверный контракт Growth Card (2026-10-20; acceptance pending)
+
+Черновой REST subset для native клиента: локальный `GET /api/v1/monitoring/games/{universeId}/growth-card` объединяет текущую метаинформацию, сохранённые источники Discovery, Task 19 `GameGrowthReport` и первые bounded CCU/Visits history pages. `GrowthHistoryPage` совместим с прежним `/api/v1/roblox/growth/games/{universeId}/history` при неизменном UTC `asOfUtc` и tuple cursor. Поля nullable/reason и 45d retention описаны в [Task 55 README](../TASK55_GAME_GROWTH_CARD_README.md). Это не закрывает всего Task 34: клиентское размещение, handshake, auth, compatibility tests и визуализация ещё открыты.

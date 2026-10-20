@@ -49,3 +49,12 @@
 Разработка серверного контракта может идти параллельно TASK 54; согласованные определения scope и состояния измерения нужны до реализации зависимых экранов [36](TASK_36_WINFORMS_CATALOG_MONITORING.md). Приёмка всего WinForms 33–39 не требуется для backend read API. Никакого нового запуска Search/Recommendations или изменения расписания/порогов этим ТЗ не предусматривается.
 
 Фактическая работа по текущему поручению: подготовлен только документ на основании существующих endpoints/DTO и связанных ТЗ. Реализация, сборки, тесты, процессы и обращения к рабочей БД не выполнялись. Финальную проверку ссылок и согласованности пакета ТЗ фиксировать в TASK.md. Точка продолжения после отдельного поручения на реализацию — таблица состояний и примеры числителей/знаменателей, затем контракт со списком TASK 54.
+
+
+## Прогресс 2026-10-20: retained coverage slice, не приёмка
+
+Добавлен локальный read-only `/api/v1/monitoring/catalog/coverage` с distinct retained UniverseIds, overlap origins, наличием и свежестью CCU/Visits/Favorites, mutually exclusive qualification partition. Выдача `partial` честно сообщает об отсутствии first-measurement mapping, окон 1/3/7d и pinned snapshot; будущий drill-down TASK 54 требует общего cohort/filters. **Task 51 остаётся открытым** до этих частей и PG/HTTP проверки. [Описание](../TASKS50_52_DIAGNOSTICS_README.md).
+
+## Прогресс 2026-10-20: сохранённые показатели свежести
+
+Добавлен bounded `/api/v1/monitoring/measurements/freshness`, который показывает текущий mode и `next_due_at_utc` из последнего snapshot, отдельные времена реально сохранённых CCU/Visits и возраст метрик. `next_due` — контрольная точка Scheduler, **не SLA наблюдения**; отсутствие замера не превращается в автоматический alert. First-ever observation, полноценные окна, согласованный pinned snapshot и производительность ещё не приняты. Source-only без .NET/PG. [Описание](../TASK50_56_EXPECTED_FRESHNESS_README.md).

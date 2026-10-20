@@ -13,7 +13,7 @@ using Roblox.Trends.Infrastructure.Persistence;
 
 namespace Roblox.Trends.Worker;
 
-public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings settings, TimeProvider clock, ILogger<TrendWorker> logger) : BackgroundService
+public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings settings, WorkerHeartbeatState heartbeatState, TimeProvider clock, ILogger<TrendWorker> logger) : BackgroundService
 {
 	private const int CleanupBatchSize = 500;
 	private const int MaximumCleanupPasses = 100;
@@ -43,6 +43,8 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 						}
 					}
 					logger.LogInformation("Retention cleanup removed {RowCount} rows; backlog may remain {Backlog}", totalDeleted, moreExpiredRows);
+                    if (totalDeleted > 0) heartbeatState.RecordWork();
+                    else heartbeatState.RecordCycle();
 					await Task.Delay(moreExpiredRows ? TimeSpan.FromSeconds(1) : TimeSpan.FromMinutes(1), clock, stoppingToken);
 				}
 				else if (settings.Role == "scheduler")
@@ -53,6 +55,7 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
                         && !controls.ChartsMeasurementsEnabled && !controls.CandidateMonitoringEnabled)
                     {
                         logger.LogInformation("Scheduler plan creation paused (revision {Revision})", controls.Revision);
+                        heartbeatState.RecordCycle();
                         await Task.Delay(settings.ScheduleInterval, clock, stoppingToken);
                         continue;
                     }
@@ -87,13 +90,15 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
                         logger.LogInformation("Candidate monitoring: due {Due}, scheduled {Scheduled}, deferred {Deferred}, Charts-owned {ChartsOwned}, lock {LockAcquired}",
                             catalog.DueCandidates, catalog.Scheduled, catalog.Deferred, catalog.ChartsOwned, catalog.LockAcquired);
                     }
-					await Task.Delay(settings.ScheduleInterval, clock, stoppingToken);
+					heartbeatState.RecordCycle();
+                    await Task.Delay(settings.ScheduleInterval, clock, stoppingToken);
 				}
 				else
 				{
 					var queue = scope.ServiceProvider.GetRequiredService<IJobQueue>();
 					var jobTypes = settings.Role == "collection" ? new[] { "collection", "source_collection", RobloxDiscoveryJobs.JobType, RobloxDiscoveryJobs.GenreJobType } : new[] { settings.Role };
 					var lease = await queue.ClaimAsync(jobTypes, settings.Role == "collection" ? settings.SourceId : null, _owner, settings.LeaseDuration, stoppingToken);
+                    heartbeatState.RecordCycle();
 					if (lease is null)
 					{
 						await Task.Delay(settings.PollInterval, clock, stoppingToken);
@@ -109,7 +114,8 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 			}
 			catch (Exception exception)
 			{
-				logger.LogError(exception, "Worker role {Role} encountered an execution error", settings.Role);
+				heartbeatState.RecordError("worker_loop_failed");
+                logger.LogError(exception, "Worker role {Role} encountered an execution error", settings.Role);
 				await Task.Delay(TimeSpan.FromSeconds(10), clock, stoppingToken);
 			}
 		}
@@ -132,6 +138,7 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 				_ => throw new InvalidOperationException("Unsupported job worker role.")
 			};
 			logger.LogInformation("Job {JobId} attempt {Attempt} completed with ownership {Owned}", lease.JobId, lease.AttemptCount, completed);
+            if (completed) heartbeatState.RecordWork();
 		}
 		catch (OperationCanceledException) when (operation.IsCancellationRequested)
 		{
@@ -139,7 +146,8 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 		}
 		catch (Exception exception)
 		{
-			var code = exception is JobExecutionException execution ? execution.Code : SafeCode(exception);
+			heartbeatState.RecordError("job_attempt_failed");
+            var code = exception is JobExecutionException execution ? execution.Code : SafeCode(exception);
 			var retryable = exception is JobExecutionException expected ? expected.Retryable : exception is not (ArgumentException or JsonException);
 			await queue.FailOrRetryAsync(lease.JobId, lease.LeaseToken, code, retryable,
 				TimeSpan.FromSeconds(Math.Min(300, Math.Pow(2, lease.AttemptCount) * 5)), stoppingToken);
@@ -178,7 +186,8 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 		}
 		catch (Exception exception)
 		{
-			logger.LogWarning(exception, "Unable to renew lease for {JobId}", lease.JobId);
+			heartbeatState.RecordError("lease_renew_failed");
+            logger.LogWarning(exception, "Unable to renew lease for {JobId}", lease.JobId);
 			await operation.CancelAsync();
 		}
 	}

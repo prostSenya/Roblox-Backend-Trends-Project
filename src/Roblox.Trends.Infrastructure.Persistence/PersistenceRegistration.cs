@@ -19,10 +19,20 @@ public static class PersistenceRegistration
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 		services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton(MonitoringExpectedWorkersPolicy.Empty);
 		services.AddDbContext<TrendsDbContext>(options => options.UseNpgsql(connectionString));
 		services.AddScoped<ITrendCatalog, PostgresTrendCatalog>();
 		services.AddScoped<IContentClassification, PostgresContentClassification>();
 		services.AddScoped<IJobQueue, PostgresJobQueue>();
+        services.AddScoped<IMonitoringDiagnosticsReader, PostgresMonitoringDiagnosticsReader>();
+        services.AddScoped<IWorkerHeartbeatStore, PostgresWorkerHeartbeatStore>();
+        services.AddScoped<ISupervisorChildStore, PostgresSupervisorChildStore>();
+        services.AddScoped<IObservationDeadlineStore, PostgresObservationDeadlineStore>();
+        services.AddScoped<IMonitoringEventReader, PostgresMonitoringEventReader>();
+        services.AddScoped<IMonitoringAlertStore, PostgresMonitoringAlertStore>();
+        services.AddScoped<IMonitoringAlertReader, PostgresMonitoringAlertReader>();
+        services.AddScoped<IMonitoredGamesReader, PostgresMonitoredGamesReader>();
+        services.AddScoped<IGameGrowthCardReader, PostgresGameGrowthCardReader>();
 		services.AddScoped<ISchedulerControlStore, PostgresSchedulerControl>();
 		services.AddScoped<PostgresChartsMonitoring>();
         services.AddScoped<PostgresCandidateMonitoring>();

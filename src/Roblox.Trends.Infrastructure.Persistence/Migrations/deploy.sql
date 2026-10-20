@@ -966,3 +966,329 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+-- TASK 53: committed monitoring event feed (post Task 20 migrations).
+START TRANSACTION;
+DO $EF$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261020230000_MonitoringEvents') THEN
+        -- TASK 53. Event ID is a transactional global counter, not a PostgreSQL sequence.
+        -- The singleton row lock is held until COMMIT/ROLLBACK, making visible IDs commit-ordered.
+        CREATE TABLE monitoring_event_clock (
+            singleton_id smallint PRIMARY KEY CHECK (singleton_id = 1),
+            last_id bigint NOT NULL CHECK (last_id >= 0)
+        );
+        INSERT INTO monitoring_event_clock VALUES (1, 0);
+        CREATE TABLE monitoring_events (
+            event_id bigint PRIMARY KEY,
+            event_key varchar(160) NOT NULL UNIQUE,
+            schema_version smallint NOT NULL DEFAULT 1 CHECK (schema_version = 1),
+            kind varchar(40) NOT NULL,
+            severity varchar(12) NOT NULL CHECK (severity IN ('info','warning','error')),
+            reason_code varchar(96) NOT NULL,
+            source_id varchar(128),
+            universe_id bigint CHECK (universe_id > 0),
+            job_id uuid,
+            run_id uuid,
+            attempt_number integer CHECK (attempt_number BETWEEN 0 AND 100),
+            correlation_id varchar(64),
+            occurred_at_utc timestamptz NOT NULL,
+            recorded_at_utc timestamptz NOT NULL,
+            expires_at_utc timestamptz NOT NULL,
+            CONSTRAINT ck_monitoring_events_retention CHECK (
+                expires_at_utc > recorded_at_utc
+                AND expires_at_utc <= recorded_at_utc + INTERVAL '1080 hours')
+        );
+        CREATE INDEX ix_monitoring_events_expiry ON monitoring_events(expires_at_utc, event_id);
+        CREATE INDEX ix_monitoring_events_source ON monitoring_events(source_id, event_id DESC);
+        CREATE INDEX ix_monitoring_events_universe ON monitoring_events(universe_id, event_id DESC) WHERE universe_id IS NOT NULL;
+        CREATE INDEX ix_monitoring_events_job ON monitoring_events(job_id, event_id DESC) WHERE job_id IS NOT NULL;
+        CREATE INDEX ix_monitoring_events_run ON monitoring_events(run_id, event_id DESC) WHERE run_id IS NOT NULL;
+        CREATE INDEX ix_monitoring_events_kind ON monitoring_events(kind, event_id DESC);
+        
+        CREATE FUNCTION append_monitoring_event(
+            p_key varchar, p_kind varchar, p_severity varchar, p_reason varchar,
+            p_source varchar, p_universe bigint, p_job uuid, p_run uuid,
+            p_attempt integer, p_correlation varchar, p_occurred timestamptz
+        ) RETURNS void LANGUAGE plpgsql AS $append$
+        DECLARE v_id bigint; v_recorded timestamptz;
+        BEGIN
+            -- Row lock before allocation serializes committed event visibility.
+            PERFORM 1 FROM monitoring_event_clock WHERE singleton_id=1 FOR UPDATE;
+            IF EXISTS (SELECT 1 FROM monitoring_events WHERE event_key=p_key) THEN RETURN; END IF;
+            UPDATE monitoring_event_clock SET last_id=last_id+1 WHERE singleton_id=1 RETURNING last_id INTO v_id;
+            v_recorded := clock_timestamp();
+            INSERT INTO monitoring_events(event_id,event_key,kind,severity,reason_code,source_id,
+                universe_id,job_id,run_id,attempt_number,correlation_id,occurred_at_utc,recorded_at_utc,expires_at_utc)
+            VALUES (v_id,p_key,p_kind,p_severity,p_reason,
+                CASE WHEN p_source ~ '^[a-zA-Z0-9_.-]{1,128}$' THEN p_source ELSE NULL END,
+                p_universe,p_job,p_run,p_attempt,p_correlation,p_occurred,v_recorded,v_recorded + INTERVAL '1080 hours');
+        END;
+        $append$;
+        
+        CREATE FUNCTION monitoring_job_events_trigger() RETURNS trigger LANGUAGE plpgsql AS $job$
+        DECLARE v_kind varchar; v_reason varchar; v_severity varchar;
+        BEGIN
+            IF TG_OP = 'INSERT' THEN
+                v_kind := CASE WHEN NEW.available_at_utc > NEW.persisted_at_utc THEN 'job_deferred' ELSE 'job_queued' END;
+                v_reason := CASE WHEN v_kind='job_deferred' THEN 'first_attempt_deferred' ELSE 'new_job' END;
+                v_severity := 'info';
+            ELSIF NEW.status='running' AND (OLD.status IS DISTINCT FROM 'running' OR NEW.attempt_count > OLD.attempt_count) THEN
+                v_kind := 'job_started'; v_reason := CASE WHEN NEW.attempt_count > 1 THEN 'retry_attempt' ELSE 'attempt_started' END;
+                v_severity := 'info';
+            ELSIF NEW.status='queued' AND OLD.status='running' THEN
+                v_kind := 'job_retry_scheduled';
+                v_reason := CASE WHEN NEW.error_code ~ '^[a-zA-Z0-9_.-]{1,96}$' THEN NEW.error_code ELSE 'error_code_redacted' END;
+                v_severity := 'warning';
+            ELSIF NEW.status='failed' AND OLD.status IS DISTINCT FROM 'failed' THEN
+                v_kind := 'job_failed';
+                v_reason := CASE WHEN NEW.error_code ~ '^[a-zA-Z0-9_.-]{1,96}$' THEN NEW.error_code ELSE 'error_code_redacted' END;
+                v_severity := 'error';
+            ELSIF NEW.status='completed' AND OLD.status IS DISTINCT FROM 'completed' THEN
+                v_kind := CASE WHEN NEW.attempt_count > 1 THEN 'job_recovered' ELSE 'job_completed' END;
+                v_reason := CASE WHEN NEW.attempt_count > 1 THEN 'completed_after_retry' ELSE 'completed' END;
+                v_severity := 'info';
+            ELSE
+                RETURN NEW; -- lease renewals/checkpoints and unchanged upserts are not events.
+            END IF;
+            PERFORM append_monitoring_event(
+                'job:' || NEW.job_id::text || ':' || v_kind || ':' || NEW.attempt_count::text,
+                v_kind,v_severity,v_reason,NEW.source_id,NULL,NEW.job_id,
+                CASE WHEN NEW.result_id IS NOT NULL AND NEW.job_type LIKE '%discovery%' THEN NEW.result_id ELSE NULL END,
+                NEW.attempt_count,NEW.job_id::text,clock_timestamp());
+            RETURN NEW;
+        END;
+        $job$;
+        CREATE TRIGGER monitoring_job_events AFTER INSERT OR UPDATE ON jobs
+            FOR EACH ROW EXECUTE FUNCTION monitoring_job_events_trigger();
+        
+        CREATE FUNCTION monitoring_observation_events_trigger() RETURNS trigger LANGUAGE plpgsql AS $obs$
+        BEGIN
+            PERFORM append_monitoring_event(
+                'observation:' || NEW.semantic_key, 'observation_saved','info','metric_committed',
+                NEW.source_id,NEW.universe_id,NULL,NULL,NULL,NEW.id::text,NEW.observed_at_utc);
+            RETURN NEW;
+        END;
+        $obs$;
+        CREATE TRIGGER monitoring_observation_events AFTER INSERT ON game_observations
+            FOR EACH ROW EXECUTE FUNCTION monitoring_observation_events_trigger();
+        
+        CREATE FUNCTION monitoring_discovery_events_trigger() RETURNS trigger LANGUAGE plpgsql AS $origin$
+        BEGIN
+            PERFORM append_monitoring_event(
+                'origin:' || trim(NEW.origin_key), 'discovery_origin_saved','info','origin_retained',
+                NEW.source_id,NEW.universe_id,NULL,NEW.run_id,NULL,
+                COALESCE(NEW.work_id::text,NEW.run_id::text),NEW.fetched_at_utc);
+            RETURN NEW;
+        END;
+        $origin$;
+        CREATE TRIGGER monitoring_discovery_events AFTER INSERT ON discovery_origins
+            FOR EACH ROW EXECUTE FUNCTION monitoring_discovery_events_trigger();
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261020230000_MonitoringEvents', '10.0.10');
+    END IF;
+END $EF$;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261020233000_MonitoringAlertIncidents') THEN
+        -- Task 56: opt-in evaluator, evidence-qualified durable incident episodes.
+                    CREATE TABLE monitoring_alert_incidents (
+                        incident_id uuid PRIMARY KEY,
+                        alert_key varchar(180) NOT NULL,
+                        rule_code varchar(64) NOT NULL CHECK (rule_code IN
+                            ('terminal_job_failure','expired_job_lease')),
+                        policy_version varchar(64) NOT NULL,
+                        job_id uuid NOT NULL,
+                        job_type varchar(128) NOT NULL,
+                        source_id varchar(128),
+                        severity varchar(12) NOT NULL CHECK (severity IN ('warning','error')),
+                        state varchar(12) NOT NULL CHECK (state IN ('open','resolved')),
+                        reason_code varchar(96) NOT NULL,
+                        evidence_kind varchar(64) NOT NULL CHECK (evidence_kind='retained_job_state'),
+                        opened_at_utc timestamptz NOT NULL,
+                        last_confirmed_at_utc timestamptz NOT NULL,
+                        last_evaluated_at_utc timestamptz NOT NULL,
+                        resolved_at_utc timestamptz,
+                        resolution_code varchar(96),
+                        expires_at_utc timestamptz NOT NULL,
+                        CONSTRAINT ck_monitoring_alert_retention CHECK (
+                            expires_at_utc > opened_at_utc
+                            AND expires_at_utc <= opened_at_utc + INTERVAL '1080 hours'),
+                        CONSTRAINT ck_monitoring_alert_resolution CHECK (
+                            (state='open' AND resolved_at_utc IS NULL AND resolution_code IS NULL)
+                            OR (state='resolved' AND resolved_at_utc IS NOT NULL AND resolution_code IS NOT NULL))
+                    );
+                    -- A new episode may be opened after a previous one was proved resolved.
+                    CREATE UNIQUE INDEX ux_monitoring_alert_open_key
+                        ON monitoring_alert_incidents(alert_key) WHERE state='open';
+                    CREATE INDEX ix_monitoring_alert_browse
+                        ON monitoring_alert_incidents(opened_at_utc DESC, incident_id DESC);
+                    CREATE INDEX ix_monitoring_alert_job
+                        ON monitoring_alert_incidents(job_id, state);
+                    CREATE INDEX ix_monitoring_alert_expiry
+                        ON monitoring_alert_incidents(expires_at_utc);
+        
+                    CREATE TABLE monitoring_alert_transitions (
+                        transition_id uuid PRIMARY KEY,
+                        incident_id uuid NOT NULL REFERENCES monitoring_alert_incidents(incident_id)
+                            ON DELETE CASCADE,
+                        kind varchar(12) NOT NULL CHECK (kind IN ('opened','resolved')),
+                        reason_code varchar(96) NOT NULL,
+                        recorded_at_utc timestamptz NOT NULL,
+                        expires_at_utc timestamptz NOT NULL,
+                        CONSTRAINT ck_monitoring_alert_transition_retention CHECK (
+                            expires_at_utc > recorded_at_utc
+                            AND expires_at_utc <= recorded_at_utc + INTERVAL '1080 hours')
+                    );
+                    CREATE UNIQUE INDEX ux_monitoring_alert_transition
+                        ON monitoring_alert_transitions(incident_id, kind);
+                    CREATE INDEX ix_monitoring_alert_transition_expiry
+                        ON monitoring_alert_transitions(expires_at_utc);
+        
+                    -- Evaluation rows prove when the optional producer actually ran. An empty
+                    -- incident list without an evaluation does not mean the monitoring system is healthy.
+                    CREATE TABLE monitoring_alert_evaluations (
+                        evaluation_id uuid PRIMARY KEY,
+                        policy_version varchar(64) NOT NULL,
+                        evaluated_at_utc timestamptz NOT NULL,
+                        expires_at_utc timestamptz NOT NULL,
+                        candidates integer NOT NULL CHECK (candidates >= 0),
+                        opened integer NOT NULL CHECK (opened >= 0),
+                        confirmed integer NOT NULL CHECK (confirmed >= 0),
+                        resolved integer NOT NULL CHECK (resolved >= 0),
+                        unverified integer NOT NULL CHECK (unverified >= 0),
+                        CONSTRAINT ck_monitoring_alert_evaluation_retention CHECK (
+                            expires_at_utc > evaluated_at_utc
+                            AND expires_at_utc <= evaluated_at_utc + INTERVAL '1080 hours')
+                    );
+                    CREATE INDEX ix_monitoring_alert_evaluation_time
+                        ON monitoring_alert_evaluations(evaluated_at_utc DESC);
+                    CREATE INDEX ix_monitoring_alert_evaluation_expiry
+                        ON monitoring_alert_evaluations(expires_at_utc);
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261020233000_MonitoringAlertIncidents', '10.0.10');
+    END IF;
+END $EF$;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261020234500_WorkerHeartbeats') THEN
+        CREATE TABLE monitoring_worker_heartbeats (
+            instance_id uuid PRIMARY KEY,
+            role varchar(32) NOT NULL CHECK (role IN ('collection','scheduler','cleanup','analysis','export')),
+            source_id varchar(128),
+            started_at_utc timestamptz NOT NULL,
+            last_heartbeat_utc timestamptz NOT NULL,
+            last_successful_cycle_utc timestamptz,
+            last_successful_work_utc timestamptz,
+            last_error_code varchar(64),
+            stopped_at_utc timestamptz,
+            expires_at_utc timestamptz NOT NULL,
+            CONSTRAINT ck_worker_heartbeat_bounds CHECK (
+                started_at_utc <= last_heartbeat_utc
+                AND expires_at_utc > last_heartbeat_utc
+                AND expires_at_utc <= last_heartbeat_utc + INTERVAL '1080 hours'
+                AND (stopped_at_utc IS NULL OR stopped_at_utc >= last_heartbeat_utc)
+            )
+        );
+        CREATE INDEX ix_worker_heartbeat_browse ON monitoring_worker_heartbeats(role,source_id,instance_id);
+        CREATE INDEX ix_worker_heartbeat_expiry ON monitoring_worker_heartbeats(expires_at_utc);
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261020234500_WorkerHeartbeats', '10.0.10');
+    END IF;
+END $EF$;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261020235500_WorkerHeartbeatIncidents') THEN
+        -- Task 56 phase 2: worker-incarnation incident scopes, without inventing job identity.
+        ALTER TABLE monitoring_alert_incidents
+            ADD COLUMN worker_instance_id uuid,
+            ADD COLUMN worker_role varchar(32);
+        ALTER TABLE monitoring_alert_incidents
+            ALTER COLUMN job_id DROP NOT NULL,
+            ALTER COLUMN job_type DROP NOT NULL;
+        ALTER TABLE monitoring_alert_incidents
+            DROP CONSTRAINT monitoring_alert_incidents_rule_code_check,
+            DROP CONSTRAINT monitoring_alert_incidents_evidence_kind_check;
+        ALTER TABLE monitoring_alert_incidents
+            ADD CONSTRAINT ck_monitoring_alert_rule_code_v2
+                CHECK (rule_code IN ('terminal_job_failure','expired_job_lease','stale_worker_heartbeat')),
+            ADD CONSTRAINT ck_monitoring_alert_evidence_v2
+                CHECK (evidence_kind IN ('retained_job_state','retained_worker_heartbeat')),
+            ADD CONSTRAINT ck_monitoring_alert_scope_v2 CHECK (
+                (rule_code IN ('terminal_job_failure','expired_job_lease')
+                    AND evidence_kind='retained_job_state'
+                    AND job_id IS NOT NULL AND job_type IS NOT NULL
+                    AND worker_instance_id IS NULL AND worker_role IS NULL)
+                OR
+                (rule_code='stale_worker_heartbeat'
+                    AND evidence_kind='retained_worker_heartbeat'
+                    AND job_id IS NULL AND job_type IS NULL
+                    AND worker_instance_id IS NOT NULL AND worker_role IS NOT NULL
+                    AND worker_role IN ('collection','scheduler','cleanup','analysis','export'))
+            );
+        CREATE INDEX ix_monitoring_alert_worker
+            ON monitoring_alert_incidents(worker_instance_id, state)
+            WHERE worker_instance_id IS NOT NULL;
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261020235500_WorkerHeartbeatIncidents', '10.0.10');
+    END IF;
+END $EF$;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021010000_SupervisorAndObservationDeadlines') THEN
+        -- Task 50+56 joint: attested child presence and actual scheduled-observation deadlines.
+        CREATE TABLE monitoring_supervisor_children (
+         child_instance_id uuid PRIMARY KEY,
+         owner_instance_id uuid NOT NULL,
+         role varchar(32) NOT NULL CHECK (role IN ('collection','scheduler','cleanup','analysis','export')),
+         source_id varchar(128),
+         process_id integer NOT NULL CHECK (process_id > 0),
+         started_at_utc timestamptz NOT NULL,
+         last_owner_heartbeat_utc timestamptz NOT NULL,
+         exited_at_utc timestamptz,
+         owner_stopped_at_utc timestamptz,
+         expires_at_utc timestamptz NOT NULL,
+         CONSTRAINT ck_supervised_child_age CHECK (expires_at_utc > last_owner_heartbeat_utc
+           AND expires_at_utc <= last_owner_heartbeat_utc + INTERVAL '45 days')
+        );
+        CREATE INDEX ix_supervisor_owner ON monitoring_supervisor_children(owner_instance_id,last_owner_heartbeat_utc DESC);
+        CREATE INDEX ix_supervisor_expiry ON monitoring_supervisor_children(expires_at_utc);
+        CREATE TABLE monitoring_observation_deadlines (
+         job_id uuid PRIMARY KEY,
+         universe_id bigint NOT NULL CHECK (universe_id > 0),
+         schedule_source varchar(16) NOT NULL CHECK (schedule_source IN ('charts','candidate')),
+         created_at_utc timestamptz NOT NULL,
+         due_at_utc timestamptz NOT NULL CHECK (due_at_utc > created_at_utc),
+         expires_at_utc timestamptz NOT NULL,
+         CONSTRAINT ck_observation_deadline_retention CHECK (expires_at_utc > created_at_utc
+           AND expires_at_utc <= created_at_utc + INTERVAL '45 days')
+        );
+        CREATE INDEX ix_observation_deadline_due ON monitoring_observation_deadlines(due_at_utc,job_id);
+CREATE INDEX ix_observation_deadline_by_game ON monitoring_observation_deadlines(universe_id,created_at_utc DESC,job_id DESC);
+        CREATE INDEX ix_observation_deadline_expiry ON monitoring_observation_deadlines(expires_at_utc);
+        ALTER TABLE monitoring_alert_incidents DROP CONSTRAINT ck_monitoring_alert_rule_code_v2,
+          DROP CONSTRAINT ck_monitoring_alert_evidence_v2,
+          DROP CONSTRAINT ck_monitoring_alert_scope_v2;
+        ALTER TABLE monitoring_alert_incidents
+          ADD CONSTRAINT ck_monitoring_alert_rule_code_v3 CHECK (rule_code IN
+            ('terminal_job_failure','expired_job_lease','stale_worker_heartbeat',
+             'supervised_worker_missing','measurement_due_missed')),
+          ADD CONSTRAINT ck_monitoring_alert_evidence_v3 CHECK (evidence_kind IN
+            ('retained_job_state','retained_worker_heartbeat','supervisor_child_exit','completed_job_observation_deadline')),
+          ADD CONSTRAINT ck_monitoring_alert_scope_v3 CHECK (
+            (rule_code IN ('terminal_job_failure','expired_job_lease','measurement_due_missed')
+              AND job_id IS NOT NULL AND job_type IS NOT NULL
+              AND worker_instance_id IS NULL AND worker_role IS NULL
+              AND ((rule_code='measurement_due_missed' AND evidence_kind='completed_job_observation_deadline')
+                OR (rule_code<>'measurement_due_missed' AND evidence_kind='retained_job_state')))
+            OR (rule_code IN ('stale_worker_heartbeat','supervised_worker_missing')
+              AND job_id IS NULL AND job_type IS NULL AND worker_instance_id IS NOT NULL
+              AND worker_role IN ('collection','scheduler','cleanup','analysis','export')
+              AND ((rule_code='stale_worker_heartbeat' AND evidence_kind='retained_worker_heartbeat')
+                OR (rule_code='supervised_worker_missing' AND evidence_kind='supervisor_child_exit')))
+          );
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261021010000_SupervisorAndObservationDeadlines', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;

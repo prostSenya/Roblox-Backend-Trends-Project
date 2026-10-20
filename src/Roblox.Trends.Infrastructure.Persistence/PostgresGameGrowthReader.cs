@@ -32,7 +32,8 @@ public sealed class PostgresGameGrowthReader(TrendsDbContext db) : IGameGrowthRe
               AND metric_key = @metric AND unit_scale = @unit AND data_quality = 'observed'
               AND region IS NULL AND language IS NULL AND window_start_utc = observed_at_utc
               AND window_end_utc = observed_at_utc AND value >= 0 AND value = TRUNC(value)
-              AND observed_at_utc <= @as_of AND expires_at_utc > statement_timestamp()
+              AND observed_at_utc <= @as_of AND persisted_at_utc <= @as_of
+              AND expires_at_utc > statement_timestamp()
               AND (@before::timestamptz IS NULL OR (observed_at_utc, id) < (@before::timestamptz, @before_id::uuid))
             ORDER BY observed_at_utc DESC, id DESC
             LIMIT @limit
@@ -65,7 +66,7 @@ public sealed class PostgresGameGrowthReader(TrendsDbContext db) : IGameGrowthRe
                 && row.WindowStartUtc == row.ObservedAtUtc && row.WindowEndUtc == row.ObservedAtUtc
                 && row.ObservedAtUtc <= asOfUtc && row.ObservedAtUtc >= asOfUtc - HistoryHorizon
                 && row.Value >= 0 && row.Value == decimal.Truncate(row.Value)
-                && row.ExpiresAtUtc > retentionNowUtc)
+                && row.PersistedAtUtc <= asOfUtc && row.ExpiresAtUtc > retentionNowUtc)
             .Select(row => row.UniverseId).Distinct().OrderBy(id => id)
             .Take(MaximumRankingCandidates + 1).ToArrayAsync(cancellationToken);
         if (candidates.Length > MaximumRankingCandidates)
@@ -119,7 +120,7 @@ public sealed class PostgresGameGrowthReader(TrendsDbContext db) : IGameGrowthRe
                 && row.WindowStartUtc == row.ObservedAtUtc && row.WindowEndUtc == row.ObservedAtUtc
                 && row.Value >= 0 && row.Value == decimal.Truncate(row.Value)
                 && row.ObservedAtUtc >= since && row.ObservedAtUtc <= asOfUtc
-                && row.ExpiresAtUtc > retentionNowUtc)
+                && row.PersistedAtUtc <= asOfUtc && row.ExpiresAtUtc > retentionNowUtc)
             .OrderBy(row => row.UniverseId).ThenBy(row => row.ObservedAtUtc).ThenBy(row => row.Id)
             .Select(row => new MetricRecord(row.UniverseId, row.MetricKey, row.ObservedAtUtc, row.Value))
             .ToArrayAsync(cancellationToken);

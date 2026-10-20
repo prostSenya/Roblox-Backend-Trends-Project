@@ -1,6 +1,19 @@
 # TASK 56 — Операционные предупреждения и состояние инцидентов мониторинга
 
-Дата: 2026-10-19. **Статус реализации: не начато; ТЗ подготовлено.** Документ описывает будущую функциональность; новые правила тревог, API и интерфейс сейчас не реализованы.
+Дата: 2026-10-19. **Статус реализации: первая backend-фаза подготовлена (код, миграция и manual evaluator), общая задача остаётся открытой.** Подготовлены только две строго проверяемые категории инцидентов по retained job facts. Worker heartbeat и ограниченное правило stale-incidents добавлены в код; expected-role inventory, расписания измерений, quota, UI и runtime-приёмка отсутствуют; автоматический evaluator подготовлен отдельно и выключен по умолчанию. [Подробное описание и ограничения](../TASK56_MONITORING_ALERTS_README.md).
+
+
+## 2026-10-20 — фаза 2: инциденты по heartbeat экземпляра worker
+
+**Статус: код и миграция подготовлены, итоговая приёмка открыта.** Добавлен `stale_worker_heartbeat` при последнем реально сохранённом pulse старше 90 секунд без confirmed graceful stop. Ключ `(rule, instanceId)` не заменяет job ID; закрытие только при свежем pulse **того же экземпляра** или его graceful stop (различные reason-коды). Нет притворного `missing` без expected-role inventory, восстановление новой инкарнации не закрывает старую, пропавшее heartbeat evidence не означает выздоровление.
+
+В `monitoring_alert_incidents` добавлен worker scope, миграция `20261020235500_WorkerHeartbeatIncidents`, API возвращает nullable `jobId` / `workerInstanceId` / `workerRole` и фильтрует по роли и экземпляру. История старых job incidents сохранена. Runtime .NET, БД, миграция, конкуренция и retention не проверялись по просьбе пользователя; обычный Scheduler по-прежнему не оценивает тревоги автоматически. [Подробности](../TASK56_WORKER_HEARTBEAT_INCIDENTS_README.md).
+
+## 2026-10-20 — фаза 3: автоматический evaluator с явным разрешением
+
+**Код подготовлен, приёмка не проводилась.** Добавлен независимый `MonitoringAlertsPeriodicWorker` в scheduler host, только при `Worker:Alerts:Enabled=true`; default off, период по умолчанию 300 секунд (допустимо 60–3600). Работает отдельно от Scheduler job creation и оценивает сохранённые job/heartbeat факты через существующий сериализованный PostgreSQL evaluator; ручной `alerts_once` сохранён. Изменён status чтения на `last_known_evaluation` без утверждения, что автоциклы продолжаются; runtime API не доказывает наличие работающего evaluator. Новых миграций нет, старые обязательны. [Подробности](../TASK56_AUTOMATIC_ALERT_EVALUATOR_README.md).
+
+- [ ] Проверить периодический запуск, disabled-by-default, paused Scheduler controls, PostgreSQL ошибки, shutdown, совместимость `alerts_once` и повторные запуски. Не выполнено: по просьбе пользователя сборку и runtime-тесты пока откладываем.
 
 ## Проблема и ожидаемый результат
 
@@ -16,7 +29,7 @@
 
 ## Предлагаемые серверные требования
 
-Контракт следующего вида пока **предлагается**, а не существует: `GET /api/v1/monitoring/alerts` с ограниченной пагинацией и фильтрами состояния, роли, источника и важности; чтение конкретного инцидента — по его стабильному ID. Точные маршруты/DTO согласовать в [TASK 34](TASK_34_WINFORMS_CONTRACTS.md). Правила должны быть независимы от WinForms и конкретного способа запуска backend.
+Первый local-only GET API **подготовлен на уровне исходников**: `GET /api/v1/monitoring/alerts` с ограниченной пагинацией и фильтрами состояния, роли, источника и важности; чтение конкретного инцидента — по его стабильному ID. Контракт по-прежнему требует проверки и согласования с [TASK 34](TASK_34_WINFORMS_CONTRACTS.md). Правила должны быть независимы от WinForms и конкретного способа запуска backend.
 
 Основания оценки:
 
@@ -49,10 +62,10 @@
 ## Критерии приёмки и чек-лист
 
 - [ ] Согласовать матрицу инцидентов, evidence, severity, сроков ожидания и восстановления из конфигурации. Не выполнено: целостной политики нет; следующий шаг — принять формулы и примеры для heartbeat, due queue, cadence, quota и недоступной БД без произвольных утверждённых порогов.
-- [ ] Реализовать read-only API и устойчивую дедупликацию open/update/resolve. Не выполнено: модели/endpoint отсутствуют; проверить повтор одного сигнала, несколько затронутых ролей, смену причины, restart и новый incident после подтверждённого восстановления.
-- [ ] Исключить ложные тревоги при штатном ожидании. Не выполнено: правила не реализованы; проверить fresh startup, следующий шестичасовой слот, reserve/probe, future due/available time, cooldown, backoff, отключённые capabilities и допустимую bounded очередь.
-- [ ] Разделить причину, достоверность и доказанное восстановление. Не выполнено: нет lifecycle инцидентов; проверить stale/unknown при пропаже heartbeat/БД, сохранение открытого инцидента и отсутствие resolve по одному API 200 без восстановления нарушенной функции.
-- [ ] Обеспечить ретенцию и безопасный состав данных без побочных действий. Не выполнено: persistence предстоит реализовать; проверить 45-дневную границу, неизменный TTL повторов, частичную старую историю, отсутствие секретов и отсутствие отправки сообщений/мутаций jobs или process control.
+- [ ] Принять API и дедупликацию: код подготовлен, включая persistent open/update/resolve и local-only GET `/api/v1/monitoring/alerts`; DB/HTTP/restart/concurrency тесты ещё не запускались по просьбе пользователя.
+- [ ] Исключить ложные тревоги: код игнорирует queued/deferred/retry_wait и future leases; six-hour schedule, probe/reserve, cooldown, bounded queue и disabled capabilities оставлены `unknown` до telemetry/policy и не объявляются здоровыми.
+- [ ] Принять distinction cause / confidence / recovery: код различает observed job failure и lease, `LastConfirmedAtUtc`, `LastEvaluationAtUtc`, unknown при исчезнувшем job; resolve только при изменении **того же job**; runtime тесты ещё нужны.
+- [ ] Принять retention/безопасность: схема/cleanup/TTL 45d подготовлены, запрещено продление TTL на повторах, нет внешних уведомлений и мутаций jobs; реальные миграции/rollback/retention не запускались.
 - [ ] Подключить предупреждения к WinForms и проверить понятность действия/времени/неопределённости. Не выполнено: клиентского экрана нет; выполнить отдельные сценарии offline/reconnect, фильтрации просмотра и переходов к процессу/очереди/игре/событию без ложной серверной отметки resolved.
 
 ## Связи, порядок и точка продолжения
@@ -60,3 +73,16 @@
 Обязательные источники evidence — [TASK 50](TASK_50_MONITORING_PROCESS_HEALTH.md), [TASK 51](TASK_51_MONITORING_CATALOG_COVERAGE.md) и [TASK 52](TASK_52_MONITORING_JOB_QUEUE.md). Их scope, время последнего подтверждения, due semantics и unknown/error contracts согласовать до правил тревог. [TASK 53](TASK_53_MONITORING_EVENT_FEED.md) предоставляет коррелируемую историю, [TASK 54](TASK_54_MONITORED_GAMES_TABLE.md) и [TASK 55](TASK_55_GAME_GROWTH_VISUALIZATION.md) — переходы к затронутым данным. Контракты — TASK 34; local host identity/доступность — TASK 38. Общий порядок — [roadmap](ROADMAP_TASKS.md).
 
 Следующая точка реализации — матрица «сигнал → правило ожидания → подтверждённый incident → действие → доказательство восстановления» на основании TASK 50–52 и действующей конфигурации. Затем серверный lifecycle и meaningful проверки с управляемым временем/изолированной БД, после них подключение клиента. При подготовке прочитаны перечисленные исходники и задачи 34/36/38; код, сборка, тесты, БД, процессы и внешние сообщения не запускались/не менялись. Сейчас проверяется только полнота ТЗ, статусы и ссылки; будущие программные проверки остаются невыполненными.
+
+
+## Реально сделано в Task 56, 2026-10-20
+
+- `IMonitoringAlertStore` + `PostgresMonitoringAlertStore`: opt-in ручная транзакционная оценка terminal job failure / expired lease с advisory lock, bounded scan и отказом от частичного обновления при переполнении. Один инцидент для одного `(rule, job_id)` до доказанного изменения этого же job.
+- `IMonitoringAlertReader` + `PostgresMonitoringAlertReader`: local-only alerts page, фильтры, cursor, individual details+transitions, источник и время последней успешной оценки.
+- Новая additive миграция `20261020233000_MonitoringAlertIncidents`, `deploy.sql`, cleanup 45d, `alerts_once` с explicit gate `Worker:AlertsOnce:Enabled`.
+- Не включён Scheduler, не создаются alerts для отсутствия heartbeat, stale CCU/Visits без due policy, cooldown или provider outages. `resolved` по lease не объявляет восстановление всей системы.
+- Фактические проверки: подготовленные исходники/документация и статическая сверка (после упаковки). **Не** выполнены: .NET SDK/build, xUnit, PostgreSQL, миграция, runtime/HTTP, concurrency, WinForms. Не отмечать Task 56 выполненной.
+
+## Прогресс 2026-10-20: признаки ожидаемых ролей и свежести, без новой alert rule
+
+Отдельный Task 50/51 API теперь даёт expiring операционные ожидания и дату контрольной точки Scheduler плюс возраст фактических CCU/Visits. Это дополнительные **наблюдаемые факты**, но пока не доказательство отсутствия процесса или просроченного обязательного замера; `missing_worker`/`stale_measurement` в evaluator **не добавлены**. Требуются аттестованный launcher manifest и подтверждённый per-source measurement due contract. [Описание](../TASK50_56_EXPECTED_FRESHNESS_README.md).

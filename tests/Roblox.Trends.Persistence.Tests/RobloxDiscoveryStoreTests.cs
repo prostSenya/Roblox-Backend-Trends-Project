@@ -247,9 +247,9 @@ public sealed class RobloxDiscoveryStoreTests(PostgresFixture fixture) : IClassF
 		db.Games.Add(new GameRow { UniverseId = 91, Name = "Preserved", DeveloperName = "Developer", FirstSeenAtUtc = DateTime.UtcNow });
 		await db.SaveChangesAsync();
 		string[] migrations = db.Database.GetMigrations().ToArray();
-		Assert.EndsWith("_RobloxChartsDiscoveryPayloadBound", migrations[^1]);
+		Assert.Contains("20261019140000_DiscoveryRetainedCatalog", migrations);
 		var migrator = db.GetService<IMigrator>();
-		await migrator.MigrateAsync(migrations[^3]);
+		await migrator.MigrateAsync("20261017212958_GoogleTrendsManualImports");
 		Assert.Equal("Preserved", await db.Games.AsNoTracking().Select(game => game.Name).SingleAsync());
 		await using (var connection = new NpgsqlConnection(fixture.ConnectionString))
 		{
@@ -262,6 +262,69 @@ public sealed class RobloxDiscoveryStoreTests(PostgresFixture fixture) : IClassF
 		Assert.Empty(await db.Database.GetPendingMigrationsAsync());
 		Assert.Equal("Preserved", await db.Games.AsNoTracking().Select(game => game.Name).SingleAsync());
 		Assert.Empty(await db.RobloxDiscoveryRuns.AsNoTracking().ToArrayAsync());
+	}
+
+
+	[Fact]
+	public async Task GenreRunPersists16MembershipSlicesAlongsideLegacyRows()
+	{
+		await using var db = fixture.CreateContext();
+		var oldLease = await LeaseAsync(db);
+		var store = new PostgresRobloxDiscoveryRunStore(db);
+		Assert.True(await store.SaveAndCompleteAsync(oldLease.JobId, oldLease.LeaseToken, Run(oldLease.JobId), default));
+		var lease = await LeaseAsync(db, "roblox_genre_discovery");
+		DateTime start = DateTime.UtcNow.AddSeconds(-1);
+		DateTime now = DateTime.UtcNow;
+		var sorts = Roblox.Trends.Application.Discovery.RobloxGenreCatalog.Sorts;
+		var charts = sorts.Select((sort, i) => new RobloxDiscoveryChartDto(sort.SortId, sort.DisplayName,
+			"available", "returned_slice_no_pagination", null, "country=all,device=all,age=all", now,
+			$"https://apis.roblox.com/explore-api/v1/get-sort-content?sortId={sort.SortId}", 1, null, false,
+			[new RobloxDiscoveryGameDto(i == 15 ? 99 : 1, i + 100, 1, "Sample", 10, null, null, "RPG", false)],
+			sort.Kind, sort.Genre)).ToArray();
+		var audit = new RobloxDiscoveryCatalogAuditDto("complete", null, now, 2, 16, sorts.Select(sort => sort.SortId).ToArray());
+		var run = new RobloxDiscoveryRunDto(lease.JobId, "roblox", "roblox-charts-v1.1", "all", "all", start, now,
+			"completed", charts, [1, 99], null, null, 2, Roblox.Trends.Application.Discovery.RobloxGenreCatalog.Version, audit);
+		Assert.True(await store.SaveAndCompleteAsync(lease.JobId, lease.LeaseToken, run, default));
+		var result = Assert.IsType<RobloxDiscoveryRunDto>(await store.ReadAsync(lease.JobId, default));
+		Assert.Equal(16, result.Charts.Count);
+		Assert.Equal(new long[] { 1, 99 }, result.UniverseIds);
+		Assert.Equal(2, result.PlanVersion);
+		Assert.NotNull(await store.ReadAsync(oldLease.JobId, default));
+		var catalog = new PostgresDiscoveryCatalog(db);
+		var retained = await catalog.ListCandidatesAsync(20, null, default);
+		Assert.Equal(3, retained.Count); // 1/2 from legacy, 1/99 from genre.
+		Assert.Equal(17, retained.Single(candidate => candidate.UniverseId == 1).OriginCount); // 2 legacy + 15 genre.
+		Assert.False(await db.Games.AnyAsync());
+	}
+
+	[Fact]
+	public async Task PartialGenreCatalogAt256SortLimitCanBePersistedBut257IsRejected()
+	{
+		await using var db = fixture.CreateContext();
+		var lease = await LeaseAsync(db, "roblox_genre_discovery");
+		DateTime now = DateTime.UtcNow;
+		var sorts = Roblox.Trends.Application.Discovery.RobloxGenreCatalog.Sorts;
+		var charts = sorts.Select(sort => new RobloxDiscoveryChartDto(sort.SortId, sort.DisplayName,
+			"available", "returned_slice_no_pagination", null, "country=all,device=all", now,
+			$"https://apis.roblox.com/explore-api/v1/get-sort-content?sortId={sort.SortId}", 1, null, false, [],
+			sort.Kind, sort.Genre)).ToArray();
+		var audit = new RobloxDiscoveryCatalogAuditDto("partial", "catalog_sort_limit_reached", now, 1, 256,
+			sorts.Select(sort => sort.SortId).ToArray());
+		var run = new RobloxDiscoveryRunDto(lease.JobId, "roblox", "roblox-charts-v1.1", "all", "all",
+			now.AddSeconds(-1), now, "partial", charts, [], null, null, 2,
+			Roblox.Trends.Application.Discovery.RobloxGenreCatalog.Version, audit);
+		var store = new PostgresRobloxDiscoveryRunStore(db);
+		Assert.True(await store.SaveAndCompleteAsync(lease.JobId, lease.LeaseToken, run, default));
+		var persisted = Assert.IsType<RobloxDiscoveryRunDto>(await store.ReadAsync(lease.JobId, default));
+		Assert.Equal(256, persisted.CatalogAudit!.SortsObserved);
+		Assert.Equal("catalog_sort_limit_reached", persisted.CatalogAudit.ReasonCode);
+		Assert.Equal("partial", persisted.Status);
+
+		var overflowingLease = await LeaseAsync(db, "roblox_genre_discovery");
+		var overflowing = run with { Id = overflowingLease.JobId, CatalogAudit = audit with { SortsObserved = 257 } };
+		await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAndCompleteAsync(
+			overflowingLease.JobId, overflowingLease.LeaseToken, overflowing, default));
+		Assert.Null(await store.ReadAsync(overflowingLease.JobId, default));
 	}
 
 	private static async Task<JobLease> LeaseAsync(TrendsDbContext db, string type = "roblox_discovery", string source = "roblox")

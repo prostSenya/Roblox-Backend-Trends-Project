@@ -29,7 +29,7 @@ public sealed class ExportPostgresFixture : IAsyncLifetime
 		}
 		if (string.IsNullOrWhiteSpace(connection))
 		{
-			throw new InvalidOperationException("PostgreSQL test configuration with disposable database creation rights is required.");
+			throw new InvalidOperationException("PostgreSQL test connection is missing. Run scripts/Configure-TestPostgres.ps1 in PowerShell, then retry dotnet test. Alternatively set ROBLOX_TRENDS_TEST_CONNECTION to a PostgreSQL connection with disposable database creation rights.");
 		}
 		ValidateDatabaseName();
 		var builder = new NpgsqlConnectionStringBuilder(connection) { Database = "postgres", Timeout = 5, CommandTimeout = 30 };
@@ -74,7 +74,7 @@ public sealed class ExportPostgresFixture : IAsyncLifetime
 	{
 		ValidateDatabaseName();
 		await using TrendsDbContext db = CreateContext();
-		await db.Database.ExecuteSqlRawAsync("TRUNCATE roblox_discovery_runs, search_imports, snapshot_rows, export_jobs, game_observations, external_observations, classifications, notes, games, external_entities, analysis_snapshots, jobs CASCADE");
+		await db.Database.ExecuteSqlRawAsync("TRUNCATE discovery_origins, discovery_candidates, discovery_catalog_imports, roblox_discovery_runs, search_imports, snapshot_rows, export_jobs, game_observations, external_observations, classifications, notes, games, external_entities, analysis_snapshots, jobs CASCADE");
 	}
 
 	private void ValidateDatabaseName()

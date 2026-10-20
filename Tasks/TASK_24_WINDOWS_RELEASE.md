@@ -1,5 +1,7 @@
 # TASK 24 — Windows release без копирования исходного репозитория
 
+**План перехода 2026-10-19:** текущий browser/Go release ниже остаётся фактической реализацией с открытыми проверками. Новый основной UI — [WinForms 33](TASK_33_WINFORMS_MIGRATION.md); [38](TASK_38_WINFORMS_RUNTIME_RELEASE.md) меняет entry point и lifetime host/набор workers, [39](TASK_39_WINFORMS_ACCEPTANCE_CUTOVER.md) принимает пакет и переключение. Сейчас launcher/bundle не менялись. ADR-0013 сохраняется историей текущего release; его приёмка не доказывает готовность native-клиента.
+
 **Статус:** реализация подготовлена, приёмка опубликованного .NET дистрибутива на Windows **ожидается**.
 
 ## Проблема и результат
@@ -19,7 +21,7 @@
 
 ## Связи
 
-[TASK 17](TASK_17_ROBLOX_CHARTS_DISCOVERY.md) — релиз нужен для живой повторной проверки; [TASK 18](TASK_18_LOCAL_MONITORING.md) — будущая автоматизация сбора; [TASK 21](TASK_21_MONITORING_WEB_CLIENT.md) — полноценный UI отдельно. [README](../ONE_CLICK_README.md) — схема публикации, [RELEASE README](../RELEASE_README.md) — настройка для конечного пользователя. Новый release-блок независим от задач 18–23, но не означает их выполнение.
+[TASK 17](TASK_17_ROBLOX_CHARTS_DISCOVERY.md) — релиз нужен для живой повторной проверки; [18](TASK_18_LOCAL_MONITORING.md) — будущая автоматизация сбора; [WinForms 33](TASK_33_WINFORMS_MIGRATION.md) — полноценный UI отдельно, новый runtime/release — [38](TASK_38_WINFORMS_RUNTIME_RELEASE.md), переключение — [39](TASK_39_WINFORMS_ACCEPTANCE_CUTOVER.md). TASK 21 заменён. [README](../ONE_CLICK_README.md) — схема текущей публикации, [RELEASE README](../RELEASE_README.md) — настройка для конечного пользователя. Существующий release-блок независим от реализации мониторинга, но не означает его выполнение.
 
 ## Проверено
 

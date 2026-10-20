@@ -1,6 +1,20 @@
+> **Task 27 (19.10.2026):** добавлена additive migration `20261019140000_DiscoveryRetainedCatalog` и её секция в `deploy.sql`. Перед запуском новых API/worker нужно применить обновлённый SQL к своей PostgreSQL (после резервной копии). Новые Charts runs индексируются в retained каталоге атомарно, scheduler постепенно индексирует ещё пригодные исторические runs; измерение CCU найденных игр отложено до 18/B. Проверки PostgreSQL: `scripts/Test-DiscoveryCatalog.ps1` на одноразовой БД. C#/PG/Windows-приёмка нового кода пока не подтверждена, см. [отчёт](reports/2026-10-19-task27-catalog-implementation.md).
+
+> **Task 23/A — жанровое обнаружение (код подготовлен, проверка на Windows впереди):** каталог 17 жанров, самостоятельные 14 жанровых выдач + 2 общих, все memberships, новый read API. Обычный `POST /api/v1/roblox/discovery/jobs` продолжает собирать два топа. Новый `POST /api/v1/roblox/discovery/jobs/genres` ставит задание на 16 выборок; `GET /api/v1/roblox/discovery/catalog` — статический каталог; `GET /api/v1/roblox/discovery/runs/{runId}/games?page=1&pageSize=25&sourceSortId=...&genreL1=...` — уникальные игры и membership с раздельными фильтрами по происхождению и метаданным. После обновления **обоих** API + collection worker выполните:
+>
+> ```powershell
+> dotnet build .\RobloxTrendsWebApi.sln --nologo
+> .\scripts\Test-Local.ps1 -Configuration Release
+> .\scripts\Test-RobloxGenreDiscovery.ps1 -BaseUrl http://127.0.0.1:5167
+> ```
+>
+> Проверка PostgreSQL использует `ROBLOX_TRENDS_TEST_CONNECTION` либо локальный `dev-state.json`; во втором случае Test-Local запускает настроенный локальный сервер. Новых миграций нет: 16 × 100 игр помещаются в прежние bounds. TASK 18/23B и 19/23C в этот этап не входят; существующий UI автоматически не расширялся. Полные ограничения и результаты — [TASK 23](Tasks/TASK_23_ROBLOX_GENRE_DISCOVERY.md).
+
 > **Локальный интерфейс каталога:** после `Build-Release.cmd` и запуска `RobloxTrends.exe` откройте `http://127.0.0.1:5167/app/index.html`. Это первый UI-срез на persisted discovery runs: таблица, фильтры, карточка, история и сравнение снимков. Графики 1/3/7d и автоматический мониторинг пока не реализованы (TASK 18–21). Старый `/discovery-lab/index.html` оставлен для диагностики. См. [UI implementation notes](Tasks/TASK_25_DISCOVERY_CATALOG_UI.md).
 
 # Roblox Backend Trends Project
+
+**План WinForms от 2026-10-19:** подготовлено [полное ТЗ перехода](Tasks/TASK_33_WINFORMS_MIGRATION.md) и [этапы 34–39](Tasks/ROADMAP_TASKS.md#winforms-migration). Новый клиент ещё не реализован; инструкции browser/launcher в этом README описывают текущий рабочий путь и будут заменены после native-приёмки. Backend/API/БД сохраняются, WinForms-исходники — отдельный проект; документное поручение код не меняет.
 
 Локальный backend MVP для сбора публичных сигналов Roblox и YouTube: ASP.NET Core REST API, PostgreSQL, отдельные worker-процессы, объяснимые снимки анализа, Redis-кэш и серверный экспорт в Google Drive. WinForms-клиент в этом репозитории не реализуется.
 
@@ -287,11 +301,23 @@ Authentication/authorization, production TLS, управление секрет�
 ```powershell
 .\scripts\Test-Local.ps1 -UnitOnly
 .\scripts\Test-Local.ps1
+.\scripts\Test-Local.ps1 -Configuration Release
 ```
 
 `-UnitOnly` исключает тесты с trait `Category=Integration` и не требует PostgreSQL. Проект `Export.Tests` содержит и fake/unit, и PostgreSQL-тесты; в этом режиме запускается только его unit-часть.
 
-Полный запуск требует доступного PostgreSQL и `ROBLOX_TRENDS_TEST_CONNECTION` либо локального dev-state. Fixtures создают отдельные БД вида `trends_test_GUID`, применяют миграции и удаляют только свои временные БД. Доступ к реальным YouTube/Google Drive для тестов не нужен.
+Если PostgreSQL уже установлен, но локального dev-state нет, один раз настройте подключение для тестов из корня репозитория:
+
+```powershell
+.\scripts\Configure-TestPostgres.ps1
+dotnet test .\tests\Roblox.Trends.Persistence.Tests\Roblox.Trends.Persistence.Tests.csproj -c Release --nologo
+```
+
+Скрипт запросит пароль локально скрытым вводом, проверит подключение и CREATEDB, затем задаст `ROBLOX_TRENDS_TEST_CONNECTION` в текущем процессе и настройках текущего Windows-пользователя. По умолчанию используются `127.0.0.1:5432` и пользователь `postgres`; другой порт/роль задаются через `-Port` и `-Username`, путь к psql — через `-PsqlPath`. `-SessionOnly` отключает сохранение настройки пользователя. Пароль не печатается и не записывается в репозиторий; настройка содержит строку подключения вне репозитория. При ошибке проверки существующая настройка сохраняется. PostgreSQL должен быть запущен.
+
+Полный запуск требует `ROBLOX_TRENDS_TEST_CONNECTION` либо локального `%LOCALAPPDATA%\RobloxTrends\dev-state.json`. Когда подключение берётся из dev-state, `Test-Local.ps1` сначала запускает настроенный локальный PostgreSQL через `Start-Postgres.ps1`. При явно заданном подключении сервер нужно запустить самостоятельно; `-UnitOnly` PostgreSQL не запускает. Конфигурация по умолчанию — Debug, для проверки Release используйте `-Configuration Release`.
+
+Fixtures создают отдельные БД вида `trends_test_GUID`, применяют миграции и удаляют только свои временные БД. Доступ к реальным YouTube/Google Drive для тестов не нужен. При прямом `dotnet test` подготовка сервера остаётся ручной: сначала запустите `scripts/Start-Postgres.ps1` для локального dev-state или свой PostgreSQL.
 
 Проверки охватывают JSON/UTC/decimal-контракты, валидацию HTTP, реальные PostgreSQL-запросы, semantic identity, конкурентные leases и восстановление, retention всех прикладных таблиц, воспроизводимые snapshots, ошибки/отмену источников, кэш и серверный экспорт. Фактические результаты отдельных запусков и оставшаяся приёмка записываются в [Tasks/TASK.md](Tasks/TASK.md) и [BACKLOG.md](.agents/references/BACKLOG.md).
 

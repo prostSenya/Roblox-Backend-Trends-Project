@@ -6,6 +6,15 @@ public sealed class PostgresRetentionCleanup(TrendsDbContext db) : IRetentionCle
 {
 	private static readonly (string Table, string Key, string Extra)[] s_tables =
 	[
+		("candidate_monitor_snapshots", "id", ""),
+		("roblox_chart_tracking_snapshots", "id", ""),
+		("discovery_route_budgets", "route_key", ""),
+		("discovery_work_paths", "work_id", ""),
+		("discovery_work_items", "work_id", ""),
+		("discovery_work_plans", "plan_key", ""),
+		("discovery_origins", "origin_key", ""),
+		("discovery_catalog_imports", "run_id", ""),
+		("discovery_candidates", "universe_id", ""),
 		("roblox_discovery_runs", "id", ""),
 		("search_imports", "id", ""),
 		("snapshot_rows", "id", ""), ("export_jobs", "job_id", ""),
@@ -27,10 +36,10 @@ public sealed class PostgresRetentionCleanup(TrendsDbContext db) : IRetentionCle
 			// Identifiers and predicates come only from this closed, internal table list.
 			await using var command = await PostgresCommands.CreateAsync(db, $"""
 				WITH expired AS (
-				    SELECT {key} FROM {table} target WHERE expires_at_utc <= statement_timestamp() {extra}
+				    SELECT ctid FROM {table} target WHERE expires_at_utc <= statement_timestamp() {extra}
 				    ORDER BY expires_at_utc, {key} FOR UPDATE SKIP LOCKED LIMIT @limit
 				)
-				DELETE FROM {table} target USING expired WHERE target.{key} = expired.{key}
+				DELETE FROM {table} target USING expired WHERE target.ctid = expired.ctid
 				""", cancellationToken, ("limit", batchSize));
 			result[table] = await command.ExecuteNonQueryAsync(cancellationToken);
 		}

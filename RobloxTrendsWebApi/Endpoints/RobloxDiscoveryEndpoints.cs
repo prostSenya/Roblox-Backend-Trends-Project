@@ -11,6 +11,12 @@ internal static class RobloxDiscoveryEndpoints
 	public static IEndpointRouteBuilder MapRobloxDiscoveryEndpoints(this IEndpointRouteBuilder app)
 	{
 		var api = app.MapGroup("/api/v1/roblox/discovery").WithTags("Roblox discovery");
+		api.MapGet("/catalog", () => Results.Ok(RobloxGenreCatalog.Read())).WithName("GetRobloxDiscoveryGenreCatalog")
+			.Produces<RobloxDiscoveryCatalogDto>();
+		api.MapGet("/runs/{runId:guid}/games", GetUniqueGamesAsync).WithName("GetRobloxDiscoveryUniqueGames")
+			.Produces<PagedResult<RobloxDiscoveryUniqueGameDto>>().ProducesValidationProblem().ProducesProblem(404).ProducesProblem(503);
+		api.MapPost("/jobs/genres", CreateGenreAsync).WithName("CreateRobloxGenreDiscoveryJob")
+			.Produces<JobAcceptedDto>(202).ProducesProblem(503);
 		api.MapPost("/jobs", CreateAsync).WithName("CreateRobloxDiscoveryJob")
 			.Produces<JobAcceptedDto>(202).ProducesProblem(503);
 		api.MapGet("/jobs/{jobId:guid}", async (Guid jobId, IRobloxDiscoveryJobs jobs, CancellationToken token) =>
@@ -29,6 +35,26 @@ internal static class RobloxDiscoveryEndpoints
 		BackendResult<JobAcceptedDto> result = await jobs.CreateAsync(cancellationToken);
 		return result.Kind == BackendResultKind.Success
 			? Results.Accepted($"/api/v1/roblox/discovery/jobs/{result.Value!.JobId:D}", result.Value)
+			: BackendHttpResults.From(result);
+	}
+
+	private static async Task<IResult> CreateGenreAsync(IRobloxDiscoveryJobs jobs, CancellationToken cancellationToken)
+	{
+		BackendResult<JobAcceptedDto> result = await jobs.CreateGenreAsync(cancellationToken);
+		return result.Kind == BackendResultKind.Success
+			? Results.Accepted($"/api/v1/roblox/discovery/jobs/{result.Value!.JobId:D}", result.Value)
+			: BackendHttpResults.From(result);
+	}
+
+	private static async Task<IResult> GetUniqueGamesAsync(Guid runId, int? page, int? pageSize, string? sourceSortId,
+		string? genreL1, IRobloxDiscoveryJobs jobs, CancellationToken cancellationToken)
+	{
+		var pagination = new PageQuery(page ?? 1, pageSize ?? 25);
+		if (!pagination.IsValid || sourceSortId?.Length > 128 || genreL1?.Length > 512)
+			return BackendHttpResults.Invalid("discovery_query", "Use valid pagination and bounded sort/genre filters.");
+		var result = await jobs.GetRunAsync(runId, cancellationToken);
+		return result.Kind == BackendResultKind.Success
+			? Results.Ok(RobloxDiscoveryGames.Read(result.Value!, pagination, sourceSortId, genreL1))
 			: BackendHttpResults.From(result);
 	}
 

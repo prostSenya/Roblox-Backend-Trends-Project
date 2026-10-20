@@ -10,7 +10,8 @@ namespace Roblox.Trends.Infrastructure.Persistence;
 
 public sealed class PostgresRobloxDiscoveryRunStore(TrendsDbContext db) : IRobloxDiscoveryRunStore
 {
-	// Two Charts responses can each be 4 MiB. Re-serialization of JSON strings can
+	// Two legacy Charts responses can each be 4 MiB; v2 caps all 16 slices at 100 games.
+	// Re-serialization of JSON strings can
 	// expand escaped characters, so a 2 MiB persisted bound would reject valid runs.
 	// Keep an independent, bounded upper limit that covers both accepted slices.
 	private const int MaximumJsonBytes = 20 * 1024 * 1024;
@@ -33,7 +34,7 @@ public sealed class PostgresRobloxDiscoveryRunStore(TrendsDbContext db) : IRoblo
 		await using var clock = await PostgresCommands.CreateAsync(db, "SELECT clock_timestamp()", cancellationToken);
 		DateTime now = (DateTime)(await clock.ExecuteScalarAsync(cancellationToken))!;
 		var job = await db.Jobs.IgnoreQueryFilters().AsNoTracking().SingleAsync(row => row.JobId == jobId, cancellationToken);
-		if (job.JobType != "roblox_discovery" || job.SourceId != "roblox" || run.CompletedAtUtc > now
+		if (job.JobType != (run.PlanVersion == 2 ? RobloxDiscoveryJobs.GenreJobType : RobloxDiscoveryJobs.JobType) || job.SourceId != "roblox" || run.CompletedAtUtc > now
 			|| job.ExpiresAtUtc <= now || await db.RobloxDiscoveryRuns.IgnoreQueryFilters().AnyAsync(row => row.Id == jobId, cancellationToken))
 		{
 			return false;
@@ -45,6 +46,9 @@ public sealed class PostgresRobloxDiscoveryRunStore(TrendsDbContext db) : IRoblo
 			PersistedAtUtc = now, ExpiresAtUtc = new[] { now.AddDays(45), job.ExpiresAtUtc }.Min()
 		});
 		await db.SaveChangesAsync(cancellationToken);
+		// The catalog import and job completion share this fenced transaction. No job is
+		// committed with a missing or partially written discovery membership.
+		await new PostgresDiscoveryCatalog(db).ImportChartsRunAsync(run, new[] { now.AddDays(45), job.ExpiresAtUtc }.Min(), cancellationToken);
 		if (await new PostgresJobQueue(db).CompleteAsync(jobId, leaseToken, jobId, cancellationToken) == false)
 		{
 			return false;
@@ -115,27 +119,51 @@ public sealed class PostgresRobloxDiscoveryRunStore(TrendsDbContext db) : IRoblo
 
 	private static void Validate(RobloxDiscoveryRunDto? run, Guid jobId)
 	{
-		if (run is null || jobId == Guid.Empty || run.Id != jobId || run.SourceId != "roblox" || run.AdapterVersion != "roblox-charts-v1.0"
+		if (run is null || jobId == Guid.Empty || run.Id != jobId || run.SourceId != "roblox" ||
+			run.AdapterVersion is not ("roblox-charts-v1.0" or "roblox-charts-v1.1")
 			|| run.Country != "all" || run.Device != "all" || run.StartedAtUtc.Kind != DateTimeKind.Utc || run.CompletedAtUtc.Kind != DateTimeKind.Utc
 			|| run.StartedAtUtc > run.CompletedAtUtc || run.Status is not ("completed" or "partial" or "unavailable")
-			|| run.Charts is null || run.Charts.Count != 2 || run.UniverseIds is null || run.UniverseIds.Count > 2000
+			|| run.Charts is null || run.UniverseIds is null || run.UniverseIds.Count > 2000
 			|| run.UniverseIds.Any(id => id <= 0) || run.UniverseIds.Distinct().Count() != run.UniverseIds.Count)
 		{
 			throw new ArgumentException("Invalid discovery run identity, context, bounds or UTC timestamps.", nameof(run));
 		}
-		var expected = new HashSet<string>(["top-trending", "up-and-coming"], StringComparer.Ordinal);
+		bool isV2 = run.PlanVersion == 2;
+		if (run.AdapterVersion != (isV2 ? "roblox-charts-v1.1" : "roblox-charts-v1.0"))
+			throw new ArgumentException("Discovery adapter version and plan do not match.", nameof(run));
+		if (isV2 ? (run.CatalogVersion != RobloxGenreCatalog.Version || run.Charts.Count != RobloxGenreCatalog.MaximumSorts ||
+				run.CatalogAudit is null || run.CatalogAudit.Status is not ("complete" or "partial") ||
+				run.CatalogAudit.ReasonCode?.Length > 128 || run.CatalogAudit.Pages is < 0 or > 8 ||
+				run.CatalogAudit.SortsObserved is < 0 or > 256 || run.CatalogAudit.FetchedAtUtc.Kind != DateTimeKind.Utc ||
+				run.CatalogAudit.FetchedAtUtc < run.StartedAtUtc || run.CatalogAudit.FetchedAtUtc > run.CompletedAtUtc ||
+				run.CatalogAudit.ConfirmedSortIds is null ||
+				run.CatalogAudit.ConfirmedSortIds.Count != run.CatalogAudit.ConfirmedSortIds.Distinct().Count() ||
+				run.CatalogAudit.ConfirmedSortIds.Count > run.CatalogAudit.SortsObserved ||
+				run.CatalogAudit.ConfirmedSortIds.Any(id => !RobloxGenreCatalog.Sorts.Any(sort => sort.SortId == id)) ||
+				run.CatalogAudit.Status == "complete" && (run.CatalogAudit.ReasonCode is not null ||
+					RobloxGenreCatalog.Sorts.Any(sort => sort.Kind == "genre" && !run.CatalogAudit.ConfirmedSortIds.Contains(sort.SortId))) ||
+				run.CatalogAudit.Status == "partial" && string.IsNullOrWhiteSpace(run.CatalogAudit.ReasonCode))
+			: (run.PlanVersion is not null || run.CatalogVersion is not null || run.CatalogAudit is not null || run.Charts.Count != 2))
+		{
+			throw new ArgumentException("Invalid discovery plan or catalog evidence.", nameof(run));
+		}
+		var expected = new HashSet<string>(isV2 ? RobloxGenreCatalog.Sorts.Select(sort => sort.SortId)
+			: new[] { "top-trending", "up-and-coming" }, StringComparer.Ordinal);
 		foreach (var chart in run.Charts)
 		{
-			if (chart is null || expected.Remove(chart.SortId) == false || chart.Status is not ("available" or "partial" or "unavailable")
+			var descriptor = chart is null ? null : RobloxGenreCatalog.Sorts.FirstOrDefault(sort => sort.SortId == chart.SortId);
+			if (chart is null || (isV2 && (descriptor is null || chart.Kind != descriptor.Kind || chart.SortGenre != descriptor.Genre)) ||
+				(!isV2 && (chart.Kind is not null || chart.SortGenre is not null)) ||
+				expected.Remove(chart.SortId) == false || chart.Status is not ("available" or "partial" or "unavailable")
 				|| chart.Coverage is not ("returned_slice_no_pagination" or "bounded_partial" or "unknown") || chart.CanConfirmAbsence
-				|| chart.Games is null || chart.Games.Count > 1000 || chart.PageCount is < 0 or > 1
+				|| chart.Games is null || chart.Games.Count > (isV2 ? RobloxGenreCatalog.MaximumNewGamesPerSort : 1000) || chart.PageCount is < 0 or > 1
 				|| chart.DisplayName?.Length > 512 || chart.ReasonCode?.Length > 128 || chart.AppliedFilters?.Length > 2048
 				|| chart.ContinuationToken?.Length > 512 || chart.Endpoint is null || chart.Endpoint.Length > 2048
 				|| Uri.TryCreate(chart.Endpoint, UriKind.Absolute, out var endpoint) == false || endpoint.Scheme != "https"
 				|| endpoint.Host != "apis.roblox.com" || endpoint.AbsolutePath != "/explore-api/v1/get-sort-content"
 				|| chart.FetchedAtUtc is { } fetched && (fetched.Kind != DateTimeKind.Utc || fetched < run.StartedAtUtc || fetched > run.CompletedAtUtc)
 				|| chart.Games.Any(game => game is null || game.UniverseId <= 0 || game.RootPlaceId is <= 0 || game.Position is < 1 or > 10000
-					|| string.IsNullOrWhiteSpace(game.Name) || game.Name.Length > 512 || game.Genre?.Length > 512 || game.PlayerCount is < 0 || game.UpVotes is < 0 || game.DownVotes is < 0)
+					|| string.IsNullOrWhiteSpace(game.Name) || game.Name.Length > 512 || game.Genre?.Length > 512 || game.GenreL2?.Length > 512 || game.PlayerCount is < 0 || game.UpVotes is < 0 || game.DownVotes is < 0)
 				|| chart.Games.Select(game => game.UniverseId).Distinct().Count() != chart.Games.Count
 				|| chart.Games.Select(game => game.Position).Distinct().Count() != chart.Games.Count
 				|| chart.Status == "available" && (chart.Coverage != "returned_slice_no_pagination" || chart.ReasonCode is not null
@@ -149,7 +177,7 @@ public sealed class PostgresRobloxDiscoveryRunStore(TrendsDbContext db) : IRoblo
 			}
 		}
 		if (run.Charts.SelectMany(chart => chart.Games).Select(game => game.UniverseId).Distinct().Order().SequenceEqual(run.UniverseIds.Order()) == false
-			|| run.Status != (run.Charts.All(chart => chart.Status == "available") ? "completed" :
+			|| run.Status != (run.Charts.All(chart => chart.Status == "available") && (!isV2 || run.CatalogAudit!.Status == "complete") ? "completed" :
 				run.Charts.Any(chart => chart.Status == "available" || chart.Games.Count > 0) ? "partial" : "unavailable"))
 		{
 			throw new ArgumentException("Discovery union or status does not match its charts.", nameof(run));

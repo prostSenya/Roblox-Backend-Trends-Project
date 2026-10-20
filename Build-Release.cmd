@@ -19,7 +19,7 @@ dotnet publish "RobloxTrendsWebApi\RobloxTrendsWebApi.csproj" -c Release -r win-
 if errorlevel 1 goto Failed
 
 echo.
-echo [2/4] Building and publishing collection worker...
+echo [2/4] Building and publishing worker (collection, scheduler, cleanup)...
 dotnet publish "src\Roblox.Trends.Worker\Roblox.Trends.Worker.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o "%DEST%\app\worker"
 if errorlevel 1 goto Failed
 

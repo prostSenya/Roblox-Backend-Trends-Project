@@ -72,6 +72,10 @@ func start() error {
 	if err != nil {
 		return err
 	}
+	environment, err := monitoringEnvironment(os.Environ())
+	if err != nil {
+		return err
+	}
 
 	appData := os.Getenv("LOCALAPPDATA")
 	if appData == "" {
@@ -101,7 +105,7 @@ func start() error {
 	local := false
 	var state localState
 	if connection == "" {
-		state, err = readState(statePath)
+		state, err = readPortableFallback(statePath, settingsPath)
 		if err == nil {
 			if err = checkLocalState(state, filepath.Join(appData, "RobloxTrends")); err != nil {
 				return err
@@ -159,31 +163,30 @@ func start() error {
 		return fmt.Errorf("could not set up process cleanup: %w", err)
 	}
 
-	env := append(os.Environ(), "ConnectionStrings__Trends="+connection, "DOTNET_CLI_TELEMETRY_OPTOUT=1")
-	apiEnv := append(append([]string{}, env...), "ASPNETCORE_ENVIRONMENT=Production", "RobloxTrends__LocalDesktop=true")
-	if err = l.spawn("api", layout.api, filepath.Dir(layout.api), apiEnv); err != nil {
+	env := setEnvironment(environment, "ConnectionStrings__Trends", connection)
+	env = setEnvironment(env, "DOTNET_CLI_TELEMETRY_OPTOUT", "1")
+	if err = startServices(layout, env, l.spawn, func() error {
+		l.print("Waiting for API and PostgreSQL schema readiness before starting workers...")
+		return l.waitReady(75 * time.Second)
+	}); err != nil {
 		return err
 	}
-	if err = l.spawn("worker", layout.worker, filepath.Dir(layout.worker), env, "--Worker:Role", "collection", "--Worker:SourceId", "roblox"); err != nil {
-		return err
-	}
-	l.print("Waiting for API and PostgreSQL readiness...")
-	if err = l.waitReady(75 * time.Second); err != nil {
-		return err
-	}
-	l.print("READY: API, Roblox worker and PostgreSQL are connected.")
+	l.print("READY: API, Roblox collection worker, scheduler and retention cleanup are running.")
+	catalogMonitoring, _ := environmentValue(env, "Worker__EnableCatalogMonitoring")
+	sharedBudget, _ := environmentValue(env, "Roblox__SharedBudget__Enabled")
+	l.print("Catalog monitoring: %s; shared Roblox HTTP budget: %s.", catalogMonitoring, sharedBudget)
 	l.print("Interface: %s", uiURL)
 	if err := exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", uiURL).Start(); err != nil {
 		l.print("Could not open the browser automatically: %v", err)
 	}
-	l.print("Logs: %s", logs)
-	l.print("Keep this window open while using the interface. Press ENTER to stop API/worker.")
+	l.print("Logs: %s (api.log, collection.log, scheduler.log, cleanup.log)", logs)
+	l.print("Keep this window open while using the interface. Press ENTER to stop API and all workers.")
 	input := make(chan struct{}, 1)
 	go func() { bufio.NewReader(os.Stdin).ReadString('\n'); input <- struct{}{} }()
 	for {
 		select {
 		case <-input:
-			l.print("Stopping API and worker; PostgreSQL/data are preserved.")
+			l.print("Stopping API, collection worker, scheduler and cleanup; PostgreSQL/data are preserved.")
 			return nil
 		case <-time.After(2 * time.Second):
 			for _, child := range l.active {
@@ -247,6 +250,18 @@ func readState(filename string) (localState, error) {
 	var state localState
 	err := readJSON(filename, &state)
 	return state, err
+}
+
+// Explicit connection.json settings take precedence even when malformed. Returning
+// ErrNotExist selects the existing explicit-settings branch; it must fail on its
+// own error rather than silently opening a different portable database.
+func readPortableFallback(statePath, settingsPath string) (localState, error) {
+	if _, err := os.Stat(settingsPath); err == nil {
+		return localState{}, os.ErrNotExist
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return localState{}, fmt.Errorf("checking explicit PostgreSQL settings at %s: %w", settingsPath, err)
+	}
+	return readState(statePath)
 }
 
 func validLocalConnection(fields map[string]string) bool {

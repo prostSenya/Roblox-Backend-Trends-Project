@@ -219,7 +219,7 @@ public sealed class GoogleTrendsImportTests(PostgresFixture fixture) : IClassFix
 		PostgresException error = await Assert.ThrowsAsync<PostgresException>(() => db.Database.ExecuteSqlRawAsync("UPDATE search_imports SET raw_csv = 'changed'"));
 		Assert.Equal(PostgresErrorCodes.CheckViolation, error.SqlState);
 		IReadOnlyDictionary<string, int> deleted = await new PostgresRetentionCleanup(db).DeleteExpiredAsync(1, default);
-		Assert.Equal(12, deleted.Count);
+		Assert.Equal(1, deleted.Values.Sum());
 		Assert.Equal(1, deleted["search_imports"]);
 		Assert.Equal(2, await db.SearchImports.IgnoreQueryFilters().CountAsync());
 	}

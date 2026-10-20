@@ -19,7 +19,7 @@
 
 ## Зависимости и переход
 
-Основа — [TASK 10](TASK_10_CONTENT_CLASSIFICATION.md), после показателей [TASK 19](TASK_19_ROBLOX_GROWTH.md). Description adapter/storage можно проектировать вместе с TASK 17/18. Готовое API использует [клиентский этап](TASK_21_MONITORING_WEB_CLIENT.md); ТЗ — [TASK 16](TASK_16_ROBLOX_CHARTS_MONITORING.md).
+Основа — [TASK 10](TASK_10_CONTENT_CLASSIFICATION.md), после показателей [TASK 19](TASK_19_ROBLOX_GROWTH.md). Description adapter/storage можно проектировать вместе с TASK 17/18. Готовое API используют [WinForms 33](TASK_33_WINFORMS_MIGRATION.md) и [экран 37](TASK_37_WINFORMS_ANALYSIS_WORKSPACE.md) после контрактов 34; прежний браузерный 21 заменён. ТЗ — [TASK 16](TASK_16_ROBLOX_CHARTS_MONITORING.md).
 
 ## Проверки и точка продолжения
 

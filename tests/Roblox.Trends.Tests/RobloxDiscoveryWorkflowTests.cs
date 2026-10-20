@@ -31,6 +31,39 @@ public sealed class RobloxDiscoveryWorkflowTests(DevelopmentApiFactory factory) 
 		Assert.Equal(1, jobs.CreateCalls);
 	}
 
+
+	[Fact]
+	public async Task GenreCatalogIsAccessibleWithoutConfiguredDatabase()
+	{
+		using var client = factory.CreateClient();
+		using var response = await client.GetAsync("/api/v1/roblox/discovery/catalog");
+		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+		RobloxDiscoveryCatalogDto? catalog = await response.Content.ReadFromJsonAsync<RobloxDiscoveryCatalogDto>();
+		Assert.Equal(17, catalog!.Genres.Count);
+		Assert.Equal(16, catalog.Sorts.Count);
+		using var genreCreate = await client.PostAsync("/api/v1/roblox/discovery/jobs/genres", null);
+		Assert.Equal(HttpStatusCode.ServiceUnavailable, genreCreate.StatusCode);
+		using var badPage = await client.GetAsync("/api/v1/roblox/discovery/runs/11111111-1111-1111-1111-111111111111/games?pageSize=101");
+		Assert.Equal(HttpStatusCode.BadRequest, badPage.StatusCode);
+	}
+
+	[Fact]
+	public async Task GenreJobCreationUsesSeparateTypeAndVersionedPayload()
+	{
+		var backend = new Backend();
+		var jobs = new RobloxDiscoveryJobs(backend, backend, backend);
+		Assert.Equal(backend.Id, (await jobs.CreateGenreAsync(default)).Value!.JobId);
+		Assert.Equal(RobloxDiscoveryJobs.GenreJobType, backend.Request!.JobType);
+		Assert.Equal(RobloxDiscoveryJobs.GenrePayload, backend.Request.PayloadJson);
+		Assert.True(RobloxDiscoveryPlan.TryParse(backend.Request.PayloadJson, out var plan));
+		Assert.Equal(2, plan.Version);
+		var handler = new RobloxDiscoveryJobHandler(backend, backend);
+		var lease = new JobLease(backend.Id, RobloxDiscoveryJobs.GenreJobType, backend.Request.PayloadJson,
+			"roblox", Guid.NewGuid(), DateTime.UtcNow.AddMinutes(2), 1, null);
+		Assert.True(await handler.ExecuteAsync(lease, default));
+		Assert.Equal(2, backend.CapturedPlan!.Version);
+	}
+
 	[Theory]
 	[InlineData("jobs", true)]
 	[InlineData("jobs/11111111-1111-1111-1111-111111111111", false)]
@@ -111,6 +144,7 @@ public sealed class RobloxDiscoveryWorkflowTests(DevelopmentApiFactory factory) 
 	{
 		public Guid Id { get; } = Guid.NewGuid();
 		public int CreateCalls { get; private set; }
+		public Task<BackendResult<JobAcceptedDto>> CreateGenreAsync(CancellationToken token) => CreateAsync(token);
 		public Task<BackendResult<JobAcceptedDto>> CreateAsync(CancellationToken token)
 		{
 			CreateCalls++;
@@ -130,11 +164,17 @@ public sealed class RobloxDiscoveryWorkflowTests(DevelopmentApiFactory factory) 
 		public int SourceCalls { get; private set; }
 		public Guid Token { get; private set; }
 		public RobloxDiscoveryRunDto? Saved { get; private set; }
+		public RobloxDiscoveryPlan? CapturedPlan { get; private set; }
 		public Task<Guid> EnqueueAsync(JobRequest request, CancellationToken token) { Request = request; return Task.FromResult(Id); }
 		public Task<JobInfo?> GetAsync(Guid id, CancellationToken token) => Task.FromResult(Job);
 		public Task<bool> SaveAndCompleteAsync(Guid id, Guid token, RobloxDiscoveryRunDto run, CancellationToken ct)
 		{
 			Saved = run; Token = token; return Task.FromResult(Owned);
+		}
+		public Task<RobloxDiscoveryRunDto> DiscoverAsync(Guid id, RobloxDiscoveryPlan plan, CancellationToken token)
+		{
+			CapturedPlan = plan;
+			return DiscoverAsync(id, token);
 		}
 		public Task<RobloxDiscoveryRunDto> DiscoverAsync(Guid id, CancellationToken token)
 		{

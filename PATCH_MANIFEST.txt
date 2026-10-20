@@ -1,0 +1,24 @@
+Tasks 57-59 incremental patch
+.agents/references/BACKLOG.md
+RobloxTrendsWebApi/Endpoints/RobloxDiscoveryCatalogEndpoints.cs
+RobloxTrendsWebApi/Endpoints/SchedulerControlEndpoints.cs
+RobloxTrendsWebApi/Program.cs
+TASK_57_59_APPLY_README.md
+Tasks/ROADMAP_TASKS.md
+Tasks/TASK.md
+Tasks/TASK_57_SCHEDULER_API_CONTROLS.md
+Tasks/TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md
+Tasks/TASK_59_CATALOG_FILTERS_SORTING.md
+scripts/Test-RobloxLiveDiscovery.ps1
+src/Roblox.Trends.Application/Discovery/IDiscoveryCatalogBrowser.cs
+src/Roblox.Trends.Application/Monitoring/IChartsMonitoringScheduler.cs
+src/Roblox.Trends.Application/Monitoring/ISchedulerControlStore.cs
+src/Roblox.Trends.Infrastructure.Persistence/Migrations/20261019233000_SchedulerControl.cs
+src/Roblox.Trends.Infrastructure.Persistence/Migrations/deploy.sql
+src/Roblox.Trends.Infrastructure.Persistence/PersistenceRegistration.cs
+src/Roblox.Trends.Infrastructure.Persistence/PostgresChartsMonitoring.cs
+src/Roblox.Trends.Infrastructure.Persistence/PostgresDiscoveryCatalogBrowser.cs
+src/Roblox.Trends.Infrastructure.Persistence/PostgresSchedulerControl.cs
+src/Roblox.Trends.Worker/TrendWorker.cs
+tests/Roblox.Trends.Persistence.Tests/PostgresFixture.cs
+tests/Roblox.Trends.Persistence.Tests/SchedulerControlAndCatalogBrowseTests.cs

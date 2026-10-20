@@ -7,6 +7,8 @@ using Roblox.Trends.Application.Jobs;
 using Roblox.Trends.Application.Discovery;
 using Roblox.Trends.Application.Persistence;
 using Roblox.Trends.Application.Search;
+using Roblox.Trends.Application.Monitoring;
+using Roblox.Trends.Application.Growth;
 
 namespace Roblox.Trends.Infrastructure.Persistence;
 
@@ -20,7 +22,22 @@ public static class PersistenceRegistration
 		services.AddScoped<ITrendCatalog, PostgresTrendCatalog>();
 		services.AddScoped<IContentClassification, PostgresContentClassification>();
 		services.AddScoped<IJobQueue, PostgresJobQueue>();
+		services.AddScoped<ISchedulerControlStore, PostgresSchedulerControl>();
+		services.AddScoped<PostgresChartsMonitoring>();
+        services.AddScoped<PostgresCandidateMonitoring>();
+        services.AddScoped<ICandidateMonitoringScheduler>(provider => provider.GetRequiredService<PostgresCandidateMonitoring>());
+        services.AddScoped<ICandidateMonitoringReader>(provider => provider.GetRequiredService<PostgresCandidateMonitoring>());
+		services.AddScoped<IGameGrowthReader, PostgresGameGrowthReader>();
+		services.AddScoped<IChartsMonitoringScheduler>(provider => provider.GetRequiredService<PostgresChartsMonitoring>());
+		services.AddScoped<IChartsMonitoringReader>(provider => provider.GetRequiredService<PostgresChartsMonitoring>());
 		services.AddScoped<IRobloxDiscoveryRunStore, PostgresRobloxDiscoveryRunStore>();
+		services.AddScoped<IDiscoveryCatalog, PostgresDiscoveryCatalog>();
+		services.AddScoped<IDiscoveryCatalogBrowser, PostgresDiscoveryCatalogBrowser>();
+		services.AddScoped<IDiscoveryWorkQueue, PostgresDiscoveryWorkQueue>();
+		services.AddScoped<IDiscoveryQuerySeedSource, PostgresDiscoveryQuerySeedSource>();
+		services.AddScoped<IDiscoveryRecommendationSeedSource, PostgresDiscoveryRecommendationSeedSource>();
+		services.AddScoped<DiscoveryQueryGenerator>();
+		services.AddScoped<DiscoverySourcePlanner>();
 		services.AddScoped<IJobReader, PostgresJobReader>();
 		services.AddScoped<ISnapshotStore, PostgresSnapshotStore>();
 		services.AddScoped<IObservationStore, PostgresObservationStore>();

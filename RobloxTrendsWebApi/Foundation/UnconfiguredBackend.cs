@@ -76,6 +76,9 @@ internal sealed class UnconfiguredBackend(IGoogleTrendsCsvParser parser) : ITren
 	Task<BackendResult<JobAcceptedDto>> IRobloxDiscoveryJobs.CreateAsync(CancellationToken cancellationToken) =>
 		UnavailableAsync<JobAcceptedDto>(cancellationToken);
 
+	Task<BackendResult<JobAcceptedDto>> IRobloxDiscoveryJobs.CreateGenreAsync(CancellationToken cancellationToken) =>
+		UnavailableAsync<JobAcceptedDto>(cancellationToken);
+
 	Task<BackendResult<RobloxDiscoveryJobStatusDto>> IRobloxDiscoveryJobs.GetStatusAsync(Guid jobId, CancellationToken cancellationToken) =>
 		UnavailableAsync<RobloxDiscoveryJobStatusDto>(cancellationToken);
 

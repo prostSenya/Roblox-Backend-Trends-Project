@@ -15,7 +15,9 @@
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
         <ProjectReference Include="../../src/Roblox.Trends.Infrastructure.Persistence/Roblox.Trends.Infrastructure.Persistence.csproj" />
+        <ProjectReference Include="../../src/Roblox.Trends.Adapters.Roblox/Roblox.Trends.Adapters.Roblox.csproj" />
         <ProjectReference Include="../../src/Roblox.Trends.Infrastructure.Analysis/Roblox.Trends.Infrastructure.Analysis.csproj" />
+        <ProjectReference Include="../../src/Roblox.Trends.Worker/Roblox.Trends.Worker.csproj" Aliases="worker" />
         <ProjectReference Include="../../RobloxTrendsWebApi/RobloxTrendsWebApi.csproj" />
     </ItemGroup>
 </Project>

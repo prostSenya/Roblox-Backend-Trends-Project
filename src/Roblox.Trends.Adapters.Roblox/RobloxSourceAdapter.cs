@@ -114,10 +114,14 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 		{
 			return new(SourceAvailability.Unavailable, [], "source_network_error");
 		}
-		catch (JsonException)
-		{
-			return new(SourceAvailability.Unavailable, [], "invalid_source_response");
-		}
+        catch (RobloxSharedBudgetDeferredException exception)
+        {
+            return new(SourceAvailability.Unavailable, [], exception.ReasonCode);
+        }
+        catch (JsonException)
+        {
+            return new(SourceAvailability.Unavailable, [], "invalid_source_response");
+        }
 	}
 
 	private async Task<GameBatch> ReadBatchAsync(Uri endpoint, HashSet<long> requestedIds, CancellationToken cancellationToken)

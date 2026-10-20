@@ -20,13 +20,20 @@ public static class SourceRegistration
 	{
 		services.TryAddSingleton(TimeProvider.System);
 		services.TryAddSingleton<IGoogleTrendsCsvParser, GoogleTrendsCsvParser>();
-		services.AddHttpClient<RobloxSourceAdapter>(client => client.Timeout = Timeout.InfiniteTimeSpan);
+		// Disabled until local acceptance. When enabled BOTH Roblox HTTP clients use the exact
+        // same PostgreSQL route/scope across processes, including retry attempts.
+        bool sharedBudgetEnabled = configuration.GetValue<bool>("Roblox:SharedBudget:Enabled");
+        services.AddTransient<RobloxSharedBudgetHandler>();
+        var gamesClient = services.AddHttpClient<RobloxSourceAdapter>(client => client.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        if (sharedBudgetEnabled) gamesClient.AddHttpMessageHandler<RobloxSharedBudgetHandler>();
 		services.AddScoped<ITrendSourceAdapter>(provider => provider.GetRequiredService<RobloxSourceAdapter>());
 		services.TryAddSingleton<RobloxChartsThrottleState>();
 		services.AddTransient<RobloxChartsRateLimitHandler>();
-		services.AddHttpClient<RobloxChartsSourceAdapter>(client => client.Timeout = Timeout.InfiniteTimeSpan)
-			.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
-			.AddHttpMessageHandler<RobloxChartsRateLimitHandler>();
+		var chartsClient = services.AddHttpClient<RobloxChartsSourceAdapter>(client => client.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+            .AddHttpMessageHandler<RobloxChartsRateLimitHandler>();
+        if (sharedBudgetEnabled) chartsClient.AddHttpMessageHandler<RobloxSharedBudgetHandler>();
 		services.AddScoped<IRobloxChartsSource>(provider => provider.GetRequiredService<RobloxChartsSourceAdapter>());
 		services.AddHttpClient("YouTube", client => client.Timeout = Timeout.InfiniteTimeSpan)
 			.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })

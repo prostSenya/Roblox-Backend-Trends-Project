@@ -289,7 +289,11 @@ public sealed class PersistenceTests(PostgresFixture fixture) : IClassFixture<Po
 		Assert.False(await db.Notes.AnyAsync());
 		Assert.False(await db.SearchImports.AnyAsync());
 		var result = await new PostgresRetentionCleanup(db).DeleteExpiredAsync(1, default);
-		Assert.Equal(12, result.Count);
+		var retentionTables = await db.Database.SqlQueryRaw<string>("""
+			SELECT table_name AS "Value" FROM information_schema.columns
+			WHERE table_schema = 'public' AND column_name = 'expires_at_utc'
+			""").ToArrayAsync();
+		Assert.Equal(retentionTables.Order(), result.Keys.Order());
 		Assert.All(result.Values, count => Assert.InRange(count, 0, 1));
 		Assert.Equal(12, result.Values.Sum());
 		foreach (var table in s_tables)

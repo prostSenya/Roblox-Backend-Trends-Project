@@ -1,0 +1,52 @@
+using Roblox.Trends.Application.Jobs;
+
+namespace Roblox.Trends.Application.Discovery;
+
+/// <summary>A finite, immutable crawl plan. Changing algorithm/context requires a new plan key.</summary>
+public sealed record DiscoveryWorkPlan(
+	string PlanKey, string SourceId, string PlanVersion, DateTime ExpiresAtUtc,
+	int MaximumWorkItems, int MaximumPathsPerWork = 8);
+
+/// <summary>One bounded HTTP page or recommendation node, never an unbounded provider crawl.</summary>
+public sealed record DiscoveryWorkRequest(
+	DiscoveryWorkPlan Plan, string WorkKey, string RouteKey, string RequestJson,
+	string PathJson, int Depth, long? SeedUniverseId, int Priority = 0);
+
+public enum DiscoveryEnqueueStatus
+{
+	Created, PathAdded, Duplicate, PlanFull, PathsFull, PlanExpired
+}
+
+public sealed record DiscoveryEnqueueResult(Guid WorkId, DiscoveryEnqueueStatus Status);
+
+public sealed record DiscoveryWorkLease(JobLease Job, DiscoveryWorkRequest Work);
+
+/// <summary>Result of precisely one network page. A continuation is another durable work item.</summary>
+public sealed record DiscoveryPageResult(
+	IReadOnlyList<DiscoveryOrigin> Origins,
+	IReadOnlyList<DiscoveryWorkRequest> Continuations,
+	string Coverage, string? ReasonCode = null);
+
+public sealed record DiscoveryCommitResult(bool Owned, int NewOrigins, int NewWorkItems, bool Truncated);
+
+/// <summary>Budget policy must be supplied explicitly for each approved route + network scope.</summary>
+public sealed record DiscoveryRouteBudget(
+	string RouteKey, string ScopeKey, int RequestsPerWindow, TimeSpan Window, TimeSpan MinimumInterval);
+
+public sealed record DiscoveryPermit(bool Granted, DateTime RetryAtUtc);
+
+public sealed record DiscoveryPlanStatus(string PlanKey, int WorkCount, int MaximumWorkItems,
+	long Pending, long Deferred, long Running, long Completed, long Partial, long Failed, long Expired,
+	long PendingPathReplays = 0);
+
+public interface IDiscoveryWorkQueue
+{
+	Task<DiscoveryEnqueueResult> EnqueueAsync(DiscoveryWorkRequest request, CancellationToken cancellationToken);
+	Task<DiscoveryWorkLease?> ClaimAsync(string? sourceId, string owner, TimeSpan leaseDuration, CancellationToken cancellationToken);
+	Task<DiscoveryCommitResult> CompletePageAsync(DiscoveryWorkLease lease, DiscoveryPageResult result, CancellationToken cancellationToken);
+	/// <summary>Replays retained page continuations for late ancestry paths. Database-only; never makes HTTP requests.</summary>
+	Task<int> ProcessPendingPathReplaysAsync(int maximumPaths, CancellationToken cancellationToken);
+	Task<DiscoveryPermit> ReservePermitAsync(DiscoveryRouteBudget budget, CancellationToken cancellationToken);
+	Task DeferRouteAsync(string routeKey, string scopeKey, TimeSpan retryAfter, CancellationToken cancellationToken);
+	Task<DiscoveryPlanStatus?> ReadPlanStatusAsync(string planKey, CancellationToken cancellationToken);
+}

@@ -8,6 +8,7 @@ using Roblox.Trends.Application.Discovery;
 using Roblox.Trends.Application.Jobs;
 using Roblox.Trends.Application.Persistence;
 using Roblox.Trends.Application.Search;
+using Roblox.Trends.Application.Monitoring;
 using Roblox.Trends.Infrastructure.Analysis;
 using Roblox.Trends.Infrastructure.Cache;
 using Roblox.Trends.Infrastructure.GoogleDrive;
@@ -37,6 +38,8 @@ builder.Services.AddSingleton<IContentClassification, UnconfiguredBackend>();
 builder.Services.AddSingleton<IGoogleTrendsImports, UnconfiguredBackend>();
 builder.Services.AddSingleton<IRobloxDiscoveryJobs, UnconfiguredBackend>();
 builder.Services.AddSingleton<IReadinessProbe, UnconfiguredReadinessProbe>();
+builder.Services.AddSingleton<IChartsMonitoringReader, UnconfiguredChartsMonitoringReader>();
+builder.Services.AddSingleton<ICandidateMonitoringReader, UnconfiguredCandidateMonitoringReader>();
 builder.Services.AddTrendSources(builder.Configuration);
 var connection = builder.Configuration.GetConnectionString("Trends");
 if (string.IsNullOrWhiteSpace(connection) == false)
@@ -91,6 +94,11 @@ app.MapTrendEndpoints();
 app.MapClassificationEndpoints();
 app.MapSearchImportEndpoints();
 app.MapRobloxDiscoveryEndpoints();
+app.MapRobloxDiscoveryCatalogEndpoints();
+app.MapChartsMonitoringEndpoints();
+if (string.IsNullOrWhiteSpace(connection) == false) app.MapSchedulerControlEndpoints();
+app.MapCandidateMonitoringEndpoints(builder.Configuration.GetValue<bool>("Worker:EnableCatalogMonitoring"));
+app.MapGameGrowthEndpoints();
 app.Run();
 
 public partial class Program;

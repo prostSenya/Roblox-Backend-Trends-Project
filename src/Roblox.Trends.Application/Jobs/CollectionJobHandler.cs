@@ -46,7 +46,7 @@ public sealed class CollectionJobHandler(IEnumerable<ITrendSourceAdapter> adapte
 		}
 
 		var retryable = reason is "rate_limited" or "source_timeout" or "source_unavailable" or "http_error"
-			or "source_network_error" or "source_temporarily_unavailable";
+			or "source_network_error" or "source_temporarily_unavailable" or "shared_rate_limited" or "shared_budget_unavailable";
 		throw new JobExecutionException(reason ?? "source_unavailable", retryable);
 	}
 }

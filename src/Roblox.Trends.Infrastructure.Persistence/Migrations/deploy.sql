@@ -652,3 +652,265 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019140000_DiscoveryRetainedCatalog') THEN
+    CREATE TABLE discovery_candidates (
+        universe_id bigint PRIMARY KEY CHECK (universe_id > 0),
+        persisted_at_utc timestamptz NOT NULL,
+        expires_at_utc timestamptz NOT NULL,
+        CONSTRAINT ck_discovery_candidates_retention CHECK (
+            expires_at_utc > persisted_at_utc AND
+            expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours')
+    );
+    CREATE INDEX ix_discovery_candidates_expiry ON discovery_candidates (expires_at_utc);
+
+    CREATE TABLE discovery_origins (
+        origin_key char(64) PRIMARY KEY CHECK (origin_key ~ '^[0-9a-f]{64}$'),
+        universe_id bigint NOT NULL CHECK (universe_id > 0),
+        source_id varchar(48) NOT NULL,
+        run_id uuid NULL,
+        work_id uuid NULL,
+        query_text varchar(512) NULL,
+        generator_version varchar(128) NULL,
+        seed_universe_id bigint NULL CHECK (seed_universe_id > 0),
+        path_json jsonb NULL,
+        depth integer NULL CHECK (depth BETWEEN 0 AND 32),
+        position integer NULL CHECK (position BETWEEN 1 AND 100000),
+        requested_context_json jsonb NULL,
+        applied_context_json jsonb NULL,
+        evidence_json jsonb NOT NULL,
+        fetched_at_utc timestamptz NOT NULL,
+        persisted_at_utc timestamptz NOT NULL,
+        expires_at_utc timestamptz NOT NULL,
+        CONSTRAINT ck_discovery_origins_retention CHECK (
+            expires_at_utc > persisted_at_utc AND
+            expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours' AND
+            expires_at_utc <= fetched_at_utc + INTERVAL '1080 hours')
+    );
+    -- Deliberately no FK to candidates, runs or jobs: each fact has its own expiry.
+    CREATE INDEX ix_discovery_origins_universe ON discovery_origins (universe_id, fetched_at_utc DESC);
+    CREATE INDEX ix_discovery_origins_seen ON discovery_origins (fetched_at_utc, universe_id);
+    CREATE INDEX ix_discovery_origins_expiry ON discovery_origins (expires_at_utc);
+    CREATE INDEX ix_discovery_origins_run ON discovery_origins (run_id) WHERE run_id IS NOT NULL;
+
+    CREATE TABLE discovery_catalog_imports (
+        run_id uuid PRIMARY KEY,
+        origin_count integer NOT NULL CHECK (origin_count BETWEEN 0 AND 2000),
+        persisted_at_utc timestamptz NOT NULL,
+        expires_at_utc timestamptz NOT NULL,
+        CONSTRAINT ck_discovery_catalog_imports_retention CHECK (
+            expires_at_utc > persisted_at_utc AND
+            expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours')
+    );
+    CREATE INDEX ix_discovery_catalog_imports_expiry ON discovery_catalog_imports (expires_at_utc);
+
+    CREATE FUNCTION reject_discovery_catalog_update() RETURNS trigger LANGUAGE plpgsql AS $immutable$
+    BEGIN
+        RAISE EXCEPTION 'Retained discovery facts are immutable' USING ERRCODE = '23514';
+    END;
+    $immutable$;
+    CREATE TRIGGER discovery_candidates_immutable BEFORE UPDATE ON discovery_candidates
+        FOR EACH ROW EXECUTE FUNCTION reject_discovery_catalog_update();
+    CREATE TRIGGER discovery_origins_immutable BEFORE UPDATE ON discovery_origins
+        FOR EACH ROW EXECUTE FUNCTION reject_discovery_catalog_update();
+    CREATE TRIGGER discovery_catalog_imports_immutable BEFORE UPDATE ON discovery_catalog_imports
+        FOR EACH ROW EXECUTE FUNCTION reject_discovery_catalog_update();
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019140000_DiscoveryRetainedCatalog') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261019140000_DiscoveryRetainedCatalog', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+
+START TRANSACTION;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019160000_DiscoveryWorkFrontier') THEN
+    CREATE TABLE discovery_work_plans (
+    			    plan_key varchar(128) PRIMARY KEY,
+    			    source_id varchar(48) NOT NULL,
+    			    plan_version varchar(128) NOT NULL,
+    			    max_work integer NOT NULL CHECK (max_work BETWEEN 1 AND 10000),
+    			    max_paths integer NOT NULL CHECK (max_paths BETWEEN 1 AND 16),
+    			    work_count integer NOT NULL DEFAULT 0 CHECK (work_count BETWEEN 0 AND 10000),
+    			    persisted_at_utc timestamptz NOT NULL,
+    			    expires_at_utc timestamptz NOT NULL,
+    			    CONSTRAINT ck_discovery_work_plans_retention CHECK (expires_at_utc > persisted_at_utc
+    			        AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours')
+    			);
+    			CREATE INDEX ix_discovery_work_plans_expiry ON discovery_work_plans(expires_at_utc);
+    			CREATE TABLE discovery_work_items (
+    			    work_id uuid PRIMARY KEY,
+    			    plan_key varchar(128) NOT NULL,
+    			    work_key_hash char(64) NOT NULL,
+    			    source_id varchar(48) NOT NULL,
+    			    route_key varchar(128) NOT NULL,
+    			    request_json jsonb NOT NULL,
+    			    status varchar(16) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','completed','partial')),
+    			    reason_code varchar(128),
+    			    base_results_json jsonb,
+    			    result_count integer CHECK (result_count BETWEEN 0 AND 100),
+    			    persisted_at_utc timestamptz NOT NULL,
+    			    expires_at_utc timestamptz NOT NULL,
+    			    CONSTRAINT ck_discovery_work_items_retention CHECK (expires_at_utc > persisted_at_utc
+    			        AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'),
+    			    UNIQUE(plan_key, work_key_hash)
+    			);
+    			CREATE INDEX ix_discovery_work_items_plan ON discovery_work_items(plan_key, status);
+    			CREATE INDEX ix_discovery_work_items_expiry ON discovery_work_items(expires_at_utc);
+    			CREATE TABLE discovery_work_paths (
+    			    work_id uuid NOT NULL,
+    			    path_key char(64) NOT NULL,
+    			    seed_universe_id bigint CHECK (seed_universe_id > 0),
+    			    depth integer NOT NULL CHECK (depth BETWEEN 0 AND 32),
+    			    path_json jsonb NOT NULL,
+    			    persisted_at_utc timestamptz NOT NULL,
+    			    expires_at_utc timestamptz NOT NULL,
+    			    CONSTRAINT pk_discovery_work_paths PRIMARY KEY(work_id, path_key),
+    			    CONSTRAINT ck_discovery_work_paths_retention CHECK (expires_at_utc > persisted_at_utc
+    			        AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours')
+    			);
+    			CREATE INDEX ix_discovery_work_paths_expiry ON discovery_work_paths(expires_at_utc);
+    			CREATE TABLE discovery_route_budgets (
+    			    route_key varchar(128) NOT NULL,
+    			    scope_key varchar(128) NOT NULL,
+    			    window_started_at_utc timestamptz NOT NULL,
+    			    consumed integer NOT NULL CHECK (consumed >= 0),
+    			    next_allowed_at_utc timestamptz NOT NULL,
+    			    cooldown_until_utc timestamptz NOT NULL,
+    			    persisted_at_utc timestamptz NOT NULL,
+    			    expires_at_utc timestamptz NOT NULL,
+    			    CONSTRAINT pk_discovery_route_budgets PRIMARY KEY(route_key, scope_key),
+    			    CONSTRAINT ck_discovery_route_budgets_retention CHECK (expires_at_utc > persisted_at_utc
+    			        AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours')
+    			);
+    			CREATE INDEX ix_discovery_route_budgets_expiry ON discovery_route_budgets(expires_at_utc);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019160000_DiscoveryWorkFrontier') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261019160000_DiscoveryWorkFrontier', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019180000_DiscoveryPathReplay') THEN
+        ALTER TABLE discovery_work_items ADD COLUMN base_continuations_json jsonb;
+        ALTER TABLE discovery_work_paths ADD COLUMN propagated_at_utc timestamptz;
+        UPDATE discovery_work_paths p
+        SET propagated_at_utc = statement_timestamp()
+        FROM discovery_work_items i
+        WHERE i.work_id = p.work_id AND i.status IN ('completed','partial');
+        CREATE INDEX ix_discovery_work_paths_pending_replay
+            ON discovery_work_paths(work_id, path_key) WHERE propagated_at_utc IS NULL;
+    END IF;
+END $EF$;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019180000_DiscoveryPathReplay') THEN
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261019180000_DiscoveryPathReplay', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019200000_RobloxChartsMonitoring') THEN
+        CREATE TABLE roblox_chart_tracking_snapshots (
+            id uuid PRIMARY KEY,
+            universe_id bigint NOT NULL CHECK (universe_id > 0),
+            last_top_seen_at_utc timestamptz,
+            last_up_seen_at_utc timestamptz,
+            first_tracked_at_utc timestamptz NOT NULL,
+            persisted_at_utc timestamptz NOT NULL,
+            expires_at_utc timestamptz NOT NULL,
+            CONSTRAINT ck_roblox_chart_tracking_retention CHECK
+                (expires_at_utc > persisted_at_utc AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'),
+            CONSTRAINT ck_roblox_chart_tracking_dates CHECK (first_tracked_at_utc <= persisted_at_utc)
+        );
+        CREATE INDEX ix_roblox_chart_tracking_universe_latest
+            ON roblox_chart_tracking_snapshots(universe_id, persisted_at_utc DESC, id DESC);
+        CREATE INDEX ix_roblox_chart_tracking_expiry
+            ON roblox_chart_tracking_snapshots(expires_at_utc);
+    END IF;
+END $EF$;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019200000_RobloxChartsMonitoring') THEN
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261019200000_RobloxChartsMonitoring', '10.0.10');
+    END IF;
+END $EF$;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019220000_CandidateMonitoring') THEN
+        CREATE TABLE candidate_monitor_snapshots (
+            id uuid PRIMARY KEY,
+            universe_id bigint NOT NULL CHECK (universe_id > 0),
+            mode varchar(16) NOT NULL CHECK (mode IN ('active', 'reserve', 'probe', 'charts')),
+            reason varchar(96) NOT NULL,
+            qualification_status varchar(32) NOT NULL,
+            qualification_policy_version varchar(96) NOT NULL,
+            mode_since_utc timestamptz NOT NULL,
+            persisted_at_utc timestamptz NOT NULL,
+            next_due_at_utc timestamptz NOT NULL,
+            expires_at_utc timestamptz NOT NULL,
+            CONSTRAINT ck_candidate_monitor_retention CHECK (
+                expires_at_utc > persisted_at_utc
+                AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'),
+            CONSTRAINT ck_candidate_monitor_clock CHECK (
+                mode_since_utc <= persisted_at_utc AND next_due_at_utc > persisted_at_utc)
+        );
+        CREATE INDEX ix_candidate_monitor_latest
+            ON candidate_monitor_snapshots(universe_id, persisted_at_utc DESC, id DESC);
+        CREATE INDEX ix_candidate_monitor_expiry ON candidate_monitor_snapshots(expires_at_utc);
+    END IF;
+END $EF$;
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019220000_CandidateMonitoring') THEN
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261019220000_CandidateMonitoring', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+-- Task 57: durable scheduler controls; additive, version-checked rollout.
+START TRANSACTION;
+DO $EF$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261019233000_SchedulerControl') THEN
+        CREATE TABLE scheduler_control (
+            id smallint PRIMARY KEY CHECK (id = 1),
+            charts_discovery_enabled boolean NOT NULL,
+            charts_measurements_enabled boolean NOT NULL,
+            candidate_monitoring_enabled boolean NOT NULL,
+            catalog_maintenance_enabled boolean NOT NULL,
+            revision bigint NOT NULL CHECK (revision >= 0),
+            updated_at_utc timestamptz NOT NULL
+        );
+        INSERT INTO scheduler_control VALUES (1, TRUE, TRUE, TRUE, TRUE, 0, statement_timestamp());
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261019233000_SchedulerControl', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;

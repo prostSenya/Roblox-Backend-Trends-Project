@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Roblox.Trends.Application.Jobs;
 using Roblox.Trends.Application.Discovery;
+using Roblox.Trends.Application.Monitoring;
 using Roblox.Trends.Application.Persistence;
 using Roblox.Trends.Infrastructure.Analysis;
 using Roblox.Trends.Infrastructure.GoogleDrive;
@@ -18,7 +17,6 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 {
 	private const int CleanupBatchSize = 500;
 	private const int MaximumCleanupPasses = 100;
-	private static readonly JsonSerializerOptions s_jsonOptions = new(JsonSerializerDefaults.Web);
 	private readonly string _owner = $"{Environment.MachineName}:{Environment.ProcessId}:{Guid.NewGuid():N}";
 
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -49,13 +47,52 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 				}
 				else if (settings.Role == "scheduler")
 				{
-					await ScheduleAsync(scope.ServiceProvider.GetRequiredService<TrendsDbContext>(), scope.ServiceProvider.GetRequiredService<IJobQueue>(), stoppingToken);
+					var controls = await scope.ServiceProvider.GetRequiredService<ISchedulerControlStore>()
+                        .ReadAsync(stoppingToken);
+                    if (!controls.CatalogMaintenanceEnabled && !controls.ChartsDiscoveryEnabled
+                        && !controls.ChartsMeasurementsEnabled && !controls.CandidateMonitoringEnabled)
+                    {
+                        logger.LogInformation("Scheduler plan creation paused (revision {Revision})", controls.Revision);
+                        await Task.Delay(settings.ScheduleInterval, clock, stoppingToken);
+                        continue;
+                    }
+					// Bounded replay of retained pre-catalog Charts runs. This indexes candidates,
+					// it does not enroll discovered games in periodic collection jobs.
+					int imported = controls.CatalogMaintenanceEnabled
+                        ? await scope.ServiceProvider.GetRequiredService<IDiscoveryCatalog>()
+                            .ImportRetainedChartsAsync(20, stoppingToken) : 0;
+					if (imported > 0) logger.LogInformation("Backfilled {RunCount} retained Charts runs into the catalog", imported);
+					// Path catch-up is database-only; no Roblox Search/Recommendations HTTP is enabled.
+					// Bound each scheduler tick so a large graph cannot monopolize the worker.
+					var frontier = scope.ServiceProvider.GetRequiredService<IDiscoveryWorkQueue>();
+					int replayed = 0;
+					for (int batch = 0; controls.CatalogMaintenanceEnabled && batch < 4; batch++)
+					{
+						int completed = await frontier.ProcessPendingPathReplaysAsync(32, stoppingToken);
+						replayed += completed;
+						if (completed < 32) break;
+					}
+					if (replayed > 0) logger.LogInformation("Replayed {PathCount} late discovery ancestry paths", replayed);
+					var schedule = (controls.ChartsDiscoveryEnabled || controls.ChartsMeasurementsEnabled)
+                        ? await scope.ServiceProvider.GetRequiredService<IChartsMonitoringScheduler>()
+                            .RunOnceAsync(controls.ChartsDiscoveryEnabled, controls.ChartsMeasurementsEnabled, stoppingToken)
+                        : new ChartsScheduleOutcome(0, 0, false, 0, false);
+                    logger.LogInformation("Charts scheduler: tracked {TrackedCount}, new measurements {EnqueuedCount}, unverified absence {UnknownCount}, capacity exceeded {CapacityReached}",
+                        schedule.TrackedGames, schedule.EnqueuedMeasurements, schedule.UnverifiableAbsences, schedule.CapacityReached);
+                    // Disabled by default until cross-source Roblox API budgets and live contracts are accepted.
+                    if (settings.EnableCatalogMonitoring && controls.CandidateMonitoringEnabled)
+                    {
+                        var catalog = await scope.ServiceProvider.GetRequiredService<ICandidateMonitoringScheduler>()
+                            .RunOnceAsync(stoppingToken);
+                        logger.LogInformation("Candidate monitoring: due {Due}, scheduled {Scheduled}, deferred {Deferred}, Charts-owned {ChartsOwned}, lock {LockAcquired}",
+                            catalog.DueCandidates, catalog.Scheduled, catalog.Deferred, catalog.ChartsOwned, catalog.LockAcquired);
+                    }
 					await Task.Delay(settings.ScheduleInterval, clock, stoppingToken);
 				}
 				else
 				{
 					var queue = scope.ServiceProvider.GetRequiredService<IJobQueue>();
-					var jobTypes = settings.Role == "collection" ? new[] { "collection", "source_collection", RobloxDiscoveryJobs.JobType } : new[] { settings.Role };
+					var jobTypes = settings.Role == "collection" ? new[] { "collection", "source_collection", RobloxDiscoveryJobs.JobType, RobloxDiscoveryJobs.GenreJobType } : new[] { settings.Role };
 					var lease = await queue.ClaimAsync(jobTypes, settings.Role == "collection" ? settings.SourceId : null, _owner, settings.LeaseDuration, stoppingToken);
 					if (lease is null)
 					{
@@ -87,7 +124,7 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 		{
 			var completed = settings.Role switch
 			{
-				"collection" when lease.JobType == RobloxDiscoveryJobs.JobType => await scope.GetRequiredService<RobloxDiscoveryJobHandler>().ExecuteAsync(lease, operation.Token),
+				"collection" when lease.JobType is RobloxDiscoveryJobs.JobType or RobloxDiscoveryJobs.GenreJobType => await scope.GetRequiredService<RobloxDiscoveryJobHandler>().ExecuteAsync(lease, operation.Token),
 				"collection" when lease.JobType == "source_collection" => await scope.GetRequiredService<ExternalCollectionJobHandler>().ExecuteAsync(lease, operation.Token),
 				"collection" => await scope.GetRequiredService<CollectionJobHandler>().ExecuteAsync(lease, operation.Token),
 				"analysis" => await scope.GetRequiredService<AnalysisJobHandler>().ExecuteAsync(lease, operation.Token),
@@ -146,31 +183,6 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 		}
 	}
 
-	private async Task ScheduleAsync(TrendsDbContext db, IJobQueue queue, CancellationToken cancellationToken)
-	{
-		var slot = clock.GetUtcNow().ToUnixTimeSeconds() / (long)settings.ScheduleInterval.TotalSeconds;
-		long lastUniverseId = 0;
-		var scheduledCount = 0;
-		while (cancellationToken.IsCancellationRequested == false)
-		{
-			var trackedIds = await db.Games.Select(game => game.UniverseId)
-				.Union(db.GameObservations.Select(observation => observation.UniverseId))
-				.Where(id => id > lastUniverseId).Distinct().OrderBy(id => id).Take(1000).ToArrayAsync(cancellationToken);
-			if (trackedIds.Length == 0)
-			{
-				break;
-			}
-			foreach (var universeId in trackedIds)
-			{
-				var identity = SHA256.HashData(Encoding.UTF8.GetBytes($"collection:roblox:{universeId}:{slot}"));
-				var jobId = new Guid(identity.AsSpan(0, 16));
-				await queue.EnqueueAsync(new JobRequest("collection", JsonSerializer.Serialize(new CollectionJobPayload(universeId), s_jsonOptions), "roblox", JobId: jobId), cancellationToken);
-			}
-			lastUniverseId = trackedIds[^1];
-			scheduledCount += trackedIds.Length;
-		}
-		logger.LogInformation("Scheduler ensured {JobCount} Roblox collection jobs for slot {Slot}", scheduledCount, slot);
-	}
 
 	private static string SafeCode(Exception exception) => exception.Message is
 		"analysis_game_capacity_exceeded" or "analysis_observation_capacity_exceeded" or "analysis_inputs_expired"

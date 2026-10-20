@@ -2,7 +2,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Roblox.Trends.Worker;
 
-public sealed record WorkerSettings(string Role, string SourceId, TimeSpan PollInterval, TimeSpan LeaseDuration, TimeSpan ScheduleInterval)
+public sealed record WorkerSettings(string Role, string SourceId, TimeSpan PollInterval, TimeSpan LeaseDuration, TimeSpan ScheduleInterval, bool EnableCatalogMonitoring = false)
 {
 	public static WorkerSettings Read(IConfiguration configuration)
 	{
@@ -18,6 +18,12 @@ public sealed record WorkerSettings(string Role, string SourceId, TimeSpan PollI
 			throw new InvalidOperationException("Worker:SourceId is not supported.");
 		}
 
-		return new WorkerSettings(role, source, TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5));
+        if (configuration.GetValue<bool>("Worker:EnableCatalogMonitoring") &&
+            !configuration.GetValue<bool>("Roblox:SharedBudget:Enabled"))
+            throw new InvalidOperationException(
+                "Candidate monitoring requires Roblox:SharedBudget:Enabled=true for coordinated HTTP quotas.");
+
+		return new WorkerSettings(role, source, TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5),
+            configuration.GetValue<bool>("Worker:EnableCatalogMonitoring"));
 	}
 }

@@ -16,7 +16,9 @@ public sealed class SearchImportCompositionTests
 		services.AddLogging();
 		services.AddTrendsPersistence("Host=127.0.0.1;Database=unused;Username=unused");
 		services.AddTrendsSearchImports();
-		services.AddTrendSources(new ConfigurationBuilder().Build());
+		IConfiguration configuration = new ConfigurationBuilder().Build();
+		services.AddSingleton(configuration);
+		services.AddTrendSources(configuration);
 		using ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions
 		{
 			ValidateOnBuild = true, ValidateScopes = true

@@ -1,0 +1,24 @@
+  Определение проектов для восстановления...
+  Восстановлен E:\Git\Roblox-Backend-Trends-Project\RobloxTrendsWebApi\RobloxTrendsWebApi.csproj (за 365 мс).
+  Проектов обновлено для восстановления: 14 из 15.
+  Roblox.Trends.Domain -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Domain\bin\Debug\net10.0\Roblox.Trends.Domain.dll
+  Roblox.Trends.Contracts -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Contracts\bin\Debug\net10.0\Roblox.Trends.Contracts.dll
+  Roblox.Trends.Application -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Application\bin\Debug\net10.0\Roblox.Trends.Application.dll
+  Roblox.Trends.Adapters.Wordstat -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Adapters.Wordstat\bin\Debug\net10.0\Roblox.Trends.Adapters.Wordstat.dll
+  Roblox.Trends.Adapters.TikTok -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Adapters.TikTok\bin\Debug\net10.0\Roblox.Trends.Adapters.TikTok.dll
+  Roblox.Trends.Adapters.Roblox -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Adapters.Roblox\bin\Debug\net10.0\Roblox.Trends.Adapters.Roblox.dll
+  Roblox.Trends.Adapters.GoogleTrends -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Adapters.GoogleTrends\bin\Debug\net10.0\Roblox.Trends.Adapters.GoogleTrends.dll
+  Roblox.Trends.Adapters.YouTube -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Adapters.YouTube\bin\Debug\net10.0\Roblox.Trends.Adapters.YouTube.dll
+  Roblox.Trends.Infrastructure.Persistence -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Infrastructure.Persistence\bin\Debug\net10.0\Roblox.Trends.Infrastructure.Persistence.dll
+  Roblox.Trends.Infrastructure.GoogleDrive -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Infrastructure.GoogleDrive\bin\Debug\net10.0\Roblox.Trends.Infrastructure.GoogleDrive.dll
+  Roblox.Trends.Infrastructure.Analysis -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Infrastructure.Analysis\bin\Debug\net10.0\Roblox.Trends.Infrastructure.Analysis.dll
+  Roblox.Trends.Infrastructure.Sources -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Infrastructure.Sources\bin\Debug\net10.0\Roblox.Trends.Infrastructure.Sources.dll
+  Roblox.Trends.Infrastructure.Cache -> E:\Git\Roblox-Backend-Trends-Project\src\Roblox.Trends.Infrastructure.Cache\bin\Debug\net10.0\Roblox.Trends.Infrastructure.Cache.dll
+  RobloxTrendsWebApi -> E:\Git\Roblox-Backend-Trends-Project\RobloxTrendsWebApi\bin\Debug\net10.0\RobloxTrendsWebApi.dll
+E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\GoogleTrendsImportParserTests.cs(98,3): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\Roblox.Trends.Tests.csproj]
+  Roblox.Trends.Tests -> E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll
+Тестовый запуск для E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll (.NETCoreApp,Version=v10.0)
+Общее количество тестовых файлов (1), соответствующих указанному шаблону.
+Файл результатов: E:\Git\Roblox-Backend-Trends-Project\TestResults\search-import-target-general.trx
+
+Пройден!   : не пройдено     0, пройдено   524, пропущено     0, всего   524, длительность 2 s. - Roblox.Trends.Tests.dll (net10.0)

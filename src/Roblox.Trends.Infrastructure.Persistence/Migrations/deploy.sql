@@ -1,4 +1,4 @@
-﻿CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
     "MigrationId" character varying(150) NOT NULL,
     "ProductVersion" character varying(32) NOT NULL,
     CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
@@ -911,6 +911,58 @@ BEGIN
         INSERT INTO scheduler_control VALUES (1, TRUE, TRUE, TRUE, TRUE, 0, statement_timestamp());
         INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
         VALUES ('20261019233000_SchedulerControl', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+-- Task 20: metadata description with provenance + immutable review audit of stale suggestions.
+START TRANSACTION;
+DO $EF$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261020210000_GameDescriptionEvidence') THEN
+        ALTER TABLE games ADD COLUMN description varchar(4096);
+        ALTER TABLE games ADD COLUMN description_observed_at_utc timestamptz;
+        ALTER TABLE games ADD COLUMN description_provenance varchar(128);
+        ALTER TABLE classifications ADD COLUMN evidence_current boolean NOT NULL DEFAULT TRUE;
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261020210000_GameDescriptionEvidence', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+-- Task 20 phase 4: observed daily lifecycle captures (not retrospective backfills).
+START TRANSACTION;
+DO $EF$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261020220000_TrendLifecycleCaptures') THEN
+        CREATE TABLE trend_lifecycle_captures (
+            id uuid PRIMARY KEY,
+            day_utc timestamptz NOT NULL,
+            sampled_at_utc timestamptz NOT NULL,
+            label_type varchar(16) NOT NULL,
+            metric varchar(16) NOT NULL,
+            days integer NOT NULL,
+            policy_version varchar(128) NOT NULL,
+            content_json jsonb NOT NULL,
+            persisted_at_utc timestamptz NOT NULL,
+            expires_at_utc timestamptz NOT NULL,
+            CONSTRAINT ck_trend_lifecycle_captures_retention CHECK (
+                expires_at_utc > persisted_at_utc
+                AND expires_at_utc <= persisted_at_utc + interval '1080 hours'),
+            CONSTRAINT ck_trend_lifecycle_captures_bounds CHECK (
+                label_type IN ('mechanic', 'theme') AND metric IN ('visits', 'ccu')
+                AND days IN (1, 3, 7)
+                AND (date_trunc('day', day_utc AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') = day_utc
+                AND sampled_at_utc >= day_utc
+                AND sampled_at_utc < day_utc + interval '24 hours'
+                AND octet_length(content_json::text) <= 1048576)
+        );
+        CREATE UNIQUE INDEX ux_trend_lifecycle_capture_day
+            ON trend_lifecycle_captures (day_utc, label_type, metric, days);
+        CREATE INDEX ix_trend_lifecycle_capture_expiry
+            ON trend_lifecycle_captures (expires_at_utc);
+        INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+        VALUES ('20261020220000_TrendLifecycleCaptures', '10.0.10');
     END IF;
 END $EF$;
 COMMIT;

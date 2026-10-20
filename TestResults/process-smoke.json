@@ -1,0 +1,10 @@
+{
+  "CheckedAtUtc": "2026-10-17T19:42:22.3973691Z",
+  "ProcessCrashRecovery": true,
+  "ReclaimedAttempt": 2,
+  "SingleSnapshot": true,
+  "SourceProcessFailureIsolation": true,
+  "ApiReadiness": "ready",
+  "RealInputsFromEarlierCollection": true,
+  "TestLeaseExpiryWasAdvanced": true
+}

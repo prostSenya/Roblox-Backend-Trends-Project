@@ -5,4 +5,5 @@ public sealed record GameDetailsDto(
 	ClassificationDto[] Classifications,
 	ObservationSummaryDto[] ObservationsSummary,
 	RelatedVideoDto[] RelatedVideos,
-	NoteDto[] Notes);
+	NoteDto[] Notes,
+	string? Description = null, DateTime? DescriptionObservedAtUtc = null, string? DescriptionProvenance = null);

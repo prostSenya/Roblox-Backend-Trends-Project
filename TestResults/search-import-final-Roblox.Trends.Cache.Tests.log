@@ -1,0 +1,26 @@
+Тестовый запуск для E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Cache.Tests\bin\Debug\net10.0\Roblox.Trends.Cache.Tests.dll (.NETCoreApp,Version=v10.0)
+Общее количество тестовых файлов (1), соответствующих указанному шаблону.
+[xUnit.net 00:00:01.76]     Roblox.Trends.Cache.Tests.RedisSnapshotStoreTests.RegistrationDecoratesPersistenceWithoutADependencyCycleAndSharesOnlyTheLimiter [FAIL]
+  Не пройден Roblox.Trends.Cache.Tests.RedisSnapshotStoreTests.RegistrationDecoratesPersistenceWithoutADependencyCycleAndSharesOnlyTheLimiter [263 ms]
+  Сообщение об ошибке:
+   System.AggregateException : Some services are not able to be constructed (Error while validating the service descriptor 'ServiceType: Roblox.Trends.Application.Search.IGoogleTrendsImports Lifetime: Scoped ImplementationType: Roblox.Trends.Infrastructure.Persistence.PostgresGoogleTrendsImports': Unable to resolve service for type 'Roblox.Trends.Application.Search.IGoogleTrendsCsvParser' while attempting to activate 'Roblox.Trends.Infrastructure.Persistence.PostgresGoogleTrendsImports'.)
+---- System.InvalidOperationException : Error while validating the service descriptor 'ServiceType: Roblox.Trends.Application.Search.IGoogleTrendsImports Lifetime: Scoped ImplementationType: Roblox.Trends.Infrastructure.Persistence.PostgresGoogleTrendsImports': Unable to resolve service for type 'Roblox.Trends.Application.Search.IGoogleTrendsCsvParser' while attempting to activate 'Roblox.Trends.Infrastructure.Persistence.PostgresGoogleTrendsImports'.
+-------- System.InvalidOperationException : Unable to resolve service for type 'Roblox.Trends.Application.Search.IGoogleTrendsCsvParser' while attempting to activate 'Roblox.Trends.Infrastructure.Persistence.PostgresGoogleTrendsImports'.
+  Трассировка стека:
+     at Microsoft.Extensions.DependencyInjection.ServiceProvider..ctor(ICollection`1 serviceDescriptors, ServiceProviderOptions options)
+   at Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(IServiceCollection services, ServiceProviderOptions options)
+   at Roblox.Trends.Cache.Tests.RedisSnapshotStoreTests.RegistrationDecoratesPersistenceWithoutADependencyCycleAndSharesOnlyTheLimiter() in E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Cache.Tests\RedisSnapshotStoreTests.cs:line 24
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.ValidateService(ServiceDescriptor descriptor)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider..ctor(ICollection`1 serviceDescriptors, ServiceProviderOptions options)
+----- Inner Stack Trace -----
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteFactory.CreateArgumentCallSites(ServiceIdentifier serviceIdentifier, Type implementationType, CallSiteChain callSiteChain, ParameterInfo[] parameters, Boolean throwIfCallSiteNotFound)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteFactory.CreateConstructorCallSite(ResultCache lifetime, ServiceIdentifier serviceIdentifier, Type implementationType, CallSiteChain callSiteChain)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteFactory.CreateExact(ServiceDescriptor descriptor, ServiceIdentifier serviceIdentifier, CallSiteChain callSiteChain, Int32 slot)
+   at Microsoft.Extensions.DependencyInjection.ServiceLookup.CallSiteFactory.GetCallSite(ServiceDescriptor serviceDescriptor, CallSiteChain callSiteChain)
+   at Microsoft.Extensions.DependencyInjection.ServiceProvider.ValidateService(ServiceDescriptor descriptor)
+Файл результатов: E:\Git\Roblox-Backend-Trends-Project\TestResults\search-import-final-Roblox.Trends.Cache.Tests.trx
+
+Не пройден!: не пройдено     1, пройдено    24, пропущено     0, всего    25, длительность 405 ms. - Roblox.Trends.Cache.Tests.dll (net10.0)

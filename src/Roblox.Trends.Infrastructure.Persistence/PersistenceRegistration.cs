@@ -9,6 +9,7 @@ using Roblox.Trends.Application.Persistence;
 using Roblox.Trends.Application.Search;
 using Roblox.Trends.Application.Monitoring;
 using Roblox.Trends.Application.Growth;
+using Roblox.Trends.Application.Mechanics;
 
 namespace Roblox.Trends.Infrastructure.Persistence;
 
@@ -28,14 +29,22 @@ public static class PersistenceRegistration
         services.AddScoped<ICandidateMonitoringScheduler>(provider => provider.GetRequiredService<PostgresCandidateMonitoring>());
         services.AddScoped<ICandidateMonitoringReader>(provider => provider.GetRequiredService<PostgresCandidateMonitoring>());
 		services.AddScoped<IGameGrowthReader, PostgresGameGrowthReader>();
+		services.AddScoped<ILabelTrendReader, PostgresLabelTrendReader>();
+		services.AddScoped<IMechanicThemeCombinationReader, PostgresMechanicThemeCombinationReader>();
+		services.AddScoped<IEarlyTrendSignalReader, PostgresEarlyTrendSignalReader>();
+        services.AddScoped<ITrendLifecycleStore, PostgresTrendLifecycleStore>();
+        services.AddScoped<ITrendOpportunityReader, PostgresTrendOpportunityReader>();
+		services.AddScoped<ITrendDiscoveryFeedReader, PostgresTrendDiscoveryFeedReader>();
 		services.AddScoped<IChartsMonitoringScheduler>(provider => provider.GetRequiredService<PostgresChartsMonitoring>());
 		services.AddScoped<IChartsMonitoringReader>(provider => provider.GetRequiredService<PostgresChartsMonitoring>());
 		services.AddScoped<IRobloxDiscoveryRunStore, PostgresRobloxDiscoveryRunStore>();
 		services.AddScoped<IDiscoveryCatalog, PostgresDiscoveryCatalog>();
+		services.AddScoped<IDiscoveryCatalogOverlapReader, PostgresDiscoveryCatalogOverlapReader>();
 		services.AddScoped<IDiscoveryCatalogBrowser, PostgresDiscoveryCatalogBrowser>();
 		services.AddScoped<IDiscoveryWorkQueue, PostgresDiscoveryWorkQueue>();
 		services.AddScoped<IDiscoveryQuerySeedSource, PostgresDiscoveryQuerySeedSource>();
 		services.AddScoped<IDiscoveryRecommendationSeedSource, PostgresDiscoveryRecommendationSeedSource>();
+		services.AddScoped<IDiscoveryCreatorSeedSource, PostgresDiscoveryCreatorSeedSource>();
 		services.AddScoped<DiscoveryQueryGenerator>();
 		services.AddScoped<DiscoverySourcePlanner>();
 		services.AddScoped<IJobReader, PostgresJobReader>();

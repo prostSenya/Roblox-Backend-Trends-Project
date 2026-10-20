@@ -1,0 +1,49 @@
+{
+  "Date": "2026-10-18",
+  "Task": "TASK 11",
+  "AlgorithmVersion": "v3-youtube-indicators",
+  "Results": [
+    {
+      "File": "external-final-Roblox.Trends.Cache.Tests.trx",
+      "Passed": 25,
+      "Failed": 0,
+      "Skipped": 0,
+      "Total": 25
+    },
+    {
+      "File": "external-final-Roblox.Trends.Export.Tests.trx",
+      "Passed": 40,
+      "Failed": 0,
+      "Skipped": 0,
+      "Total": 40
+    },
+    {
+      "File": "external-final-Roblox.Trends.Persistence.Tests.trx",
+      "Passed": 96,
+      "Failed": 0,
+      "Skipped": 0,
+      "Total": 96
+    },
+    {
+      "File": "external-final-Roblox.Trends.Tests.trx",
+      "Passed": 341,
+      "Failed": 0,
+      "Skipped": 0,
+      "Total": 341
+    }
+  ],
+  "Passed": 502.0,
+  "Failed": 0.0,
+  "Skipped": 0.0,
+  "BuildWarnings": 0,
+  "BuildErrors": 0,
+  "Projects": 19,
+  "LocalMigration": "20261017203421_ExternalContentMetadata",
+  "LocalMigrationHistoryCount": 1,
+  "ProviderCallsPerformed": false,
+  "RepresentativeHumanReviewPerformed": false,
+  "ShutdownCancelled": true,
+  "DocumentationLinksChecked": 235,
+  "MissingDocumentationLinks": 0,
+  "OwnPostgresRestoredStopped": true
+}

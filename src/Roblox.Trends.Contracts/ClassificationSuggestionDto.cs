@@ -14,4 +14,5 @@ public sealed record ClassificationSuggestionDto(
 	DateTime? ReviewedAtUtc,
 	string? ReviewNote,
 	DateTime PersistedAtUtc,
-	DateTime ExpiresAtUtc);
+	DateTime ExpiresAtUtc,
+	bool EvidenceCurrent = true);

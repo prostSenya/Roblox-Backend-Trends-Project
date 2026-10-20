@@ -1,0 +1,36 @@
+Тестовый запуск для E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll (.NETCoreApp,Version=v10.0)
+Общее количество тестовых файлов (1), соответствующих указанному шаблону.
+[xUnit.net 00:00:08.07]     Roblox.Trends.Persistence.Tests.RobloxDiscoveryStoreTests.StaleOwnershipOrExpiredJobWritesNothing(kind: "job") [FAIL]
+  Не пройден Roblox.Trends.Persistence.Tests.RobloxDiscoveryStoreTests.StaleOwnershipOrExpiredJobWritesNothing(kind: "job") [43 ms]
+  Сообщение об ошибке:
+   Npgsql.PostgresException : 23514: new row for relation "jobs" violates check constraint "ck_jobs_retention"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Трассировка стека:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteNonQueryAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteNonQueryAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteNonQueryAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(DatabaseFacade databaseFacade, String sql, IEnumerable`1 parameters, CancellationToken cancellationToken)
+   at Roblox.Trends.Persistence.Tests.RobloxDiscoveryStoreTests.StaleOwnershipOrExpiredJobWritesNothing(String kind) in E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\RobloxDiscoveryStoreTests.cs:line 70
+   at Roblox.Trends.Persistence.Tests.RobloxDiscoveryStoreTests.StaleOwnershipOrExpiredJobWritesNothing(String kind) in E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\RobloxDiscoveryStoreTests.cs:line 74
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.38]     Roblox.Trends.Persistence.Tests.GoogleTrendsImportTests.BatchContentsCannotBeUpdatedThroughEfOrSqlButCleanupDeletesBoundedly [FAIL]
+  Не пройден Roblox.Trends.Persistence.Tests.GoogleTrendsImportTests.BatchContentsCannotBeUpdatedThroughEfOrSqlButCleanupDeletesBoundedly [77 ms]
+  Сообщение об ошибке:
+   Assert.Equal() Failure: Values differ
+Expected: 11
+Actual:   12
+  Трассировка стека:
+     at Roblox.Trends.Persistence.Tests.GoogleTrendsImportTests.BatchContentsCannotBeUpdatedThroughEfOrSqlButCleanupDeletesBoundedly() in E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\GoogleTrendsImportTests.cs:line 222
+   at Roblox.Trends.Persistence.Tests.GoogleTrendsImportTests.BatchContentsCannotBeUpdatedThroughEfOrSqlButCleanupDeletesBoundedly() in E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\GoogleTrendsImportTests.cs:line 224
+--- End of stack trace from previous location ---
+Файл результатов: E:\Git\Roblox-Backend-Trends-Project\TestResults\charts-final-Roblox.Trends.Persistence.Tests.trx
+
+Не пройден!: не пройдено     2, пройдено   150, пропущено     0, всего   152, длительность 24 s. - Roblox.Trends.Persistence.Tests.dll (net10.0)

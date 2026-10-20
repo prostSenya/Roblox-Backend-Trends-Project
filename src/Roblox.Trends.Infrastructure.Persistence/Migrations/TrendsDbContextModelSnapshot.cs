@@ -86,6 +86,12 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("confidence");
 
+                    b.Property<bool>("EvidenceCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("evidence_current");
+
                     b.Property<string>("EvidenceJson")
                         .HasColumnType("jsonb")
                         .HasColumnName("evidence_json");
@@ -518,6 +524,20 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)")
+                        .HasColumnName("description");
+
+                    b.Property<DateTime?>("DescriptionObservedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("description_observed_at_utc");
+
+                    b.Property<string>("DescriptionProvenance")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("description_provenance");
 
                     b.Property<string>("DeveloperName")
                         .IsRequired()

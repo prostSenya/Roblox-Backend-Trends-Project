@@ -1,12 +1,8 @@
 **/bin/
 **/obj/
 .vs/
-TestResults/
+.idea/
+artifacts/
+**/appsettings.Local.json
 *.user
 *.suo
-.env
-.env.*
-!.env.example
-
-# Published Windows distributions: never commit runtime binaries or local configuration.
-artifacts/

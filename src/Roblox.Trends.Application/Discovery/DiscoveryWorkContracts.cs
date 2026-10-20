@@ -43,6 +43,10 @@ public interface IDiscoveryWorkQueue
 {
 	Task<DiscoveryEnqueueResult> EnqueueAsync(DiscoveryWorkRequest request, CancellationToken cancellationToken);
 	Task<DiscoveryWorkLease?> ClaimAsync(string? sourceId, string owner, TimeSpan leaseDuration, CancellationToken cancellationToken);
+	/// <summary>Strictly limit one-shot execution to the plan staged by the caller.</summary>
+	Task<DiscoveryWorkLease?> ClaimPlanAsync(string planKey, string sourceId, string owner,
+		TimeSpan leaseDuration, CancellationToken cancellationToken) =>
+		Task.FromException<DiscoveryWorkLease?>(new NotSupportedException("Plan-scoped claims are not supported."));
 	Task<DiscoveryCommitResult> CompletePageAsync(DiscoveryWorkLease lease, DiscoveryPageResult result, CancellationToken cancellationToken);
 	/// <summary>Replays retained page continuations for late ancestry paths. Database-only; never makes HTTP requests.</summary>
 	Task<int> ProcessPendingPathReplaysAsync(int maximumPaths, CancellationToken cancellationToken);

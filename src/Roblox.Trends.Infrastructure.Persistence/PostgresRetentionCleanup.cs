@@ -6,7 +6,8 @@ public sealed class PostgresRetentionCleanup(TrendsDbContext db) : IRetentionCle
 {
 	private static readonly (string Table, string Key, string Extra)[] s_tables =
 	[
-		("candidate_monitor_snapshots", "id", ""),
+		("trend_lifecycle_captures", "id", ""),
+        ("candidate_monitor_snapshots", "id", ""),
 		("roblox_chart_tracking_snapshots", "id", ""),
 		("discovery_route_budgets", "route_key", ""),
 		("discovery_work_paths", "work_id", ""),

@@ -1,0 +1,42 @@
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Roblox.Trends.Worker.TrendWorker[0]
+      Worker role collection, source roblox, owner DESKTOP-DVDCT09:24860:350238049471452588e706985cddd1ef started
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: E:\Git\Roblox-Backend-Trends-Project
+info: System.Net.Http.HttpClient.RobloxChartsSourceAdapter.LogicalHandler[100]
+      Start processing HTTP request GET https://apis.roblox.com/explore-api/v1/get-sort-content?*
+info: System.Net.Http.HttpClient.RobloxChartsSourceAdapter.ClientHandler[100]
+      Sending HTTP request GET https://apis.roblox.com/explore-api/v1/get-sort-content?*
+info: System.Net.Http.HttpClient.RobloxChartsSourceAdapter.ClientHandler[101]
+      Received HTTP response headers after 598.6159ms - 200
+info: System.Net.Http.HttpClient.RobloxChartsSourceAdapter.LogicalHandler[101]
+      End processing HTTP request after 610.5322ms - 200
+info: System.Net.Http.HttpClient.RobloxChartsSourceAdapter.LogicalHandler[100]
+      Start processing HTTP request GET https://apis.roblox.com/explore-api/v1/get-sort-content?*
+info: System.Net.Http.HttpClient.RobloxChartsSourceAdapter.ClientHandler[100]
+      Sending HTTP request GET https://apis.roblox.com/explore-api/v1/get-sort-content?*
+info: System.Net.Http.HttpClient.RobloxChartsSourceAdapter.ClientHandler[101]
+      Received HTTP response headers after 337.557ms - 200
+info: System.Net.Http.HttpClient.RobloxChartsSourceAdapter.LogicalHandler[101]
+      End processing HTTP request after 1031.0962ms - 200
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.attempt_count, j.available_at_utc, j.checkpoint_json, j.error_code, j.error_message, j.expires_at_utc, j.finished_at_utc, j.job_type, j.lease_owner, j.lease_token, j.lease_until_utc, j.max_attempts, j.payload_json, j.persisted_at_utc, j.priority, j.result_id, j.source_id, j.started_at_utc, j.status
+      FROM jobs AS j
+      WHERE j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM roblox_discovery_runs AS r
+          WHERE r.id = @jobId)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (10ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (DbType = DateTime), @p2='?' (DbType = Object), @p3='?' (DbType = DateTime), @p4='?' (DbType = DateTime), @p5='?' (DbType = DateTime), @p6='?', @p7='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO roblox_discovery_runs (id, completed_at_utc, content_json, expires_at_utc, persisted_at_utc, started_at_utc, status, unique_game_count)
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7);
+info: Roblox.Trends.Worker.TrendWorker[0]
+      Job effd9f1e-dddc-4071-b529-618fd4543ed6 attempt 1 completed with ownership True

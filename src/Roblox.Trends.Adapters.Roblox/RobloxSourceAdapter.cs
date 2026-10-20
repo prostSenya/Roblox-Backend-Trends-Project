@@ -48,7 +48,8 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 		SourceEntity[] entities = batch.Games.Select(game => new SourceEntity(
 			game.Id.ToString(CultureInfo.InvariantCulture), "game", game.Name,
 			game.RootPlaceId is null ? null : $"https://www.roblox.com/games/{game.RootPlaceId.Value.ToString(CultureInfo.InvariantCulture)}",
-			game.DeveloperName, game.RootPlaceId, game.CreatedAtUtc, game.UpdatedAtUtc)).ToArray();
+			game.DeveloperName, game.RootPlaceId, game.CreatedAtUtc, game.UpdatedAtUtc,
+			MetadataObservedAtUtc: game.ObservedAtUtc, MetadataProvenance: "roblox-games-v1", Description: game.Description)).ToArray();
 		return new(batch.Availability, entities, null, batch.ReasonCode);
 	}
 
@@ -181,7 +182,10 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 				string? developerName = item.TryGetProperty("creator", out JsonElement creator) && creator.ValueKind == JsonValueKind.Object
 					? GetString(creator, "name") : null;
 				long? rootPlaceId = TryGetPositiveId(item, "rootPlaceId", out long placeId) ? placeId : null;
-				games.Add(new GameData(id, name, developerName, rootPlaceId, GetUtcDate(item, "created"), GetUtcDate(item, "updated"),
+				string? description = GetString(item, "description");
+				// Never persist an arbitrarily large provider payload as text metadata.
+				if (description is { Length: > 4096 } || description?.Contains('\0') == true) { description = null; }
+				games.Add(new GameData(id, name, developerName, rootPlaceId, description, GetUtcDate(item, "created"), GetUtcDate(item, "updated"),
 					GetCount(item, "visits"), GetCount(item, "playing"), GetCount(item, "favoritedCount"), observedAtUtc, endpoint.AbsoluteUri));
 			}
 
@@ -255,6 +259,6 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 
 	private sealed record GameBatch(SourceAvailability Availability, IReadOnlyList<GameData> Games, string? ReasonCode);
 
-	private sealed record GameData(long Id, string Name, string? DeveloperName, long? RootPlaceId, DateTime? CreatedAtUtc,
+	private sealed record GameData(long Id, string Name, string? DeveloperName, long? RootPlaceId, string? Description, DateTime? CreatedAtUtc,
 		DateTime? UpdatedAtUtc, decimal? Visits, decimal? Playing, decimal? Favorites, DateTime ObservedAtUtc, string Endpoint);
 }

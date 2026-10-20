@@ -6,13 +6,19 @@ namespace Roblox.Trends.Application.Discovery;
 
 /// <summary>Search JSON is a request description, not an authorization to send an HTTP request.</summary>
 public sealed record SearchDiscoveryPayload(string Query, string QueryKey, string GeneratorVersion,
-    string SessionId, string? PageToken, int PageIndex, int MaximumPages);
+    string SessionId, string? PageToken, int PageIndex, int MaximumPages,
+    string? PreviousPageFingerprint = null);
 
 /// <summary>Each recommendation page identifies one Universe (never a Place ID).</summary>
 public sealed record RecommendationDiscoveryPayload(long UniverseId, string? PaginationKey,
-    int PageIndex, int MaximumPages, int MaximumDepth);
+    int PageIndex, int MaximumPages, int MaximumDepth,
+    string? PreviousPageFingerprint = null);
 
 public sealed record RecommendationDiscoveryPath(long RootUniverseId, long[] Trail);
+
+/// <summary>Only one public creator page, tied to retained and explicitly typed ownership evidence.</summary>
+public sealed record CreatorDiscoveryPayload(DiscoveryCreatorSeed Seed);
+
 
 public sealed record DiscoveryStageResult(string Status, int Candidates, int Created,
     int AdditionalPaths, int Duplicates, int Rejected);
@@ -32,6 +38,7 @@ public sealed class DiscoverySourcePlanner(IDiscoveryWorkQueue queue,
 {
     public const string SearchVersion = "roblox-search-candidate-v1";
     public const string RecommendationsVersion = "roblox-recommendations-candidate-v1";
+    public const string RecommendationsGraphVersion = "task58-recommendation-graph-v1";
 
     public async Task<DiscoveryStageResult> StageSearchAsync(string runKey, int maximumQueries,
         int maximumWork, int maximumPagesPerQuery, DateTime expiresAtUtc, CancellationToken cancellationToken)
@@ -66,9 +73,13 @@ public sealed class DiscoverySourcePlanner(IDiscoveryWorkQueue queue,
         CancellationToken cancellationToken)
     {
         Validate(runKey, maximumWork, expiresAtUtc);
-        if (maximumSeeds is < 1 or > 100 || maximumDepth is < 0 or > 3
-            || maximumPagesPerNode is < 1 or > 3)
+        if (maximumSeeds is < 1 or > 100 || maximumDepth is < 0 or > 3)
             throw new ArgumentOutOfRangeException(nameof(maximumSeeds));
+        // The live Task 58 probe observed identical second-page recommendation IDs.
+        // Do not stage extra pages until a distinct-page contract is verified.
+        if (maximumPagesPerNode != 1)
+            throw new ArgumentOutOfRangeException(nameof(maximumPagesPerNode),
+                "Only page one is supported by the current recommendations live gate.");
         var games = await recommendationSeeds.ReadRecentUniverseIdsAsync(maximumSeeds, cancellationToken);
         var plan = new DiscoveryWorkPlan(MakePlanKey("recommendations", runKey), "roblox_recommendations",
             RecommendationsVersion, expiresAtUtc, maximumWork);
@@ -95,6 +106,7 @@ public sealed class DiscoverySourcePlanner(IDiscoveryWorkQueue queue,
             || payload.PageIndex is < 0 or > 4 || payload.MaximumPages is < 1 or > 5
             || payload.PageIndex >= payload.MaximumPages)
             throw new ArgumentException("Invalid Search source work.");
+        ValidatePageFingerprint(payload.PreviousPageFingerprint);
         ValidateCursor(payload.PageToken);
         string key = "search:" + Hash($"{payload.QueryKey}\n{payload.PageToken ?? ""}");
         return new DiscoveryWorkRequest(plan, key, "roblox-search", JsonSerializer.Serialize(payload),
@@ -112,6 +124,14 @@ public sealed class DiscoverySourcePlanner(IDiscoveryWorkQueue queue,
             || path.Trail[^1] != payload.UniverseId || path.Trail[0] != path.RootUniverseId
             || path.Trail.Distinct().Count() != path.Trail.Length || depth != path.Trail.Length - 1)
             throw new ArgumentException("Invalid recommendation path or work.");
+        if (plan.PlanVersion == RecommendationsGraphVersion &&
+            (payload.PageIndex != 0 || payload.MaximumPages != 1 || payload.PaginationKey is not null
+                || payload.PreviousPageFingerprint is not null || payload.MaximumDepth > 2
+                || depth > 2 || plan.MaximumWorkItems > 6))
+        {
+            throw new ArgumentException("Task 58 graph only permits one page per node, depth up to 2 and six work items.");
+        }
+        ValidatePageFingerprint(payload.PreviousPageFingerprint);
         ValidateCursor(payload.PaginationKey);
         // Depth and seed are path properties; the same node/page is fetched once per plan.
         string key = "recommendation:" + Hash($"{payload.UniverseId}\n{payload.PaginationKey ?? ""}");
@@ -119,11 +139,33 @@ public sealed class DiscoverySourcePlanner(IDiscoveryWorkQueue queue,
             JsonSerializer.Serialize(path), depth, path.RootUniverseId);
     }
 
+    public static DiscoveryWorkRequest CreatorWork(DiscoveryWorkPlan plan, DiscoveryCreatorSeed seed)
+    {
+        if (plan.SourceId != "roblox_developer" || seed.CreatorId <= 0 || seed.ExampleUniverseId <= 0
+            || !Enum.IsDefined(seed.Kind) || string.IsNullOrWhiteSpace(seed.OriginKey)
+            || seed.OriginKey.Length > 256 || seed.FetchedAtUtc.Kind != DateTimeKind.Utc)
+        {
+            throw new ArgumentException("Invalid typed retained creator seed.");
+        }
+        string key = $"creator:{seed.Kind}:{seed.CreatorId}";
+        return new DiscoveryWorkRequest(plan, key, "roblox-developer",
+            JsonSerializer.Serialize(new CreatorDiscoveryPayload(seed)),
+            JsonSerializer.Serialize(new { seed.Kind, seed.CreatorId, seed.OriginKey,
+                seed.ExampleUniverseId }), 0, seed.ExampleUniverseId);
+    }
+
     public static void ValidateCursor(string? cursor)
     {
         if (cursor is null) return;
         if (cursor.Length is < 1 or > 1024 || cursor.Any(char.IsControl))
             throw new ArgumentException("Invalid opaque provider continuation cursor.");
+    }
+
+    public static void ValidatePageFingerprint(string? fingerprint)
+    {
+        if (fingerprint is null) return;
+        if (fingerprint.Length != 64 || fingerprint.Any(c => !char.IsAsciiHexDigit(c)))
+            throw new ArgumentException("Invalid discovery page fingerprint.");
     }
 
     private static void Validate(string runKey, int maximumWork, DateTime expiresAtUtc)

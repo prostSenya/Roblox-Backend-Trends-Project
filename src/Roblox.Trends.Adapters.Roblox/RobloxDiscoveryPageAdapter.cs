@@ -7,8 +7,8 @@ using Roblox.Trends.Application.Discovery;
 namespace Roblox.Trends.Adapters.Roblox;
 
 /// <summary>
-/// Strict, offline provider-contract candidates. The two JSON shapes below are supported by
-/// public example clients, NOT yet accepted against a live Roblox response. No HTTP is sent.
+/// Strict, offline discovery parser for the Search/Recommendations response shapes observed
+/// in the 2026-10-20 manual Task 58 probes. No HTTP is sent and the provider contract is not guaranteed.
 /// Unexpected identity or schema is an error, never an empty successful page.
 /// </summary>
 public sealed class RobloxDiscoveryPageAdapter
@@ -72,6 +72,7 @@ public sealed class RobloxDiscoveryPageAdapter
             throw new DiscoverySourceContractException("Missing searchResults array.");
 
         var origins = new List<DiscoveryOrigin>();
+        var seen = new HashSet<long>();
         bool truncated = false;
         int position = 1;
         foreach (JsonElement group in groups.EnumerateArray())
@@ -87,11 +88,16 @@ public sealed class RobloxDiscoveryPageAdapter
             {
                 if (origins.Count == MaximumResults) { truncated = true; break; }
                 long universeId = ReadUniverseId(game);
+                if (!seen.Add(universeId)) continue;
                 origins.Add(CreateOrigin(work, universeId, now, request.Query, null,
                     request.GeneratorVersion, request.PageIndex, position++, game));
             }
             if (truncated) break;
         }
+        // Page tokens can advance while the provider serves the same games again.
+        // A fingerprint travels with the next bounded work item; no cross-worker memory is needed.
+        if (request.PreviousPageFingerprint == PageFingerprint(seen))
+            return new DiscoveryPageResult([], [], "partial", "repeated_search_page");
         string? token = OptionalCursor(root, "nextPageToken");
         if (token is not null && token == request.PageToken)
             return new DiscoveryPageResult(origins, [], "partial", "repeated_search_cursor");
@@ -100,7 +106,11 @@ public sealed class RobloxDiscoveryPageAdapter
         if (token is null) return new DiscoveryPageResult(origins, [], "complete");
         if (request.PageIndex + 1 >= request.MaximumPages)
             return new DiscoveryPageResult(origins, [], "partial", "search_page_depth_bound");
-        var next = request with { PageToken = token, PageIndex = request.PageIndex + 1 };
+        var next = request with
+        {
+            PageToken = token, PageIndex = request.PageIndex + 1,
+            PreviousPageFingerprint = PageFingerprint(seen)
+        };
         return new DiscoveryPageResult(origins,
             [DiscoverySourcePlanner.SearchWork(work.Plan, next, work.PathJson)], "complete");
     }
@@ -114,16 +124,26 @@ public sealed class RobloxDiscoveryPageAdapter
             throw new DiscoverySourceContractException("Recommendation work context mismatch.");
         if (!root.TryGetProperty("games", out JsonElement games) || games.ValueKind != JsonValueKind.Array)
             throw new DiscoverySourceContractException("Missing recommendations games array.");
+        // Compare the whole received page before yielding origins or graph continuations.
+        // The live provider returned identical Universe IDs on page 2 despite changing cursor.
+        var pageIds = new HashSet<long>();
+        foreach (JsonElement game in games.EnumerateArray())
+            pageIds.Add(ReadUniverseId(game));
+        string fingerprint = PageFingerprint(pageIds);
+        if (request.PreviousPageFingerprint == fingerprint)
+            return new DiscoveryPageResult([], [], "partial", "repeated_recommendation_page");
+
         var origins = new List<DiscoveryOrigin>();
         var next = new List<DiscoveryWorkRequest>();
         bool resultBound = false, frontierBound = false, depthBound = false;
+        var seen = new HashSet<long>();
         var scheduled = new HashSet<long>();
         int position = 1;
         foreach (JsonElement game in games.EnumerateArray())
         {
             if (origins.Count == MaximumResults) { resultBound = true; break; }
             long universeId = ReadUniverseId(game);
-            if (universeId == request.UniverseId) continue; // self-link is not a discovery
+            if (universeId == request.UniverseId || !seen.Add(universeId)) continue;
             origins.Add(CreateOrigin(work, universeId, now, null, request.UniverseId,
                 DiscoverySourcePlanner.RecommendationsVersion, request.PageIndex, position++, game));
             if (path.Trail.Contains(universeId)) continue;
@@ -143,7 +163,11 @@ public sealed class RobloxDiscoveryPageAdapter
             if (request.PageIndex + 1 >= request.MaximumPages) frontierBound = true;
             else
             {
-                var continuation = request with { PaginationKey = cursor, PageIndex = request.PageIndex + 1 };
+                var continuation = request with
+                {
+                    PaginationKey = cursor, PageIndex = request.PageIndex + 1,
+                    PreviousPageFingerprint = fingerprint
+                };
                 next.Add(DiscoverySourcePlanner.RecommendationWork(work.Plan, continuation, path, work.Depth));
             }
         }
@@ -158,16 +182,45 @@ public sealed class RobloxDiscoveryPageAdapter
     {
         string? name = ReadOptionalText(game, "name", 200);
         string? genre = ReadOptionalText(game, "genre", 100);
-        long? placeId = OptionalPositiveId(game, "placeId");
+        // The 2026-10-20 live Search response uses rootPlaceId; older fixtures use placeId.
+        // Neither field is ever promoted to the catalog's Universe ID.
+        long? placeId = work.Plan.SourceId == "roblox_search"
+            ? OptionalPositiveId(game, "rootPlaceId") ?? OptionalPositiveId(game, "placeId")
+            : OptionalPositiveId(game, "placeId");
+        // A creator ID without a provider-confirmed owner kind must never be used as a
+        // /users/ or /groups/ endpoint argument. Search currently omits creatorType.
+        long? creatorId = ReadOptionalCreatorId(game);
+        string? creatorKind = ReadCreatorKind(game);
         string evidence = JsonSerializer.Serialize(new
         {
             Name = name, Genre = genre, ProviderUniverseId = universeId,
-            ProviderPlaceId = placeId, Page = page, Position = position
+            ProviderPlaceId = placeId, Page = page, Position = position,
+            CreatorId = creatorId, CreatorKind = creatorKind
         });
         string hash = Hash($"{work.Plan.PlanKey}\n{work.WorkKey}\n{page}\n{position}\n{universeId}");
         return new DiscoveryOrigin(universeId, work.Plan.SourceId, hash, now, evidence,
             QueryText: query, GeneratorVersion: generator, SeedUniverseId: seed,
             Depth: work.Depth, Position: position, RequestedContextJson: work.RequestJson);
+    }
+
+    private static long? ReadOptionalCreatorId(JsonElement game)
+    {
+        if (!game.TryGetProperty("creatorId", out JsonElement value)
+            || value.ValueKind != JsonValueKind.Number || !value.TryGetInt64(out long id)
+            || id <= 0) return null;
+        return id;
+    }
+
+    private static string? ReadCreatorKind(JsonElement game)
+    {
+        if (!game.TryGetProperty("creatorType", out JsonElement value)
+            || value.ValueKind != JsonValueKind.String) return null;
+        string? kind = value.GetString();
+        return kind switch
+        {
+            "User" or "Group" => kind,
+            _ => null // Unknown enum values are not evidence that a UserId is a GroupId.
+        };
     }
 
     private static long ReadUniverseId(JsonElement game)
@@ -215,6 +268,13 @@ public sealed class RobloxDiscoveryPageAdapter
             ?? throw new DiscoverySourceContractException("Missing request context."); }
         catch (JsonException error) { throw new DiscoverySourceContractException("Invalid request context JSON.", error); }
     }
+
+    /// <summary>
+    /// Order-independent identity fingerprint. Do not hash names, ranks or playerCount: those
+    /// may change between pages without providing any additional catalog candidates.
+    /// </summary>
+    private static string PageFingerprint(IEnumerable<long> universeIds) =>
+        Hash(string.Join("\n", universeIds.Distinct().OrderBy(id => id)));
 
     private static string Hash(string input) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input))).ToLowerInvariant();

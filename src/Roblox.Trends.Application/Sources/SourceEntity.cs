@@ -11,4 +11,5 @@ public sealed record SourceEntity(
 	DateTime? UpdatedAtUtc = null,
 	string? ChannelId = null,
 	DateTime? MetadataObservedAtUtc = null,
-	string? MetadataProvenance = null);
+	string? MetadataProvenance = null,
+	string? Description = null);

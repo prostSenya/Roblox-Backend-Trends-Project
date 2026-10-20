@@ -39,7 +39,7 @@ public sealed class PostgresAnalysisInputReader(TrendsDbContext db, TimeProvider
 		}
 		IQueryable<ClassificationRow> labels = db.Classifications.IgnoreQueryFilters().AsNoTracking()
 			.Where(row => row.ExpiresAtUtc > capturedAtUtc && row.PersistedAtUtc <= capturedAtUtc && row.TargetKind == "game"
-				&& row.Status == "accepted" && (row.ReviewedAtUtc == null || row.ReviewedAtUtc <= capturedAtUtc));
+				&& row.Status == "accepted" && row.EvidenceCurrent && (row.ReviewedAtUtc == null || row.ReviewedAtUtc <= capturedAtUtc));
 		IQueryable<GameRow> games = db.Games.IgnoreQueryFilters().AsNoTracking()
 			.Where(row => row.ExpiresAtUtc > capturedAtUtc && row.PersistedAtUtc <= capturedAtUtc);
 		if (request.Filters.UniverseIds.Length > 0)
@@ -81,7 +81,7 @@ public sealed class PostgresAnalysisInputReader(TrendsDbContext db, TimeProvider
 		var linkedClassifications = await (
 			from link in db.Classifications.IgnoreQueryFilters().AsNoTracking()
 			join entity in db.ExternalEntities.IgnoreQueryFilters().AsNoTracking() on link.TargetId equals entity.Id.ToString()
-			where link.Status == "accepted" && link.TargetKind == "external_entity" && link.LabelType == "game_link"
+			where link.Status == "accepted" && link.EvidenceCurrent && link.TargetKind == "external_entity" && link.LabelType == "game_link"
 				&& targetIds.Contains(link.LabelValue) && link.ExpiresAtUtc > capturedAtUtc && link.PersistedAtUtc <= capturedAtUtc
 				&& (link.ReviewedAtUtc == null || link.ReviewedAtUtc <= capturedAtUtc)
 				&& entity.ExpiresAtUtc > capturedAtUtc && entity.PersistedAtUtc <= capturedAtUtc

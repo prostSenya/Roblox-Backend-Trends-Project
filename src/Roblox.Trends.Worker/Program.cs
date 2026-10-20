@@ -20,5 +20,16 @@ builder.Services.AddScoped<CollectionJobHandler>();
 builder.Services.AddScoped<ExternalCollectionJobHandler>();
 builder.Services.AddScoped<RobloxDiscoveryJobHandler>();
 builder.Services.AddSingleton(WorkerSettings.Read(builder.Configuration));
-builder.Services.AddHostedService<TrendWorker>();
+if (WorkerSettings.Read(builder.Configuration).Role == "lifecycle_once")
+{
+    builder.Services.AddHostedService<TrendLifecycleOneShotWorker>();
+}
+else if (WorkerSettings.Read(builder.Configuration).Role == "discovery_once")
+{
+	builder.Services.AddHostedService<DiscoveryOneShotWorker>();
+}
+else
+{
+	builder.Services.AddHostedService<TrendWorker>();
+}
 await builder.Build().RunAsync();

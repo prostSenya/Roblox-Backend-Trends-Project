@@ -10,6 +10,11 @@ namespace Roblox.Trends.Application.Discovery;
 public static class DiscoveryPathContinuationProjector
 {
     private const int MaximumChildrenPerRecommendationPage = 8;
+    private const int MaximumTask58GraphChildren = 2;
+
+    private static int GetChildLimit(DiscoveryWorkRequest parent) =>
+        parent.Plan.PlanVersion == DiscoverySourcePlanner.RecommendationsGraphVersion
+            ? MaximumTask58GraphChildren : MaximumChildrenPerRecommendationPage;
 
     /// <summary>Reports when path-dependent branching discarded eligible graph edges.</summary>
     public static bool HitsBranchLimit(DiscoveryWorkRequest parent, IReadOnlyList<DiscoveryOrigin> origins,
@@ -28,7 +33,7 @@ public static class DiscoveryPathContinuationProjector
         {
             if (result.UniverseId == payload.UniverseId || path.Trail.Contains(result.UniverseId)) continue;
             ids.Add(result.UniverseId);
-            if (ids.Count > MaximumChildrenPerRecommendationPage) return true;
+            if (ids.Count > GetChildLimit(parent)) return true;
         }
         return false;
     }
@@ -48,6 +53,12 @@ public static class DiscoveryPathContinuationProjector
                 output.Add(DiscoverySourcePlanner.SearchWork(parent.Plan, payload, pathJson));
             }
             return output;
+        }
+        if (parent.Plan.SourceId == "roblox_developer")
+        {
+            if (continuations.Count != 0)
+                throw new ArgumentException("Creator Discovery never follows pagination or graph edges.");
+            return [];
         }
         if (parent.Plan.SourceId != "roblox_recommendations")
             throw new ArgumentException("Unsupported discovery source.", nameof(parent));
@@ -70,7 +81,8 @@ public static class DiscoveryPathContinuationProjector
             || path.Trail.Distinct().Count() != path.Trail.Length)
             throw new ArgumentException("Stored recommendation ancestry is inconsistent.");
 
-        var projected = new List<DiscoveryWorkRequest>(MaximumChildrenPerRecommendationPage + 1);
+        int childLimit = GetChildLimit(parent);
+        var projected = new List<DiscoveryWorkRequest>(childLimit + 1);
         if (pathDepth < request.MaximumDepth)
         {
             var selected = new HashSet<long>();
@@ -78,7 +90,7 @@ public static class DiscoveryPathContinuationProjector
             {
                 if (game.UniverseId == request.UniverseId || path.Trail.Contains(game.UniverseId)
                     || !selected.Add(game.UniverseId)) continue;
-                if (selected.Count > MaximumChildrenPerRecommendationPage) break;
+                if (selected.Count > childLimit) break;
                 var child = new RecommendationDiscoveryPayload(game.UniverseId, null, 0,
                     request.MaximumPages, request.MaximumDepth);
                 var childPath = new RecommendationDiscoveryPath(path.RootUniverseId,

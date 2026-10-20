@@ -20,6 +20,7 @@ public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, T
 	public DbSet<NoteRow> Notes => Set<NoteRow>();
 	public DbSet<SearchImportRow> SearchImports => Set<SearchImportRow>();
 	public DbSet<RobloxDiscoveryRunRow> RobloxDiscoveryRuns => Set<RobloxDiscoveryRunRow>();
+    public DbSet<TrendLifecycleCaptureRow> TrendLifecycleCaptures => Set<TrendLifecycleCaptureRow>();
 
 	public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => SaveChangesAsync(true, cancellationToken);
 
@@ -27,9 +28,10 @@ public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, T
 	{
 		PrepareRetention();
 		if (ChangeTracker.Entries<SearchImportRow>().Any(entry => entry.State == EntityState.Modified)
-			|| ChangeTracker.Entries<RobloxDiscoveryRunRow>().Any(entry => entry.State == EntityState.Modified))
+			|| ChangeTracker.Entries<RobloxDiscoveryRunRow>().Any(entry => entry.State == EntityState.Modified)
+            || ChangeTracker.Entries<TrendLifecycleCaptureRow>().Any(entry => entry.State == EntityState.Modified))
 		{
-			throw new InvalidOperationException("Search imports and discovery runs are immutable.");
+			throw new InvalidOperationException("Search imports, discovery runs and lifecycle captures are immutable.");
 		}
 		foreach (var entry in ChangeTracker.Entries<SnapshotResultRow>().Where(entry => entry.State == EntityState.Added))
 		{
@@ -69,6 +71,12 @@ public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, T
 		Configure(modelBuilder.Entity<NoteRow>(), "notes").HasKey(row => row.Id);
 		Configure(modelBuilder.Entity<SearchImportRow>(), "search_imports").HasKey(row => row.Id);
 		Configure(modelBuilder.Entity<RobloxDiscoveryRunRow>(), "roblox_discovery_runs").HasKey(row => row.Id);
+        Configure(modelBuilder.Entity<TrendLifecycleCaptureRow>(), "trend_lifecycle_captures").HasKey(row => row.Id);
+        modelBuilder.Entity<TrendLifecycleCaptureRow>().Property(row => row.ContentJson).HasColumnType("jsonb");
+        modelBuilder.Entity<TrendLifecycleCaptureRow>().Property(row => row.LabelType).HasMaxLength(16);
+        modelBuilder.Entity<TrendLifecycleCaptureRow>().Property(row => row.Metric).HasMaxLength(16);
+        modelBuilder.Entity<TrendLifecycleCaptureRow>().Property(row => row.PolicyVersion).HasMaxLength(128);
+        modelBuilder.Entity<TrendLifecycleCaptureRow>().HasIndex(row => new { row.DayUtc, row.LabelType, row.Metric, row.Days }).IsUnique();
 		modelBuilder.Entity<RobloxDiscoveryRunRow>().Property(row => row.Status).HasMaxLength(32);
 		modelBuilder.Entity<RobloxDiscoveryRunRow>().Property(row => row.ContentJson).HasColumnType("jsonb");
 		modelBuilder.Entity<RobloxDiscoveryRunRow>().HasIndex(row => new { row.CompletedAtUtc, row.Id });
@@ -93,11 +101,14 @@ public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, T
 		modelBuilder.Entity<ExternalEntityRow>().Property(row => row.ChannelId).HasMaxLength(128);
 		modelBuilder.Entity<ExternalEntityRow>().Property(row => row.MetadataProvenance).HasMaxLength(2048);
 		modelBuilder.Entity<GameRow>().HasIndex(row => new { row.Name, row.UniverseId });
+		modelBuilder.Entity<GameRow>().Property(row => row.Description).HasMaxLength(4096);
+		modelBuilder.Entity<GameRow>().Property(row => row.DescriptionProvenance).HasMaxLength(128);
 		modelBuilder.Entity<GameObservationRow>().HasIndex(row => new { row.UniverseId, row.MetricKey, row.ObservedAtUtc, row.Id });
 		modelBuilder.Entity<ExternalObservationRow>().HasIndex(row => new { row.EntityId, row.MetricKey, row.ObservedAtUtc, row.Id });
 		modelBuilder.Entity<ClassificationRow>().HasIndex(row => new { row.TargetKind, row.TargetId, row.LabelType, row.Id });
 		modelBuilder.Entity<ClassificationRow>().HasIndex(row => new { row.Status, row.TargetKind, row.TargetId, row.Id });
 		modelBuilder.Entity<ClassificationRow>().Property(row => row.Status).HasDefaultValue("accepted");
+		modelBuilder.Entity<ClassificationRow>().Property(row => row.EvidenceCurrent).HasDefaultValue(true);
 		modelBuilder.Entity<ClassificationRow>().Property(row => row.EvidenceJson).HasColumnType("jsonb");
 		modelBuilder.Entity<ClassificationRow>().ToTable("classifications", table =>
 			table.HasCheckConstraint("ck_classifications_status", "status IN ('suggested', 'accepted', 'rejected')"));

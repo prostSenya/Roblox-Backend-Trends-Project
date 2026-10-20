@@ -6,7 +6,7 @@
 
 - Task 57: GET/PUT `/api/v1/monitoring/scheduler/control`, сохраняемое состояние 4 scheduler-switches в PostgreSQL, optimistic revision, токен для mutating API. Worker читает switches в каждом scheduler tick. На уже поставленные/работающие задания пауза не распространяется.
 - Task 59: GET `/api/v1/roblox/discovery/candidates/search` для server-side source/CCU/qualification/genre/name/mode filters, `ccu_growth`/`visits_rate` и других sort, лимит/страница/total. Пресет: `?source=all&minCcu=50&qualification=rising&sortBy=ccu_growth&page=1&pageSize=25`. Если нет истории, qualification=`undetermined`, ccuGrowthPercent=null.
-- Task 58: `scripts/Test-RobloxLiveDiscovery.ps1` — ручная проверка по одному GET Search/Recommendations; автоматический live worker **НЕ** добавлен. Не выполнять без проверки применимости условий использования Roblox.
+- Task 58 (обновлено 2026-10-20; Windows PowerShell 5.1 и PowerShell 7): `scripts/Test-RobloxLiveDiscovery.ps1` — ручной probe по одному GET Search/Recommendations (необязательная вторая страница `-FollowOnePage`), сырые ответы только при `-SaveRawResponses`; автоматический live worker **НЕ** добавлен. Не выполнять без проверки применимости условий использования Roblox.
 
 ## Безопасное применение
 

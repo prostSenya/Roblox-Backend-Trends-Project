@@ -1,0 +1,19 @@
+{
+  "RepresentativeHumanReviewPerformed": false,
+  "CheckedAtUtc": "2026-10-17T20:24:43.0459262Z",
+  "BuildWarnings": 0,
+  "General": 280,
+  "LocalLinksVerified": 219,
+  "Postgres": 80,
+  "ShutdownCancelled": true,
+  "Total": 423,
+  "ProviderCallsPerformed": false,
+  "Task": "TASK_10",
+  "BuildErrors": 0,
+  "Passed": 423,
+  "Export": 38,
+  "Cache": 25,
+  "LocalDatabaseMigrationApplied": true,
+  "Failed": 0,
+  "Skipped": 0
+}

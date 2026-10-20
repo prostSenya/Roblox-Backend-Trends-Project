@@ -1,0 +1,14 @@
+{
+  "FullTestsFailed": 0,
+  "BuildWarnings": 0,
+  "CheckedAtUtc": "2026-10-17T19:51:06.7925296Z",
+  "PostgresStopped": true,
+  "FullTestsSkipped": 0,
+  "AdditionalApiSmoke": "Not run: command policy rejection",
+  "PowerShellSyntaxVerified": true,
+  "FullTestsPassed": 290,
+  "LocalLinksVerified": 170,
+  "NuGetAuditProjects": 19,
+  "BuildErrors": 0,
+  "UnitTestsWithoutPostgresPassed": 231
+}

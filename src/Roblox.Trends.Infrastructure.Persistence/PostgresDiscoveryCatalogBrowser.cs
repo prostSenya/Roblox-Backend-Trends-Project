@@ -169,7 +169,7 @@ public sealed class PostgresDiscoveryCatalogBrowser(TrendsDbContext db, TimeProv
 
     public static void Validate(DiscoveryBrowseFilter value)
     {
-        if (value.Source is not ("all" or "roblox_charts" or "roblox_search" or "roblox_recommendations")
+        if (value.Source is not ("all" or "roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer")
             || value.Qualification is not ("all" or "rising" or "not_rising" or "undetermined")
             || value.SortBy is not ("last_seen" or "first_seen" or "universe_id" or "latest_ccu" or "ccu_growth" or "visits_rate")
             || value.Page is < 1 or > 10000 || value.PageSize is < 1 or > 100

@@ -1,0 +1,18 @@
+{
+  "General": 209,
+  "Postgres": 53,
+  "ShutdownCancelled": true,
+  "ApprovedToleranceMinutes": 15,
+  "BuildErrors": 0,
+  "BuildWarnings": 0,
+  "TestsSkipped": 0,
+  "ExternalCallsPerformed": false,
+  "TestsPassed": 324,
+  "TestsFailed": 0,
+  "Export": 37,
+  "CheckedAtUtc": "2026-10-17T20:03:42.7667695Z",
+  "LocalLinksVerified": 199,
+  "Cache": 25,
+  "Task": "TASK_09",
+  "AlgorithmVersion": "v2-windowed-minmax"
+}

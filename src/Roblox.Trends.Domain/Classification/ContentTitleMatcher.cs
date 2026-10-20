@@ -7,6 +7,8 @@ namespace Roblox.Trends.Domain.Classification;
 public static class ContentTitleMatcher
 {
 	public const string RuleVersion = "title-phrases-v1";
+	public const string DescriptionRuleVersion = "description-phrases-v1";
+	private const int MaximumDescriptionLength = 4096;
 	private const int MaximumTitleLength = 512;
 	private const int MaximumGames = 100;
 	private const int MaximumPhrases = 10;
@@ -62,9 +64,17 @@ public static class ContentTitleMatcher
 			.DistinctBy(item => item.UniverseId).ToArray();
 	}
 
-	public static IReadOnlyList<TitleLabelMatch> MatchLabels(string title, string labelType, string labelValue, IReadOnlyList<string> phrases)
+	public static IReadOnlyList<TitleLabelMatch> MatchLabels(string title, string labelType, string labelValue, IReadOnlyList<string> phrases) =>
+		MatchLabelPhrases(title, labelType, labelValue, phrases, MaximumTitleLength, "label_title_phrase");
+
+	public static IReadOnlyList<TitleLabelMatch> MatchDescriptionLabels(string description, string labelType,
+		string labelValue, IReadOnlyList<string> phrases) =>
+		MatchLabelPhrases(description, labelType, labelValue, phrases, MaximumDescriptionLength, "label_description_phrase");
+
+	private static IReadOnlyList<TitleLabelMatch> MatchLabelPhrases(string title, string labelType, string labelValue,
+		IReadOnlyList<string> phrases, int maximumLength, string ruleId)
 	{
-		ValidateText(title, MaximumTitleLength, nameof(title));
+		ValidateText(title, maximumLength, nameof(title));
 		if (labelType is not ("mechanic" or "theme"))
 		{
 			throw new ArgumentException("Label type must be mechanic or theme.", nameof(labelType));
@@ -93,7 +103,7 @@ public static class ContentTitleMatcher
 			.ThenBy(item => item.Original, StringComparer.Ordinal)
 			.DistinctBy(item => item.Normalized)
 			.Where(item => normalizedTitle.Contains($" {item.Normalized} ", StringComparison.Ordinal))
-			.Select(item => new TitleLabelMatch(labelType, labelValue, item.Original, "low", "label_title_phrase"))
+			.Select(item => new TitleLabelMatch(labelType, labelValue, item.Original, "low", ruleId))
 			.ToArray();
 	}
 

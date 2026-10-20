@@ -1,4 +1,50 @@
+### ADR-0018 — Trend Discovery Feed as read-only composition
+
+- Дата: 2026-10-20. Статус: подготовлено, техническая приёмка открыта.
+- Контекст: фазы Task 20 отдавали отдельные ранние сигналы, реальные Lifecycle captures, research opportunities и пары mechanic×theme. Требуется единая исследовательская лента без нового несогласованного score/истории.
+- Решение: чистая ordinal feed-policy и scoped read-only composition поверх имеющихся readers, без хранения дубликатов, фона и внешних запросов. `research_now` присваивается только подтверждённой одиночной метке, pair candidate остаётся отдельной категорией с single-window evidence, observed transitions показываются без интерпретации как новый рост.
+- Основание: не подменять отсутствие retention/дней/независимости авторов вымышленными данными. Защитить от неполных рейтингов при capacity и явно показывать усечение источников.
+- Альтернативы: единый произвольный opportunity score, постоянный snapshot-табличный feed, автоматическая генерация driver UniverseIds — отклонены без достаточных источников и калибровки.
+- Последствия: один endpoint удобен будущему UI; запрос объединяет несколько scoped readers, требует контроля производительности, последовательность чтений не является сквозным атомарным снимком. Примеры игр есть только для пар, у одиночных меток пока нет evidence individual game IDs.
+- Совместимость: новая read-only API-ручка, DI; без миграций и изменений Scheduler, старые endpoints продолжают работать.
+- Проверка: код/структурная проверка и целостность архивов; .NET/PG/runtime отложены по просьбе пользователя.
+- Связи: [Task 20](../../Tasks/TASK_20_MECHANIC_MONITORING.md), [фаза 7](../../TASK20_TREND_DISCOVERY_FEED_PHASE7_README.md).
+
+## ADR-0016 — Daily observed captures for label trend lifecycle (2026-10-20)
+
+**Decision (code only; acceptance pending):** do not treat Task 20 Early Signals reconstructed 3-day windows as historic observed classification. Retain an immutable once-per-UTC-day capture per (labelType, metric, days), within the existing 45-day retention policy, in a separate table. Use a manual opt-in worker `lifecycle_once` to record it; the API only reads persisted captures. Explicitly represent capture gaps and changes in label membership; a disappearing label is not an observed decline. No historic backfill, predictive score, automated scheduler or Roblox API call. Evidence and policy versions travel with each capture. Distinct stage changes are observations, not proven stage transitions on an unobserved day. All thresholds draft until sustained calibration. [Implementation note](../../TASK20_TREND_LIFECYCLE_PHASE4_README.md).
+
+- **2026-10-20, Early Trend Signals (Task 20 phase 3, proposed draft):** deterministic read-only `EarlyTrendSignalEvaluator` using existing Task 19 windows (not a new growth formula); three daily as-of reconstructions for a selected period and metric from 18-day retained observations under `REPEATABLE READ`. Current accepted/current-evidence membership applies to all 3 days (not true historic cohort), created-at filtering, no persistent alert. Distinct developer display names are only a weak proxy; status and blockers/cautions are explicit. 20k/100k/300 capacity gate prevents partial reports. No migrations in phase 3; requires phase 1 migration. .NET build/tests/PG not run. [Design](../../TASK20_EARLY_SIGNALS_PHASE3_README.md).
+### 2026-10-20 — Task 58 opt-in Recommendations Graph
+
+Decision: expand only the manual `discovery_once` plan and reuse typed Recommendation payloads, graph trail/cycle checks, bounded plan-scoped PostgreSQL frontier and shared HTTP budget. Graph version branches at most twice per node, runs at most six first-page node requests and two seeds; not enabled by Scheduler. Second-page Recommendations API yielded identical universe IDs in the user-provided probe, so graph version rejects recommendation pagination entirely. New novelty metrics are relative to retained IDs at read-time, not a market-wide discovery rate. Runtime/PG/build/terms and completeness of late path replay remain unverified. [Task](../../Tasks/TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md), [Guide](../../TASK58_RECOMMENDATIONS_GRAPH_README.md).
+
+<a id="adr-0017"></a>
+### ADR-0017 — Bounded developer source in the retained discovery frontier
+
+- Дата: 2026-10-20. Статус: подготовлено; ожидание live/terms/runtime подтверждения.
+- Контекст: после ADR-0016 verified-only projector уже существовал, но не передавал результаты в очередь; `DiscoveryWorkQueue` принимала только Search и Recommendations.
+- Решение: добавить source `roblox_developer` в прежнюю plan-scoped очередь без миграций, получать до двух typed creators из retained evidence, выполнять один creator page (до 10 games) и один identity metadata GET через общий HTTP budget. Origins только при exact UniverseId/owner match, generic job ClaimAsync(null) и штатный collection/scheduler не исполняют новую работу. Отдельный ручной `EnableDeveloperSource` по умолчанию false.
+- Основание: сохранение дедупликации, транзакционного коммита и provenance без параллельного writer; защита от смешения Place/Universe и User/Group.
+- Альтернативы: прямой SQL writer мимо очереди, автоматический BFS, сохранение непроверенных data[].id — отклонены.
+- Последствия: один запуск не исследует страницу 2 и не охватывает неизвестный CreatorKind; source может вернуть нулевое число проверенных кандидатов. Одноразовые plans после ошибки требуют отдельной операционной проверки; массовый режим не допускается без policy review.
+- Проверка: состав/целостность исходников; .NET build, tests, PostgreSQL и live HTTP не запускались по просьбе пользователя. [Инструкция](../../TASK58_DEVELOPER_QUEUE_README.md).
+
 # Правила ведения журнала архитектурных решений
+
+<a id="adr-0016"></a>
+### ADR-0016 — Explicit creator identity before developer-game discovery
+
+- Дата: 2026-10-20. Статус: предложено до live/terms-подтверждения.
+- Контекст: Search отдаёт `creatorId` без типа; Recommendations может отдавать `creatorType`. User и Group ID — разные пространства, а creator-games endpoints отвечают по разным маршрутам.
+- Решение: сохранять только явно полученный `CreatorId` и `CreatorKind` (`User`/`Group`) в evidence каждой игры. Retained seed provider отдаёт только типизированных авторов; `data[].id` из creator-games response не превращать в UniverseId без metadata validation. Пока только offline inspection и ручной no-write probe; без production HTTP/очереди.
+- Основание: официальный API `games.roblox.com`, риск смешивания типов и неподтверждённость живой JSON-схемы / условий использования.
+- Альтернативы: угадывать тип по creatorName или ID, трактовать каждый `data[].id` как UniverseId и включить unattended BFS — отклонены.
+- Последствия: сначала доступно меньше авторов, но не смешиваются owner identities. Необходимы отдельные live contract и policy gate, а также bounded metadata check.
+- Совместимость и переход: старые evidence без CreatorKind остаются валидными, новый nullable JSON не требует миграции и не меняет API, Scheduler или Charts. После приёмки — opt-in plan-scoped creator work.
+- Проверка: изменения source-only, документация и ограниченный ручной скрипт подготовлены; .NET build/tests/PG/live пропущены по просьбе пользователя.
+- Связи: [Task 58](../../Tasks/TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md), [инструкция](../../TASK58_DEVELOPER_DISCOVERY_README.md).
+
 
 <a id="adr-0015"></a>
 ### ADR-0015 — Роли автоматического мониторинга в локальном release
@@ -303,3 +349,12 @@
 - Совместимость и переход: TASK 21 помечен заменённым, прежний UI 25 и release 24 сохранены до 39. ADR-0013 сохраняется для существующего Go/browser bundle, а его будущая обязанность открывать web заменяется native entry point; принцип единственного backend source и binary release остаётся. API/DTO/schema меняются только совместимыми проверяемыми шагами; IDs/UTC/provenance/expiry/45d не сбрасываются, данные не копируются в отдельную клиентскую БД. Upgrade/migrations/backup/rollback проектируются в 38, удалённые auth/TLS и Linux deployment принимаются отдельно.
 - Проверка: при подготовке прочитаны актуальные Tasks/API/contracts/launcher и документация; проверены ссылки, номера/состояния и `git diff --check`. WinForms/host не созданы, build/test/БД/live/внешнее развёртывание не выполнялись. Windows пользовательские evidence и все gates остаются открытыми.
 - Связи: [TASK 33](../../Tasks/TASK_33_WINFORMS_MIGRATION.md), [roadmap](../../Tasks/ROADMAP_TASKS.md#winforms-migration), [TASK 21](../../Tasks/TASK_21_MONITORING_WEB_CLIENT.md), [TASK 24](../../Tasks/TASK_24_WINDOWS_RELEASE.md), [TASK 25](../../Tasks/TASK_25_DISCOVERY_CATALOG_UI.md), [TASK 22](../../Tasks/TASK_22_LINUX_MONITORING_PORTABILITY.md). ADR-0013 описывает фактическую текущую реализацию, это ADR задаёт её последующий переход.
+
+
+### Task 58 implementation note — Developer Identity Gate (2026-10-20)
+
+- Context: Roblox creator-games `data[].id` has not yet been validated on a live response as a UniverseId; creator numeric namespaces also differ.
+- Decision: only publish `roblox_developer` origin candidates from independent metadata responses where game `id`, `creator.id` and `creator.type` exactly match the typed creator seed. Unknown owner, ambiguous IDs and missing metadata are discarded. Separation from network and DB writes is deliberate.
+- Compatibility: no migrations, routes, task schedules, API changes or automatic collection. The verification pair is bounded, fail-closed and has stable origin keys. The existing queue remains unchanged.
+- Acceptance: not yet verified by .NET, tests, Windows PowerShell, live Roblox or PostgreSQL; no automated worker registration.
+- Documentation: [Task 58](../../Tasks/TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md), [Readme](../../TASK58_CREATOR_IDENTITY_GATE_README.md).

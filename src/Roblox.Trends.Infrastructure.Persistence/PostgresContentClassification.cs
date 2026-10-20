@@ -58,6 +58,22 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 				continue;
 			}
 			AddLabels("game", GameId(game.UniverseId), game.Name, game.PersistedAtUtc, game.ExpiresAtUtc);
+			if (game.Description is { Length: > 0 and <= 4096 } description && !string.IsNullOrWhiteSpace(description)
+				&& game.DescriptionObservedAtUtc is DateTime observedAtUtc)
+			{
+				foreach (ClassificationRuleDto rule in request.LabelRules)
+				{
+					foreach (TitleLabelMatch match in ContentTitleMatcher.MatchDescriptionLabels(description,
+						rule.LabelType, rule.LabelValue, rule.Phrases))
+					{
+						var evidence = new ClassificationEvidenceDto(match.RuleId, ContentTitleMatcher.DescriptionRuleVersion,
+							match.MatchedText, game.Name, game.PersistedAtUtc, EvidenceField: "description",
+							EvidenceText: description, EvidenceObservedAtUtc: observedAtUtc);
+						Add(NewRow("game", GameId(game.UniverseId), rule.LabelType, rule.LabelValue.Trim(),
+							ContentTitleMatcher.DescriptionRuleVersion, evidence, now, game.ExpiresAtUtc));
+					}
+				}
+			}
 		}
 		foreach (ExternalEntityRow entity in entities)
 		{
@@ -92,7 +108,7 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 		await transaction.CommitAsync(cancellationToken);
 		if (saved.Length == 0)
 		{
-			diagnostics.Add("no_matching_title_phrases");
+			diagnostics.Add("no_matching_title_or_description_phrases");
 		}
 		return BackendResult<ClassificationBatchDto>.Success(new(saved.Select(ToDto).ToArray(), diagnostics));
 
@@ -175,9 +191,11 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 			return BackendResult<ClassificationSuggestionDto>.NotFound();
 		}
 		ClassificationEvidenceDto? evidence = ReadEvidence(row.EvidenceJson);
-		if (request.Decision == "accept" && row.EvidenceJson is not null && (evidence is null || evidence.TargetName != parents.TargetName
+		if (request.Decision == "accept" && (row.EvidenceCurrent == false || row.EvidenceJson is not null && (evidence is null || evidence.TargetName != parents.TargetName
 			|| evidence.TargetPersistedAtUtc != parents.TargetPersistedAtUtc || evidence.RelatedGameName != parents.RelatedGameName
-			|| evidence.RelatedGamePersistedAtUtc != parents.RelatedGamePersistedAtUtc))
+			|| evidence.RelatedGamePersistedAtUtc != parents.RelatedGamePersistedAtUtc
+			|| evidence.EvidenceField == "description" && (evidence.EvidenceText != parents.Description
+				|| evidence.EvidenceObservedAtUtc != parents.DescriptionObservedAtUtc))))
 		{
 			return BackendResult<ClassificationSuggestionDto>.Conflict("classification_evidence_changed");
 		}
@@ -191,7 +209,7 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 			await using var update = await PostgresCommands.CreateAsync(db, """
 				UPDATE classifications SET status = @status, confidence = @confidence, reviewed_by = @reviewer,
 				    reviewed_at_utc = @now, review_note = @note WHERE id = @id
-				    AND expires_at_utc > clock_timestamp() AND @parentExpiry > clock_timestamp()
+				    AND (@status <> 'accepted' OR evidence_current = TRUE) AND expires_at_utc > clock_timestamp() AND @parentExpiry > clock_timestamp()
 				""", cancellationToken, ("status", status), ("confidence", status == "accepted" ? "manual" : "low"),
 				("reviewer", request.Reviewer.Trim()), ("now", now), ("note", request.Note?.Trim()), ("id", id), ("parentExpiry", parents.ExpiresAtUtc));
 			if (await update.ExecuteNonQueryAsync(cancellationToken) != 1)
@@ -316,6 +334,8 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 	private async Task<ParentEvidence?> LoadParentsAsync(string targetKind, string targetId, string labelType, string labelValue, DateTime now, CancellationToken cancellationToken)
 	{
 		string name;
+		string? description = null;
+		DateTime? descriptionObservedAtUtc = null;
 		DateTime persisted;
 		DateTime expiry;
 		if (targetKind == "game" && long.TryParse(targetId, NumberStyles.None, CultureInfo.InvariantCulture, out long gameId))
@@ -323,6 +343,7 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 			GameRow? game = await db.Games.IgnoreQueryFilters().AsNoTracking().SingleOrDefaultAsync(row => row.UniverseId == gameId && row.ExpiresAtUtc > now, cancellationToken);
 			if (game is null) { return null; }
 			name = game.Name; persisted = game.PersistedAtUtc; expiry = game.ExpiresAtUtc;
+			description = game.Description; descriptionObservedAtUtc = game.DescriptionObservedAtUtc;
 		}
 		else if (targetKind == "external_entity" && Guid.TryParse(targetId, out Guid externalId))
 		{
@@ -340,7 +361,7 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 			if (related is null) { return null; }
 			expiry = Min(expiry, related.ExpiresAtUtc);
 		}
-		return new(name, persisted, related?.Name, related?.PersistedAtUtc, expiry);
+		return new(name, persisted, related?.Name, related?.PersistedAtUtc, expiry, description, descriptionObservedAtUtc);
 	}
 
 	private static (long[] GameIds, Guid[] ExternalIds) ParentIds(string kind, string id, string labelType, string labelValue)
@@ -359,11 +380,12 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 	}
 
 	private static ClassificationSuggestionDto ToDto(ClassificationRow row) => new(row.Id, row.TargetKind, row.TargetId,
-		row.LabelType, row.LabelValue, row.Confidence, row.Source, row.Status, ReadEvidence(row.EvidenceJson), row.ReviewedBy,
-		row.ReviewedAtUtc, row.ReviewNote, row.PersistedAtUtc, row.ExpiresAtUtc);
+		row.LabelType, row.LabelValue, row.Confidence, row.Source,
+		row.Status, ReadEvidence(row.EvidenceJson), row.ReviewedBy,
+		row.ReviewedAtUtc, row.ReviewNote, row.PersistedAtUtc, row.ExpiresAtUtc, row.EvidenceCurrent);
 	private static string GameId(long value) => value.ToString(CultureInfo.InvariantCulture);
 	private static bool IsUsableTitle(string value) => string.IsNullOrWhiteSpace(value) == false && value.Length <= 512;
 	private static DateTime Min(DateTime first, DateTime second) => first < second ? first : second;
 	private sealed record ParentEvidence(string TargetName, DateTime TargetPersistedAtUtc, string? RelatedGameName,
-		DateTime? RelatedGamePersistedAtUtc, DateTime ExpiresAtUtc);
+		DateTime? RelatedGamePersistedAtUtc, DateTime ExpiresAtUtc, string? Description, DateTime? DescriptionObservedAtUtc);
 }

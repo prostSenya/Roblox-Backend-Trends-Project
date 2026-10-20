@@ -1,0 +1,54 @@
+CREATE TABLE
+START TRANSACTION
+psql:src/Roblox.Trends.Infrastructure.Persistence/Migrations/deploy.sql:5: NOTICE:  relation "__EFMigrationsHistory" already exists, skipping
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+COMMIT
+START TRANSACTION
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+COMMIT
+START TRANSACTION
+DO
+DO
+DO
+DO
+DO
+COMMIT

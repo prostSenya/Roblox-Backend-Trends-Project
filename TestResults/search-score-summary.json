@@ -1,0 +1,52 @@
+{
+  "Date": "2026-10-18",
+  "Task": 14,
+  "AlgorithmVersion": "v5-google-trends-search",
+  "Results": [
+    {
+      "Project": "Roblox.Trends.Cache.Tests",
+      "Passed": 25,
+      "Failed": 0,
+      "Skipped": 0,
+      "Trx": "TestResults\\search-score-final-Roblox.Trends.Cache.Tests.trx"
+    },
+    {
+      "Project": "Roblox.Trends.Export.Tests",
+      "Passed": 48,
+      "Failed": 0,
+      "Skipped": 0,
+      "Trx": "TestResults\\search-score-final-Roblox.Trends.Export.Tests.trx"
+    },
+    {
+      "Project": "Roblox.Trends.Persistence.Tests",
+      "Passed": 132,
+      "Failed": 0,
+      "Skipped": 0,
+      "Trx": "TestResults\\search-score-final-Roblox.Trends.Persistence.Tests.trx"
+    },
+    {
+      "Project": "Roblox.Trends.Tests",
+      "Passed": 605,
+      "Failed": 0,
+      "Skipped": 0,
+      "Trx": "TestResults\\search-score-final-Roblox.Trends.Tests.trx"
+    }
+  ],
+  "Passed": 810,
+  "Failed": 0,
+  "Skipped": 0,
+  "BuildWarnings": 0,
+  "BuildErrors": 0,
+  "Projects": 19,
+  "ApplicationTables": 11,
+  "DatabaseMigrationRequired": false,
+  "DependenciesChanged": false,
+  "ProviderDataCallsPerformed": false,
+  "RealUserCsvImported": false,
+  "RepresentativeHumanReviewPerformed": false,
+  "ProductionDeploymentPerformed": false,
+  "ShutdownCancelled": true,
+  "LocalMarkdownLinksChecked": 284,
+  "OwnPostgresRestoredStopped": true,
+  "BuildServersStopped": true
+}

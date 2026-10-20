@@ -1,0 +1,516 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5169
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: E:\Git\Roblox-Backend-Trends-Project
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/health/ready - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /health/ready'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (18ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (5ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type '<>f__AnonymousType0`1' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /health/ready'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/health/ready - 200 - application/json;+charset=utf-8 841.4275ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://127.0.0.1:5169/api/v1/roblox/discovery/jobs - application/x-www-form-urlencoded 0
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /api/v1/roblox/discovery/jobs => CreateAsync'
+info: Microsoft.AspNetCore.Http.Result.AcceptedResult[1]
+      Setting HTTP status code 202.
+info: Microsoft.AspNetCore.Http.Result.AcceptedResult[3]
+      Writing value of type 'JobAcceptedDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /api/v1/roblox/discovery/jobs => CreateAsync'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://127.0.0.1:5169/api/v1/roblox/discovery/jobs - 202 - application/json;+charset=utf-8 43.3382ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 274.9853ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 8.5266ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 2.7114ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 4.4271ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 2.1229ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 1.8159ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 2.2232ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 2.1694ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 3.6455ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 4.0710ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 1.7211ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 10.3912ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 2.6115ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 1.4347ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 2.6787ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 5.2444ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 2.2554ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 2.1023ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 1.5822ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 2.0645ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 2.0031ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 1.7022ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 1.5201ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @jobId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT j.job_id, j.job_type, j.status, j.result_id, j.error_code
+      FROM jobs AS j
+      WHERE j.expires_at_utc > @ef_filter__RetentionNowUtc AND j.job_id = @jobId
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryJobStatusDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/jobs/{jobId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/jobs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 4.4910ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/runs/effd9f1e-dddc-4071-b529-618fd4543ed6 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/runs/{runId:guid}'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[p0='?' (DbType = Guid), p1='?' (DbType = Int32), @ef_filter__RetentionNowUtc='?' (DbType = DateTime), @now='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      SELECT r.id, r.completed_at_utc, r.content_json, r.expires_at_utc, r.persisted_at_utc, r.started_at_utc, r.status, r.unique_game_count
+      FROM (
+          SELECT * FROM roblox_discovery_runs WHERE id = @p0 AND octet_length(content_json::text) <= @p1
+      ) AS r
+      WHERE r.expires_at_utc > @ef_filter__RetentionNowUtc AND r.expires_at_utc > @now AND r.persisted_at_utc <= @now
+      LIMIT 2
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'RobloxDiscoveryRunDto' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/runs/{runId:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/runs/effd9f1e-dddc-4071-b529-618fd4543ed6 - 200 - application/json;+charset=utf-8 84.3900ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/runs?page=1&pageSize=1 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/v1/roblox/discovery/runs => ListAsync'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @now='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      SELECT count(*)
+      FROM roblox_discovery_runs AS r
+      WHERE r.expires_at_utc > @ef_filter__RetentionNowUtc AND r.expires_at_utc > @now AND r.persisted_at_utc <= @now
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ef_filter__RetentionNowUtc='?' (DbType = DateTime), @now='?' (DbType = DateTime), @p3='?' (DbType = Int32), @p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT r.id, r.status, r.started_at_utc, r.completed_at_utc, r.unique_game_count, r.persisted_at_utc, r.expires_at_utc
+      FROM roblox_discovery_runs AS r
+      WHERE r.expires_at_utc > @ef_filter__RetentionNowUtc AND r.expires_at_utc > @now AND r.persisted_at_utc <= @now
+      ORDER BY r.completed_at_utc DESC, r.id
+      LIMIT @p3 OFFSET @p
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'PagedResult`1' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/v1/roblox/discovery/runs => ListAsync'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5169/api/v1/roblox/discovery/runs?page=1&pageSize=1 - 200 - application/json;+charset=utf-8 43.2247ms

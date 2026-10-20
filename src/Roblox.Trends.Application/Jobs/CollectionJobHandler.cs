@@ -34,7 +34,7 @@ public sealed class CollectionJobHandler(IEnumerable<ITrendSourceAdapter> adapte
 		var collected = await adapter.CollectAsync(
 			new CollectionRequest([externalId], new ObservationWindow(now, now), null, null, null), cancellationToken);
 		EnsureAvailable(collected.Availability, collected.ReasonCode);
-		var metadata = new GameMetadata(request.UniverseId, game.RootPlaceId, game.Name, game.DeveloperName ?? string.Empty, game.CreatedAtUtc);
+		var metadata = new GameMetadata(request.UniverseId, game.RootPlaceId, game.Name, game.DeveloperName ?? string.Empty, game.CreatedAtUtc, game.Description, game.MetadataObservedAtUtc);
 		return await observations.SaveAndCompleteAsync(lease.JobId, lease.LeaseToken, metadata, collected.Items, cancellationToken);
 	}
 

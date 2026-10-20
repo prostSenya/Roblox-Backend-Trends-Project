@@ -99,6 +99,12 @@ app.MapChartsMonitoringEndpoints();
 if (string.IsNullOrWhiteSpace(connection) == false) app.MapSchedulerControlEndpoints();
 app.MapCandidateMonitoringEndpoints(builder.Configuration.GetValue<bool>("Worker:EnableCatalogMonitoring"));
 app.MapGameGrowthEndpoints();
+app.MapLabelTrendEndpoints();
+app.MapEarlyTrendSignalEndpoints();
+app.MapTrendLifecycleEndpoints();
+app.MapTrendOpportunityEndpoints();
+app.MapMechanicThemeCombinationEndpoints();
+app.MapTrendDiscoveryFeedEndpoints();
 app.Run();
 
 public partial class Program;

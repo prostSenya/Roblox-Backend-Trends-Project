@@ -1,0 +1,28 @@
+{
+  "CheckedAtUtc": "2026-10-17T23:01:27.8658870Z",
+  "JobId": "effd9f1e-dddc-4071-b529-618fd4543ed6",
+  "Status": "completed",
+  "UniqueGameCount": 155,
+  "WorkerElapsedSeconds": 6.36,
+  "Charts": [
+    {
+      "AppliedFilters": "device=all,age=all,country=all",
+      "Coverage": "returned_slice_no_pagination",
+      "SortId": "top-trending",
+      "Count": 98,
+      "CanConfirmAbsence": false
+    },
+    {
+      "AppliedFilters": "device=all,age=all,country=all",
+      "Coverage": "returned_slice_no_pagination",
+      "SortId": "up-and-coming",
+      "Count": 99,
+      "CanConfirmAbsence": false
+    }
+  ],
+  "PersistedAtUtc": "2026-10-17T23:01:27.273415Z",
+  "ExpiresAtUtc": "2026-12-01T23:01:21.255768Z",
+  "DatabaseCounts": "1|0|0",
+  "DisposableDatabase": true,
+  "ExternalUploadPerformed": false
+}

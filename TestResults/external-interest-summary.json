@@ -1,0 +1,54 @@
+{
+  "Date": "2026-10-18",
+  "Task": 15,
+  "AlgorithmVersion": "v6-external-interest",
+  "Results": [
+    {
+      "Project": "Roblox.Trends.Cache.Tests",
+      "Passed": 25,
+      "Failed": 0,
+      "Skipped": 0,
+      "Trx": "TestResults\\external-interest-final-Roblox.Trends.Cache.Tests.trx"
+    },
+    {
+      "Project": "Roblox.Trends.Export.Tests",
+      "Passed": 52,
+      "Failed": 0,
+      "Skipped": 0,
+      "Trx": "TestResults\\external-interest-final-Roblox.Trends.Export.Tests.trx"
+    },
+    {
+      "Project": "Roblox.Trends.Persistence.Tests",
+      "Passed": 132,
+      "Failed": 0,
+      "Skipped": 0,
+      "Trx": "TestResults\\external-interest-final-Roblox.Trends.Persistence.Tests.trx"
+    },
+    {
+      "Project": "Roblox.Trends.Tests",
+      "Passed": 627,
+      "Failed": 0,
+      "Skipped": 0,
+      "Trx": "TestResults\\external-interest-final-Roblox.Trends.Tests.trx"
+    }
+  ],
+  "Passed": 836,
+  "Failed": 0,
+  "Skipped": 0,
+  "BuildWarnings": 0,
+  "BuildErrors": 0,
+  "Projects": 19,
+  "ApplicationTables": 11,
+  "InitialNoRestoreBuildError": "NETSDK1064",
+  "BuildAfterRestoreSucceeded": true,
+  "DatabaseMigrationRequired": false,
+  "DependenciesChanged": false,
+  "ProviderDataCallsPerformed": false,
+  "RealUserCsvImported": false,
+  "RepresentativeHumanReviewPerformed": false,
+  "ProductionDeploymentPerformed": false,
+  "ShutdownCancelled": true,
+  "LocalMarkdownLinksChecked": 296,
+  "OwnPostgresRestoredStopped": true,
+  "BuildServersStopped": true
+}

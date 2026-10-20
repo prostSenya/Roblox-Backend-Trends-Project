@@ -1,4 +1,46 @@
+## Task 20 2026-10-20 — фаза 7: Trend Discovery Feed
+
+**Статус: финальная кодовая фаза подготовлена; Task 20 всё ещё не прошёл runtime/PG-приёмку.** Создан on-demand `/api/v1/roblox/trend-discovery-feed` поверх current Opportunity, observed Lifecycle и mechanic×theme pairs. Подборка различает двухдневно подтверждённый `research_now` одиночной метки, однократно наблюдённую `research_candidate` пару, `watch` и `context` для реально сохранённой смены стадии. Никакого числового score, отдельных запросов к Roblox, алертов, новых миграций или Scheduler. Источники с превышением capacity не дают частичный рейтинг; truncation/нехватка history отмечены. **.NET build, тесты и PostgreSQL не запускались по просьбе пользователя** — чекбоксы приёмки ниже не отмечены. [Детали](../TASK20_TREND_DISCOVERY_FEED_PHASE7_README.md).
+
+## Task 20 — фаза 6: Mechanic × Theme combinations (2026-10-20)
+
+**Статус: код подготовлен; runtime/приёмка открыты.** Read-only `/api/v1/roblox/mechanic-theme-combinations` строит пересечения *одной игры* с accepted+current механикой и темой, сравнивает рост пары по одним и тем же Task 19 окнам с двумя **исключающими пару** baseline, показывает знаменатели, недостающие данные и причины `research_candidate/watch/no_signal/insufficient_evidence`. Уникальные UniverseId учитываются по каждой паре один раз. Нет Opportunity Score, новых миграций, Roblox HTTP и изменений Scheduler. .NET/test/PG не запускались по просьбе пользователя; [подробности](../TASK20_MECHANIC_THEME_COMBINATIONS_PHASE6_README.md).
+
+# Task 20 — фаза 5: Opportunity Detection (2026-10-20)
+
+**Статус: код подготовлен, приёмка не проведена.** Добавлены read-only `/api/v1/roblox/opportunities`, ordinal research priority, evidence/cautions, строгая связь с `Early Signals` и **фактически сохранёнными** Lifecycle-снимками. Никакого числового Opportunity Score без внешних и competition-данных. Новых миграций, Scheduler, Roblox HTTP или автоматических оповещений нет. Компиляция/тесты/PG по просьбе пользователя отложены. [Описание](../TASK20_OPPORTUNITY_DETECTION_PHASE5_README.md).
+
+## Task 20 — фаза 4: наблюдаемый Lifecycle (код подготовлен; acceptance pending)
+
+Новый manual-only `lifecycle_once` записывает версии/свидетельства accepted меток в PostgreSQL 1 раз в UTC сутки на набор параметров. Read-only lifecycle API показывает истории и наблюдавшиеся изменения с учётом пропусков (до 45d). Подготовлены EF migration и deploy.sql, но не применены. Сборка, PG и тесты отложены по просьбе пользователя. [Task 20](TASK_20_MECHANIC_MONITORING.md), [readme](../TASK20_TREND_LIFECYCLE_PHASE4_README.md).
+
+## Task 20 — фаза 3: ранние сигналы (исходники готовы, acceptance pending)
+
+Поверх фаз 1–2 добавлен read-only endpoint `/api/v1/roblox/early-signals` с 3-дневной реконструкцией статуса, объяснимыми блокерами и черновой политикой candidate/watch. Никаких фоновых алертов, LLM/неподтверждённой классификации или переноса UI/серверного кода. Миграция первой фазы и интеграционные проверки всё ещё требуются. [Task 20](TASK_20_MECHANIC_MONITORING.md), [описание фазы 3](../TASK20_EARLY_SIGNALS_PHASE3_README.md).
+
+## Task 20 — групповая аналитика (код подготовлен, acceptance pending, 2026-10-20)
+
+Phase 1 metadata+evidence требует миграции, phase 2 группового API добавлена без миграции. Принятие и live-эксплуатация отложены: нет .NET build/PG/API/test проверки. [Task 20](TASK_20_MECHANIC_MONITORING.md), [фаза 2](../TASK20_GROUP_TRENDS_PHASE2_README.md). WinForms/server — параллельные треки.
+
+### Основной backend-трек на 2026-10-20 — Task 20
+
+Реализация UI WinForms (33–39) и серверный перенос (22/развёртывание) выполняются параллельно и не блокируют backend. Task 58: Discovery Search/Developer/Recommendations Graph подготовлены как ограниченные ручные opt-in, periodic activation запрещена до policy/PG/.NET приёмки. Для Task 20, фаза 1, подготовлены description metadata, ручные classification suggestions и проверка свежести evidence; компиляция, SQL migration и тесты отложены по просьбе пользователя. Далее: accepted-only group growth/coverage. [Task 20](TASK_20_MECHANIC_MONITORING.md) · [readme](../TASK20_DESCRIPTION_PHASE1_README.md).
+
+### Task 58 — bounded Recommendations Graph (2026-10-20)
+
+Из предыдущего одностраничного opt-in Recommendations seed подготовлено отдельное явное manual graph-planning (не Scheduler). Установлены пределы 2 roots, depth 2, six work pages, два child edges на узел, запрет второй страницы. Планы и данные проходят через существующую PostgreSQL queue и shared HTTP budget; предел HTTP и pending после исчерпания отличаются, оба отражаются в логах. Приёмка открыта: compilation/.NET/PG/Windows/terms не проверены по просьбе пользователя. [Task 58](TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md) и [инструкция](../TASK58_RECOMMENDATIONS_GRAPH_README.md).
+
+**2026-10-20 Task 58 Developer Discovery:** код manual one-shot publisher/executor подготовлен; проверка C#/.NET, PostgreSQL и live user/group API отложена по просьбе пользователя; policy approval перед любым запуском остаётся открытым. См. [Task 58](TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md) и [инструкцию](../TASK58_DEVELOPER_QUEUE_README.md). Не считать выполненной приёмку Task 58.
+
+## Task 58 — Developer Discovery (2026-10-20)
+
+Подготовлены typed creator provenance, read-only selection и offline contract probe. Следующий переход: реальный bounded user/group response → проверка `data[].id` через Games Metadata / соответствие владельцу → policy gate → только затем очередной opt-in creator adapter с 1 страницей на seed и общим budget. .NET/PG/tests/live не проведены по просьбе пользователя, этап не принят. [Задача](TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md), [инструкция](../TASK58_DEVELOPER_DISCOVERY_README.md). Периодическая активация не разрешена.
+
 <a id="automatic-monitoring-acceptance"></a>
+## Текущий этап Task 58 — ручной пакет запросов (20.10.2026)
+
+One-shot Search теперь может объединять до 3 manual/retained-metadata запросов с лимитом <=2 страниц каждый и одним Recommendation seed (до 7 GET суммарно). Изменены только manual worker и документация; Scheduler не активирован. Подробности — [Task 58](TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md), [README](../TASK58_QUERY_BATCH_README.md). .NET/PG/live приемка и policy gate открыты; расширение на другие игры разработчиков не начато.
+
 ## Текущее поручение: автоматический мониторинг (2026-10-19)
 
 1. [Task 47](TASK_47_AUTOMATIC_MONITORING_RUNTIME.md) — выполнено: Go tests/build/publish, инструкции и текущий release обновлены, все роли работают.
@@ -131,7 +173,16 @@ Desktop parity с текущим discovery можно принять раньш�
 ## Tasks 57–59: control, live gate and catalog filters
 
 1. [Task 57 — Scheduler controls](TASK_57_SCHEDULER_API_CONTROLS.md): исходники и миграция подготовлены; проверить сборку/PG, затем auth/write/revision и независимые переключатели на работающем Scheduler. **Приёмка открыта.**
-2. [Task 58 — Search/Recommendations](TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md): одноразовый probe подготовлен, запуск требует проверки правил использования и схем. HTTP automation **не включена**; код для масштабного crawling пока не готов.
+2. [Task 58 — Search/Recommendations](TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md): пользователь подтвердил 4 HTTP 200 на Windows PowerShell 5.1; Search page 2 даёт 40 игр с новым sample ID, Recommendations page 2 повторяет все 6. Добавлена offline C# защита от повторов, Search rootPlaceId и тесты; .NET build, catalog overlap, metadata и policy-review остаются открытыми. HTTP automation **не включена**.
 3. [Task 59 — каталог](TASK_59_CATALOG_FILTERS_SORTING.md): SQL фильтры/сортировки подготовлены; требуется тесты и PG query plan, затем WinForms-пресет и исправление total вне страницы. **Приёмка открыта.**
 
 Task 57 и 59 можно принимать параллельно; Task 58 не включать в периодический сбор до юридической и технической проверки. Сначала завершить тесты и миграцию на отдельной базе, затем применять к рабочей только с backup.
+
+
+### Task 58 — creator identity gate (2026-10-20)
+
+- [x] Prepared offline verification of provider IDs against `/v1/games` metadata and typed creator identity; no network/DB in code.
+- [x] Prepared manual opt-in PowerShell 5.1 metadata probe with bounded request count.
+- [ ] End-to-end verified catalog write and network creator worker: blocked on live contract/policy review and runtime verification.
+
+See [Task 58](TASK_58_SEARCH_RECOMMENDATIONS_LIVE_GATE.md) and [readme](../TASK58_CREATOR_IDENTITY_GATE_README.md).

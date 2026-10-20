@@ -1,0 +1,208 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="e32d434e-c26e-4f0b-aa9f-8f9f4e3df22d" name="Admin@DESKTOP-DVDCT09 2026-10-18 01:12:35" runUser="DESKTOP-DVDCT09\Admin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-18T01:12:35.7236452+05:00" queuing="2026-10-18T01:12:35.7236457+05:00" start="2026-10-18T01:12:32.1216969+05:00" finish="2026-10-18T01:12:36.5321854+05:00" />
+  <TestSettings name="default" id="7379cef5-f84a-45de-af5c-bd2c5d22f840">
+    <Deployment runDeploymentRoot="Admin_DESKTOP-DVDCT09_2026-10-18_01_12_35" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="790472f3-0eab-4bec-a14c-fb0180916a20" testId="68fc9c4b-5135-0f01-a531-cf2bb1e6ba45" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/classifications/suggestions?status=verifie&quot;···)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0009549" startTime="2026-10-18T01:12:35.7469374+05:00" endTime="2026-10-18T01:12:35.7480567+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="790472f3-0eab-4bec-a14c-fb0180916a20" />
+    <UnitTestResult executionId="5f962d11-fe87-422c-a38a-dd94bc227827" testId="83da15d3-1704-d405-5565-d756e210f7af" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidReviewIsRejected(decision: &quot;accept&quot;, expected: &quot;pending&quot;, reviewer: &quot;Researcher&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0045300" startTime="2026-10-18T01:12:35.8288124+05:00" endTime="2026-10-18T01:12:35.8338128+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5f962d11-fe87-422c-a38a-dd94bc227827" />
+    <UnitTestResult executionId="39dacf13-c339-446e-bff6-517a57f6c7dc" testId="6ad48954-498a-efec-4c61-19c556cd1c59" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidGenerationIsRejectedBeforeStorage(invalid: &quot;bad_type&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0274770" startTime="2026-10-18T01:12:35.7591705+05:00" endTime="2026-10-18T01:12:35.7876347+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="39dacf13-c339-446e-bff6-517a57f6c7dc" />
+    <UnitTestResult executionId="441e1e57-f338-4c64-ac2e-44af7dbfbb66" testId="fa4cf600-e6ea-702d-a25a-e2aeb546fb2f" testName="Roblox.Trends.Tests.ClassificationApiTests.UnconfiguredReadsDoNotPretendToReturnEmptyData(path: &quot;/api/v1/content&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:01.8786916" startTime="2026-10-18T01:12:33.6874473+05:00" endTime="2026-10-18T01:12:35.5810676+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="441e1e57-f338-4c64-ac2e-44af7dbfbb66" />
+    <UnitTestResult executionId="2a64f42d-7215-4e1e-923e-be440aa45f31" testId="c29f91fb-eefb-e7ef-4ffc-8ee6b69f40fa" testName="Roblox.Trends.Tests.ClassificationApiTests.BackendReviewConflictsAndInvalidRequestsHaveSafeHttpStatuses(conflict: False, status: BadRequest)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0545689" startTime="2026-10-18T01:12:35.6804813+05:00" endTime="2026-10-18T01:12:35.7354576+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2a64f42d-7215-4e1e-923e-be440aa45f31" />
+    <UnitTestResult executionId="9a357c94-df6c-44a2-97d9-31c8a91f8e59" testId="d3777a4a-12ab-89dd-6a23-894f786c6fc3" testName="Roblox.Trends.Tests.ClassificationApiTests.ValidBoundedWritesRequirePersistentStorage" computerName="DESKTOP-DVDCT09" duration="00:00:00.0328819" startTime="2026-10-18T01:12:35.8343341+05:00" endTime="2026-10-18T01:12:35.8681222+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9a357c94-df6c-44a2-97d9-31c8a91f8e59" />
+    <UnitTestResult executionId="9ad318c7-b195-414d-af92-969890545e06" testId="f2047d5a-ca18-c11b-711a-ca35f90423c3" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/content?page=0&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0010495" startTime="2026-10-18T01:12:35.7424264+05:00" endTime="2026-10-18T01:12:35.7436689+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9ad318c7-b195-414d-af92-969890545e06" />
+    <UnitTestResult executionId="ee1a722d-8d00-48c4-9e07-e2340777f3f1" testId="a485480b-4300-d9ac-71ee-18d70ad4e3f0" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidReviewIsRejected(decision: &quot;approve&quot;, expected: &quot;suggested&quot;, reviewer: &quot;Researcher&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0062466" startTime="2026-10-18T01:12:35.8218883+05:00" endTime="2026-10-18T01:12:35.8285131+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ee1a722d-8d00-48c4-9e07-e2340777f3f1" />
+    <UnitTestResult executionId="96735ba8-66b5-4bb2-9d4a-69e6c5eab0ba" testId="20c64573-0b04-9f9a-c777-3adb5c0232fb" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidGenerationIsRejectedBeforeStorage(invalid: &quot;too_many&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0113492" startTime="2026-10-18T01:12:35.7999856+05:00" endTime="2026-10-18T01:12:35.8122080+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="96735ba8-66b5-4bb2-9d4a-69e6c5eab0ba" />
+    <UnitTestResult executionId="76ea9c89-cc80-445a-a4dc-5ce1bb5dab45" testId="c36dc3fe-ef3b-38db-9272-1df962681c44" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/content?pageSize=101&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0008575" startTime="2026-10-18T01:12:35.7437880+05:00" endTime="2026-10-18T01:12:35.7447795+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="76ea9c89-cc80-445a-a4dc-5ce1bb5dab45" />
+    <UnitTestResult executionId="b7584bb3-57a7-43fe-8f90-bcfc34453cb5" testId="452f349f-e13f-4c0b-d905-6985aa07c8f1" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidGenerationIsRejectedBeforeStorage(invalid: &quot;empty&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0039504" startTime="2026-10-18T01:12:35.7957047+05:00" endTime="2026-10-18T01:12:35.7997173+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b7584bb3-57a7-43fe-8f90-bcfc34453cb5" />
+    <UnitTestResult executionId="32a1078d-4e85-423f-94cf-1d2f02285d6d" testId="c855a17c-b691-907c-99ee-8644dacf00fd" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/classifications/suggestions?targetKind=gam&quot;···)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0048228" startTime="2026-10-18T01:12:35.7356920+05:00" endTime="2026-10-18T01:12:35.7408120+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="32a1078d-4e85-423f-94cf-1d2f02285d6d" />
+    <UnitTestResult executionId="69b4facf-b05c-4327-9b3c-66b3ee8c0490" testId="66c8e715-5b84-18c9-9ceb-3752d8da2b21" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidProposalsAreRejected(kind: &quot;game&quot;, id: &quot;1&quot;, type: &quot;theme&quot;, value: &quot;anime&quot;, reason: &quot;line\nbreak&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0035517" startTime="2026-10-18T01:12:35.7482405+05:00" endTime="2026-10-18T01:12:35.7518517+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="69b4facf-b05c-4327-9b3c-66b3ee8c0490" />
+    <UnitTestResult executionId="ce428f74-5d83-4b42-8839-2e37ee9ba5ea" testId="a387fb95-7a75-9639-f7c7-698175d673b9" testName="Roblox.Trends.Tests.ClassificationApiTests.UnconfiguredReadsDoNotPretendToReturnEmptyData(path: &quot;/api/v1/classifications/suggestions&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0069182" startTime="2026-10-18T01:12:35.5910547+05:00" endTime="2026-10-18T01:12:35.5911463+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ce428f74-5d83-4b42-8839-2e37ee9ba5ea" />
+    <UnitTestResult executionId="5d619a91-d30a-4c72-a023-b4953b0b3ff3" testId="8916ac50-7ced-0f67-dd40-1d1286f2f410" testName="Roblox.Trends.Tests.ClassificationApiTests.BackendReviewConflictsAndInvalidRequestsHaveSafeHttpStatuses(conflict: True, status: Conflict)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0897344" startTime="2026-10-18T01:12:35.5928072+05:00" endTime="2026-10-18T01:12:35.6803482+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5d619a91-d30a-4c72-a023-b4953b0b3ff3" />
+    <UnitTestResult executionId="1698f4a7-5115-4a09-98a2-5aeec00d9891" testId="6d21eebd-b161-345f-4325-0c7576fcce43" testName="Roblox.Trends.Tests.ClassificationApiTests.OpenApiExposesTheReviewWorkflow" computerName="DESKTOP-DVDCT09" duration="00:00:00.5181035" startTime="2026-10-18T01:12:35.8686306+05:00" endTime="2026-10-18T01:12:36.3869296+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1698f4a7-5115-4a09-98a2-5aeec00d9891" />
+    <UnitTestResult executionId="9c21b35c-d9f6-4f3e-8eb0-41ae291c8f98" testId="56bef2dc-602e-152e-72b9-6e9bbb0f904e" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidGenerationIsRejectedBeforeStorage(invalid: &quot;null&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0022212" startTime="2026-10-18T01:12:35.8125075+05:00" endTime="2026-10-18T01:12:35.8151835+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9c21b35c-d9f6-4f3e-8eb0-41ae291c8f98" />
+    <UnitTestResult executionId="8aa8af8f-6d54-45ba-9b57-01511d6c0088" testId="788747be-1291-b7bb-df3c-56b7e5b2a716" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidGenerationIsRejectedBeforeStorage(invalid: &quot;bad_phrase&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0068048" startTime="2026-10-18T01:12:35.7881183+05:00" endTime="2026-10-18T01:12:35.7952006+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8aa8af8f-6d54-45ba-9b57-01511d6c0088" />
+    <UnitTestResult executionId="c8a9684a-9dab-489a-8ecf-a54ddfe8d305" testId="b3b151c0-adf6-c44a-ffc1-8b8f5ca475a5" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidReviewIsRejected(decision: &quot;accept&quot;, expected: &quot;suggested&quot;, reviewer: &quot; &quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0054890" startTime="2026-10-18T01:12:35.8173033+05:00" endTime="2026-10-18T01:12:35.8214674+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c8a9684a-9dab-489a-8ecf-a54ddfe8d305" />
+    <UnitTestResult executionId="13b9ca4d-03dd-4e4f-bd85-013a5369d972" testId="c595ed12-4bf2-70b2-c372-5ace9111b91d" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/classifications/suggestions?targetId=1&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0008183" startTime="2026-10-18T01:12:35.7448822+05:00" endTime="2026-10-18T01:12:35.7458780+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="13b9ca4d-03dd-4e4f-bd85-013a5369d972" />
+    <UnitTestResult executionId="fda27fb8-7aca-4ae5-835f-efa84ed0ed81" testId="9aad735c-6065-24c9-69db-87c963aa6364" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/content?sourceId=unknown&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0012053" startTime="2026-10-18T01:12:35.7409365+05:00" endTime="2026-10-18T01:12:35.7423130+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fda27fb8-7aca-4ae5-835f-efa84ed0ed81" />
+    <UnitTestResult executionId="5e6bb2ac-0f58-4d16-ac5c-988cce0c347a" testId="3e40e57d-e5f4-64e9-ef40-1d7f62772c4c" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidProposalsAreRejected(kind: &quot;game&quot;, id: &quot;01&quot;, type: &quot;mechanic&quot;, value: &quot;tycoon&quot;, reason: &quot;reason&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0012280" startTime="2026-10-18T01:12:35.7564614+05:00" endTime="2026-10-18T01:12:35.7577828+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5e6bb2ac-0f58-4d16-ac5c-988cce0c347a" />
+    <UnitTestResult executionId="a4f47aa3-52c1-4d0f-ab71-90f76d36bfe7" testId="dc161a8d-9cf0-4219-0781-81f6d9716cbb" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidProposalsAreRejected(kind: &quot;external_entity&quot;, id: &quot;not-a-guid&quot;, type: &quot;theme&quot;, value: &quot;anime&quot;, reason: &quot;reason&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0009787" startTime="2026-10-18T01:12:35.7579236+05:00" endTime="2026-10-18T01:12:35.7590035+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a4f47aa3-52c1-4d0f-ab71-90f76d36bfe7" />
+    <UnitTestResult executionId="0c7edf00-db73-489e-abf6-2162e2f82ed7" testId="c95d1de3-9b7c-9df1-ecd9-c04e6ef5d015" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/classifications/suggestions?targetKind=ext&quot;···)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0007557" startTime="2026-10-18T01:12:35.7459940+05:00" endTime="2026-10-18T01:12:35.7468259+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0c7edf00-db73-489e-abf6-2162e2f82ed7" />
+    <UnitTestResult executionId="31330d3c-c832-4635-92dd-3f704c15ed60" testId="fc0132a9-8389-08b1-13fd-516a8a0386e8" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidProposalsAreRejected(kind: &quot;game&quot;, id: &quot;1&quot;, type: &quot;theme&quot;, value: &quot;anime&quot;, reason: &quot;&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0017707" startTime="2026-10-18T01:12:35.7542079+05:00" endTime="2026-10-18T01:12:35.7543149+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="31330d3c-c832-4635-92dd-3f704c15ed60" />
+    <UnitTestResult executionId="328b1dca-424d-47bc-a674-e48813b4c0b5" testId="d0c06e41-aa10-2b0d-b057-567027c1f4b2" testName="Roblox.Trends.Tests.ClassificationApiTests.InvalidProposalsAreRejected(kind: &quot;game&quot;, id: &quot;1&quot;, type: &quot;game_link&quot;, value: &quot;2&quot;, reason: &quot;reason&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0019005" startTime="2026-10-18T01:12:35.7544546+05:00" endTime="2026-10-18T01:12:35.7562954+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="328b1dca-424d-47bc-a674-e48813b4c0b5" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/classifications/suggestions?targetKind=ext&quot;···)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="c95d1de3-9b7c-9df1-ecd9-c04e6ef5d015">
+      <Execution id="0c7edf00-db73-489e-abf6-2162e2f82ed7" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidReadFiltersFailBeforeCallingStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidProposalsAreRejected(kind: &quot;external_entity&quot;, id: &quot;not-a-guid&quot;, type: &quot;theme&quot;, value: &quot;anime&quot;, reason: &quot;reason&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="dc161a8d-9cf0-4219-0781-81f6d9716cbb">
+      <Execution id="a4f47aa3-52c1-4d0f-ab71-90f76d36bfe7" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidProposalsAreRejected" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.UnconfiguredReadsDoNotPretendToReturnEmptyData(path: &quot;/api/v1/content&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="fa4cf600-e6ea-702d-a25a-e2aeb546fb2f">
+      <Execution id="441e1e57-f338-4c64-ac2e-44af7dbfbb66" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="UnconfiguredReadsDoNotPretendToReturnEmptyData" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidGenerationIsRejectedBeforeStorage(invalid: &quot;empty&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="452f349f-e13f-4c0b-d905-6985aa07c8f1">
+      <Execution id="b7584bb3-57a7-43fe-8f90-bcfc34453cb5" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidGenerationIsRejectedBeforeStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/classifications/suggestions?targetKind=gam&quot;···)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="c855a17c-b691-907c-99ee-8644dacf00fd">
+      <Execution id="32a1078d-4e85-423f-94cf-1d2f02285d6d" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidReadFiltersFailBeforeCallingStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/classifications/suggestions?status=verifie&quot;···)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="68fc9c4b-5135-0f01-a531-cf2bb1e6ba45">
+      <Execution id="790472f3-0eab-4bec-a14c-fb0180916a20" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidReadFiltersFailBeforeCallingStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidProposalsAreRejected(kind: &quot;game&quot;, id: &quot;01&quot;, type: &quot;mechanic&quot;, value: &quot;tycoon&quot;, reason: &quot;reason&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="3e40e57d-e5f4-64e9-ef40-1d7f62772c4c">
+      <Execution id="5e6bb2ac-0f58-4d16-ac5c-988cce0c347a" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidProposalsAreRejected" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidProposalsAreRejected(kind: &quot;game&quot;, id: &quot;1&quot;, type: &quot;game_link&quot;, value: &quot;2&quot;, reason: &quot;reason&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="d0c06e41-aa10-2b0d-b057-567027c1f4b2">
+      <Execution id="328b1dca-424d-47bc-a674-e48813b4c0b5" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidProposalsAreRejected" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.BackendReviewConflictsAndInvalidRequestsHaveSafeHttpStatuses(conflict: False, status: BadRequest)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="c29f91fb-eefb-e7ef-4ffc-8ee6b69f40fa">
+      <Execution id="2a64f42d-7215-4e1e-923e-be440aa45f31" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="BackendReviewConflictsAndInvalidRequestsHaveSafeHttpStatuses" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/content?pageSize=101&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="c36dc3fe-ef3b-38db-9272-1df962681c44">
+      <Execution id="76ea9c89-cc80-445a-a4dc-5ce1bb5dab45" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidReadFiltersFailBeforeCallingStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.UnconfiguredReadsDoNotPretendToReturnEmptyData(path: &quot;/api/v1/classifications/suggestions&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="a387fb95-7a75-9639-f7c7-698175d673b9">
+      <Execution id="ce428f74-5d83-4b42-8839-2e37ee9ba5ea" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="UnconfiguredReadsDoNotPretendToReturnEmptyData" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.OpenApiExposesTheReviewWorkflow" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="6d21eebd-b161-345f-4325-0c7576fcce43">
+      <Execution id="1698f4a7-5115-4a09-98a2-5aeec00d9891" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="OpenApiExposesTheReviewWorkflow" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/content?page=0&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="f2047d5a-ca18-c11b-711a-ca35f90423c3">
+      <Execution id="9ad318c7-b195-414d-af92-969890545e06" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidReadFiltersFailBeforeCallingStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidReviewIsRejected(decision: &quot;accept&quot;, expected: &quot;suggested&quot;, reviewer: &quot; &quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="b3b151c0-adf6-c44a-ffc1-8b8f5ca475a5">
+      <Execution id="c8a9684a-9dab-489a-8ecf-a54ddfe8d305" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidReviewIsRejected" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/content?sourceId=unknown&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="9aad735c-6065-24c9-69db-87c963aa6364">
+      <Execution id="fda27fb8-7aca-4ae5-835f-efa84ed0ed81" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidReadFiltersFailBeforeCallingStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidProposalsAreRejected(kind: &quot;game&quot;, id: &quot;1&quot;, type: &quot;theme&quot;, value: &quot;anime&quot;, reason: &quot;&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="fc0132a9-8389-08b1-13fd-516a8a0386e8">
+      <Execution id="31330d3c-c832-4635-92dd-3f704c15ed60" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidProposalsAreRejected" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidGenerationIsRejectedBeforeStorage(invalid: &quot;bad_type&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="6ad48954-498a-efec-4c61-19c556cd1c59">
+      <Execution id="39dacf13-c339-446e-bff6-517a57f6c7dc" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidGenerationIsRejectedBeforeStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidReadFiltersFailBeforeCallingStorage(path: &quot;/api/v1/classifications/suggestions?targetId=1&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="c595ed12-4bf2-70b2-c372-5ace9111b91d">
+      <Execution id="13b9ca4d-03dd-4e4f-bd85-013a5369d972" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidReadFiltersFailBeforeCallingStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidProposalsAreRejected(kind: &quot;game&quot;, id: &quot;1&quot;, type: &quot;theme&quot;, value: &quot;anime&quot;, reason: &quot;line\nbreak&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="66c8e715-5b84-18c9-9ceb-3752d8da2b21">
+      <Execution id="69b4facf-b05c-4327-9b3c-66b3ee8c0490" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidProposalsAreRejected" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidGenerationIsRejectedBeforeStorage(invalid: &quot;bad_phrase&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="788747be-1291-b7bb-df3c-56b7e5b2a716">
+      <Execution id="8aa8af8f-6d54-45ba-9b57-01511d6c0088" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidGenerationIsRejectedBeforeStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.BackendReviewConflictsAndInvalidRequestsHaveSafeHttpStatuses(conflict: True, status: Conflict)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="8916ac50-7ced-0f67-dd40-1d1286f2f410">
+      <Execution id="5d619a91-d30a-4c72-a023-b4953b0b3ff3" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="BackendReviewConflictsAndInvalidRequestsHaveSafeHttpStatuses" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidReviewIsRejected(decision: &quot;accept&quot;, expected: &quot;pending&quot;, reviewer: &quot;Researcher&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="83da15d3-1704-d405-5565-d756e210f7af">
+      <Execution id="5f962d11-fe87-422c-a38a-dd94bc227827" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidReviewIsRejected" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidGenerationIsRejectedBeforeStorage(invalid: &quot;null&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="56bef2dc-602e-152e-72b9-6e9bbb0f904e">
+      <Execution id="9c21b35c-d9f6-4f3e-8eb0-41ae291c8f98" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidGenerationIsRejectedBeforeStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.ValidBoundedWritesRequirePersistentStorage" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="d3777a4a-12ab-89dd-6a23-894f786c6fc3">
+      <Execution id="9a357c94-df6c-44a2-97d9-31c8a91f8e59" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="ValidBoundedWritesRequirePersistentStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidGenerationIsRejectedBeforeStorage(invalid: &quot;too_many&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="20c64573-0b04-9f9a-c777-3adb5c0232fb">
+      <Execution id="96735ba8-66b5-4bb2-9d4a-69e6c5eab0ba" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidGenerationIsRejectedBeforeStorage" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Tests.ClassificationApiTests.InvalidReviewIsRejected(decision: &quot;approve&quot;, expected: &quot;suggested&quot;, reviewer: &quot;Researcher&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.tests\bin\debug\net10.0\roblox.trends.tests.dll" id="a485480b-4300-d9ac-71ee-18d70ad4e3f0">
+      <Execution id="ee1a722d-8d00-48c4-9e07-e2340777f3f1" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Tests\bin\Debug\net10.0\Roblox.Trends.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Tests.ClassificationApiTests" name="InvalidReviewIsRejected" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="68fc9c4b-5135-0f01-a531-cf2bb1e6ba45" executionId="790472f3-0eab-4bec-a14c-fb0180916a20" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="83da15d3-1704-d405-5565-d756e210f7af" executionId="5f962d11-fe87-422c-a38a-dd94bc227827" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6ad48954-498a-efec-4c61-19c556cd1c59" executionId="39dacf13-c339-446e-bff6-517a57f6c7dc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fa4cf600-e6ea-702d-a25a-e2aeb546fb2f" executionId="441e1e57-f338-4c64-ac2e-44af7dbfbb66" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c29f91fb-eefb-e7ef-4ffc-8ee6b69f40fa" executionId="2a64f42d-7215-4e1e-923e-be440aa45f31" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d3777a4a-12ab-89dd-6a23-894f786c6fc3" executionId="9a357c94-df6c-44a2-97d9-31c8a91f8e59" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f2047d5a-ca18-c11b-711a-ca35f90423c3" executionId="9ad318c7-b195-414d-af92-969890545e06" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a485480b-4300-d9ac-71ee-18d70ad4e3f0" executionId="ee1a722d-8d00-48c4-9e07-e2340777f3f1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="20c64573-0b04-9f9a-c777-3adb5c0232fb" executionId="96735ba8-66b5-4bb2-9d4a-69e6c5eab0ba" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c36dc3fe-ef3b-38db-9272-1df962681c44" executionId="76ea9c89-cc80-445a-a4dc-5ce1bb5dab45" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="452f349f-e13f-4c0b-d905-6985aa07c8f1" executionId="b7584bb3-57a7-43fe-8f90-bcfc34453cb5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c855a17c-b691-907c-99ee-8644dacf00fd" executionId="32a1078d-4e85-423f-94cf-1d2f02285d6d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="66c8e715-5b84-18c9-9ceb-3752d8da2b21" executionId="69b4facf-b05c-4327-9b3c-66b3ee8c0490" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a387fb95-7a75-9639-f7c7-698175d673b9" executionId="ce428f74-5d83-4b42-8839-2e37ee9ba5ea" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8916ac50-7ced-0f67-dd40-1d1286f2f410" executionId="5d619a91-d30a-4c72-a023-b4953b0b3ff3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6d21eebd-b161-345f-4325-0c7576fcce43" executionId="1698f4a7-5115-4a09-98a2-5aeec00d9891" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="56bef2dc-602e-152e-72b9-6e9bbb0f904e" executionId="9c21b35c-d9f6-4f3e-8eb0-41ae291c8f98" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="788747be-1291-b7bb-df3c-56b7e5b2a716" executionId="8aa8af8f-6d54-45ba-9b57-01511d6c0088" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b3b151c0-adf6-c44a-ffc1-8b8f5ca475a5" executionId="c8a9684a-9dab-489a-8ecf-a54ddfe8d305" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c595ed12-4bf2-70b2-c372-5ace9111b91d" executionId="13b9ca4d-03dd-4e4f-bd85-013a5369d972" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9aad735c-6065-24c9-69db-87c963aa6364" executionId="fda27fb8-7aca-4ae5-835f-efa84ed0ed81" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3e40e57d-e5f4-64e9-ef40-1d7f62772c4c" executionId="5e6bb2ac-0f58-4d16-ac5c-988cce0c347a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dc161a8d-9cf0-4219-0781-81f6d9716cbb" executionId="a4f47aa3-52c1-4d0f-ab71-90f76d36bfe7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c95d1de3-9b7c-9df1-ecd9-c04e6ef5d015" executionId="0c7edf00-db73-489e-abf6-2162e2f82ed7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fc0132a9-8389-08b1-13fd-516a8a0386e8" executionId="31330d3c-c832-4635-92dd-3f704c15ed60" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d0c06e41-aa10-2b0d-b057-567027c1f4b2" executionId="328b1dca-424d-47bc-a674-e48813b4c0b5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Список результатов" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Все загруженные результаты" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="26" executed="26" passed="26" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.13)&#xD;
+[xUnit.net 00:00:00.71]   Discovering: Roblox.Trends.Tests&#xD;
+[xUnit.net 00:00:00.88]   Discovered:  Roblox.Trends.Tests&#xD;
+[xUnit.net 00:00:00.94]   Starting:    Roblox.Trends.Tests&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: E:\Git\Roblox-Backend-Trends-Project\RobloxTrendsWebApi&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: E:\Git\Roblox-Backend-Trends-Project\RobloxTrendsWebApi&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: E:\Git\Roblox-Backend-Trends-Project\RobloxTrendsWebApi&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:03.69]   Finished:    Roblox.Trends.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

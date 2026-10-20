@@ -10,6 +10,7 @@ public sealed class ClassificationRow : RetainedRow
 	public string Confidence { get; set; } = string.Empty;
 	public string Source { get; set; } = string.Empty;
 	public string Status { get; set; } = "accepted";
+	public bool EvidenceCurrent { get; set; } = true;
 	public string? EvidenceJson { get; set; }
 	public string? ReviewedBy { get; set; }
 	public DateTime? ReviewedAtUtc { get; set; }

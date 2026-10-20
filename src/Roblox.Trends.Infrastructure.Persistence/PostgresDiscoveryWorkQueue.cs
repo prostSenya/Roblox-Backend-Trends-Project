@@ -40,6 +40,53 @@ public sealed class PostgresDiscoveryWorkQueue(TrendsDbContext db, IJobQueue job
 		return new DiscoveryWorkLease(lease, request);
 	}
 
+
+	public async Task<DiscoveryWorkLease?> ClaimPlanAsync(string planKey, string sourceId, string owner,
+		TimeSpan leaseDuration, CancellationToken cancellationToken)
+	{
+		if (string.IsNullOrWhiteSpace(planKey) || planKey.Length > 128 ||
+			sourceId is not ("roblox_search" or "roblox_recommendations" or "roblox_developer"))
+		{
+			throw new ArgumentException("Invalid discovery plan identity.");
+		}
+		// Selection only considers work belonging to this exact finite plan. Even if another
+		// discovery plan is pending, the one-shot runner cannot lease its work.
+		var candidates = new List<Guid>();
+		await using (var command = await PostgresCommands.CreateAsync(db, """
+			SELECT i.work_id FROM discovery_work_items i JOIN jobs j ON j.job_id=i.work_id
+			WHERE i.plan_key=@plan AND i.source_id=@source AND i.status='pending'
+			    AND i.expires_at_utc > clock_timestamp() AND j.expires_at_utc > clock_timestamp()
+			    AND j.attempt_count < j.max_attempts
+			    AND ((j.status='queued' AND j.available_at_utc <= clock_timestamp())
+			      OR (j.status='running' AND j.lease_until_utc <= clock_timestamp()))
+			ORDER BY j.available_at_utc, i.work_id LIMIT 8
+			""", cancellationToken, ("plan", planKey), ("source", sourceId)))
+		await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
+		{
+			while (await reader.ReadAsync(cancellationToken))
+			{
+				candidates.Add(reader.GetGuid(0));
+			}
+		}
+		foreach (Guid id in candidates)
+		{
+			JobLease? lease = await jobs.ClaimSpecificAsync(id, JobType(sourceId), sourceId,
+				owner, leaseDuration, cancellationToken);
+			if (lease is null)
+			{
+				continue;
+			}
+			DiscoveryWorkRequest? work = JsonSerializer.Deserialize<DiscoveryWorkRequest>(lease.PayloadJson);
+			if (work is null || work.Plan.PlanKey != planKey || work.Plan.SourceId != sourceId ||
+				DiscoveryWorkIdentity.WorkId(work) != lease.JobId)
+			{
+				throw new InvalidOperationException("Discovery plan-scoped payload identity mismatch.");
+			}
+			return new DiscoveryWorkLease(lease, work);
+		}
+		return null;
+	}
+
 	/// <summary>
 	/// Fences a leased page, indexes ALL retained paths, publishes continuations and completes
 	/// its job in one PostgreSQL transaction. A failed commit leaves the lease replayable.
@@ -469,6 +516,7 @@ public sealed class PostgresDiscoveryWorkQueue(TrendsDbContext db, IJobQueue job
 	{
 		"roblox_search" => "discovery_search",
 		"roblox_recommendations" => "discovery_recommendations",
+		"roblox_developer" => "discovery_developer",
 		_ => throw new ArgumentException("Unrecognized discovery source.", nameof(sourceId))
 	};
 

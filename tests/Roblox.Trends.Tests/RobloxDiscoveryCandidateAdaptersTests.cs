@@ -117,6 +117,121 @@ public sealed class RobloxDiscoveryCandidateAdaptersTests
         Assert.Equal("repeated_recommendation_cursor", page.ReasonCode);
     }
 
+    [Fact]
+    public void SearchLiveShapePreservesRootPlaceIdAndMakesProgressAcrossPages()
+    {
+        // Representative structure and IDs from the 2026-10-20 manual Search probe.
+        // This is not the raw provider JSON or a stability guarantee.
+        var first = Search();
+        var page1 = _parser.Parse(first, """
+            {"searchResults":[{"contentGroupType":"Game","contents":[
+              {"universeId":5688684783,"rootPlaceId":10045,"name":"A"},
+              {"universeId":6343637170,"rootPlaceId":20056,"name":"B"}
+            ]}],"nextPageToken":"page-2"}
+            """, DateTime.UtcNow);
+        Assert.Equal(2, page1.Origins.Count);
+        Assert.Equal(10045, JsonDocument.Parse(page1.Origins[0].EvidenceJson)
+            .RootElement.GetProperty("ProviderPlaceId").GetInt64());
+        var second = Assert.Single(page1.Continuations);
+        var payload = JsonSerializer.Deserialize<SearchDiscoveryPayload>(second.RequestJson)!;
+        Assert.Equal(64, payload.PreviousPageFingerprint!.Length);
+        var page2 = _parser.Parse(second, """
+            {"searchResults":[{"contentGroupType":"Game","contents":[
+              {"universeId":10761115872,"rootPlaceId":30067,"name":"C"},
+              {"universeId":10373715915,"rootPlaceId":40078,"name":"D"}
+            ]}],"nextPageToken":"page-3"}
+            """, DateTime.UtcNow);
+        Assert.Equal(new long[] { 10761115872, 10373715915 },
+            page2.Origins.Select(o => o.UniverseId).ToArray());
+        Assert.Single(page2.Continuations);
+    }
+
+    [Fact]
+    public void SearchStopsWhenCursorAdvancesButGamesRepeatInDifferentOrder()
+    {
+        var first = Search();
+        var page1 = _parser.Parse(first, """
+            {"searchResults":[{"contentGroupType":"Game","contents":[
+              {"universeId":10},{"universeId":20},{"universeId":20}
+            ]}],"nextPageToken":"cursor-2"}
+            """, DateTime.UtcNow);
+        Assert.Equal(2, page1.Origins.Count); // same-page duplicates are ignored
+        var second = Assert.Single(page1.Continuations);
+        var page2 = _parser.Parse(second, """
+            {"searchResults":[{"contentGroupType":"Game","contents":[
+              {"universeId":20},{"universeId":10}
+            ]}],"nextPageToken":"cursor-3"}
+            """, DateTime.UtcNow);
+        Assert.Equal("partial", page2.Coverage);
+        Assert.Equal("repeated_search_page", page2.ReasonCode);
+        Assert.Empty(page2.Origins);
+        Assert.Empty(page2.Continuations);
+    }
+
+    [Fact]
+    public void RecommendationsStopsWhenCursorChangesButAllSixGamesRepeat()
+    {
+        // Observed 2026-10-20: six IDs on both pages, different continuation cursors.
+        var first = Recommendation();
+        var page1 = _parser.Parse(first, """
+            {"games":[
+              {"universeId":1686885941,"placeId":1001},
+              {"universeId":648454481,"placeId":1002},
+              {"universeId":1451439645},
+              {"universeId":10563114921},
+              {"universeId":383310974},
+              {"universeId":3508322461}
+            ],"nextPaginationKey":"rec-page-2"}
+            """, DateTime.UtcNow);
+        Assert.Equal(6, page1.Origins.Count);
+        var second = Assert.Single(page1.Continuations.Where(x => x.Depth == 0));
+        Assert.NotNull(JsonSerializer.Deserialize<RecommendationDiscoveryPayload>(second.RequestJson)!
+            .PreviousPageFingerprint);
+        var page2 = _parser.Parse(second, """
+            {"games":[
+              {"universeId":3508322461},
+              {"universeId":383310974},
+              {"universeId":10563114921},
+              {"universeId":1451439645},
+              {"universeId":648454481},
+              {"universeId":1686885941}
+            ],"nextPaginationKey":"rec-page-3"}
+            """, DateTime.UtcNow);
+        Assert.Equal("partial", page2.Coverage);
+        Assert.Equal("repeated_recommendation_page", page2.ReasonCode);
+        Assert.Empty(page2.Origins);
+        Assert.Empty(page2.Continuations); // no new graph edges or further page
+    }
+
+    [Fact]
+    public void RecommendationSecondPageWithNewGamesStillProducesOrigins()
+    {
+        // Allows an already staged bounded page to finish if it actually adds novel IDs.
+        var first = Recommendation();
+        var page1 = _parser.Parse(first,
+            "{\"games\":[{\"universeId\":200}],\"nextPaginationKey\":\"next\"}", DateTime.UtcNow);
+        var next = Assert.Single(page1.Continuations.Where(x => x.Depth == 0));
+        var page2 = _parser.Parse(next,
+            "{\"games\":[{\"universeId\":300}],\"nextPaginationKey\":null}", DateTime.UtcNow);
+        Assert.Equal("complete", page2.Coverage);
+        Assert.Equal(300, Assert.Single(page2.Origins).UniverseId);
+        Assert.DoesNotContain(page2.Continuations, item => item.Depth == 0);
+    }
+
+    [Fact]
+    public void DiscoveryRejectsMalformedFingerprintInQueuedContinuation()
+    {
+        var work = Search();
+        var request = JsonSerializer.Deserialize<SearchDiscoveryPayload>(work.RequestJson)!;
+        Assert.Throws<ArgumentException>(() => DiscoverySourcePlanner.SearchWork(work.Plan,
+            request with { PageIndex = 1, PageToken = "next", PreviousPageFingerprint = "not-a-sha256" }, "{}"));
+        var recommendation = Recommendation();
+        var graph = JsonSerializer.Deserialize<RecommendationDiscoveryPayload>(recommendation.RequestJson)!;
+        Assert.Throws<ArgumentException>(() => DiscoverySourcePlanner.RecommendationWork(
+            recommendation.Plan, graph with { PreviousPageFingerprint = "nonsense" },
+            new RecommendationDiscoveryPath(100, [100]), 0));
+    }
+
     private static DiscoveryWorkRequest Search()
     {
         var plan = new DiscoveryWorkPlan("search-test", "roblox_search", "v1",

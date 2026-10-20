@@ -25,7 +25,7 @@ internal static class DiscoveryWorkIdentity
 		ArgumentNullException.ThrowIfNull(request.Plan);
 		DiscoveryWorkPlan plan = request.Plan;
 		if (plan.PlanKey.Length is < 1 or > 128 || plan.PlanVersion.Length is < 1 or > 128
-			|| plan.SourceId is not ("roblox_search" or "roblox_recommendations")
+			|| plan.SourceId is not ("roblox_search" or "roblox_recommendations" or "roblox_developer")
 			|| request.WorkKey.Length is < 1 or > 512 || request.RouteKey.Length is < 1 or > 128
 			|| request.RequestJson.Length is < 2 or > 8192 || request.PathJson.Length is < 2 or > 8192
 			|| request.Depth is < 0 or > 32 || request.SeedUniverseId is <= 0

@@ -90,6 +90,43 @@ public sealed class PostgresJobQueue(TrendsDbContext db) : IJobQueue
 			reader.GetGuid(4), reader.GetDateTime(5), reader.GetInt32(6), reader.IsDBNull(7) ? null : reader.GetString(7));
 	}
 
+
+	public async Task<JobLease?> ClaimSpecificAsync(Guid jobId, string jobType, string sourceId,
+		string owner, TimeSpan leaseDuration, CancellationToken cancellationToken)
+	{
+		ArgumentOutOfRangeException.ThrowIfEqual(jobId, Guid.Empty);
+		ValidateToken(jobType, nameof(jobType));
+		ValidateToken(sourceId, nameof(sourceId));
+		ValidateToken(owner, nameof(owner));
+		ValidateLease(leaseDuration);
+		await using var command = await PostgresCommands.CreateAsync(db, """
+			WITH candidate AS (
+			    SELECT job_id FROM jobs
+			    WHERE job_id=@id AND job_type=@type AND source_id=@source
+			      AND expires_at_utc > clock_timestamp() AND attempt_count < max_attempts
+			      AND ((status='queued' AND available_at_utc <= clock_timestamp())
+			        OR (status='running' AND lease_until_utc <= clock_timestamp()))
+			    FOR UPDATE SKIP LOCKED
+			)
+			UPDATE jobs SET status='running', lease_owner=@owner, lease_token=@token,
+			    lease_until_utc=LEAST(clock_timestamp()+@duration,expires_at_utc),
+			    started_at_utc=COALESCE(started_at_utc,clock_timestamp()),
+			    attempt_count=attempt_count+1, error_code=NULL, error_message=NULL
+			FROM candidate WHERE jobs.job_id=candidate.job_id
+			RETURNING jobs.job_id, job_type, payload_json::text, source_id,
+			    lease_token, lease_until_utc, attempt_count, checkpoint_json::text
+			""", cancellationToken, ("id", jobId), ("type", jobType), ("source", sourceId),
+			("owner", owner), ("token", Guid.NewGuid()), ("duration", leaseDuration));
+		await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+		if (!await reader.ReadAsync(cancellationToken))
+		{
+			return null;
+		}
+		return new JobLease(reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
+			reader.IsDBNull(3) ? null : reader.GetString(3), reader.GetGuid(4), reader.GetDateTime(5),
+			reader.GetInt32(6), reader.IsDBNull(7) ? null : reader.GetString(7));
+	}
+
 	public async Task<bool> RenewAsync(Guid jobId, Guid leaseToken, TimeSpan leaseDuration, string? checkpointJson, CancellationToken cancellationToken)
 	{
 		ValidateLease(leaseDuration);

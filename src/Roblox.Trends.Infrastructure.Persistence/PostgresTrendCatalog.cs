@@ -24,12 +24,12 @@ public sealed class PostgresTrendCatalog(TrendsDbContext db) : ITrendCatalog
 		if (string.IsNullOrWhiteSpace(query.Mechanic) == false)
 		{
 			games = games.Where(game => db.Classifications.Any(label => label.TargetKind == "game" && label.TargetId == game.UniverseId.ToString()
-				&& label.Status == "accepted" && label.LabelType == "mechanic" && label.LabelValue == query.Mechanic));
+				&& label.Status == "accepted" && label.EvidenceCurrent && label.LabelType == "mechanic" && label.LabelValue == query.Mechanic));
 		}
 		if (string.IsNullOrWhiteSpace(query.Theme) == false)
 		{
 			games = games.Where(game => db.Classifications.Any(label => label.TargetKind == "game" && label.TargetId == game.UniverseId.ToString()
-				&& label.Status == "accepted" && label.LabelType == "theme" && label.LabelValue == query.Theme));
+				&& label.Status == "accepted" && label.EvidenceCurrent && label.LabelType == "theme" && label.LabelValue == query.Theme));
 		}
 		var total = await games.LongCountAsync(cancellationToken);
 		var items = await ProjectGames(games.OrderBy(game => game.Name).ThenBy(game => game.UniverseId)
@@ -44,8 +44,11 @@ public sealed class PostgresTrendCatalog(TrendsDbContext db) : ITrendCatalog
 		{
 			return BackendResult<GameDetailsDto>.NotFound();
 		}
+		var metadata = await db.Games.AsNoTracking().Where(row => row.UniverseId == universeId.Value)
+			.Select(row => new { row.Description, row.DescriptionObservedAtUtc, row.DescriptionProvenance })
+			.SingleAsync(cancellationToken);
 		var targetId = universeId.Value.ToString(CultureInfo.InvariantCulture);
-		var labels = await db.Classifications.Where(row => row.Status == "accepted" && row.TargetKind == "game" && row.TargetId == targetId)
+		var labels = await db.Classifications.Where(row => row.Status == "accepted" && row.EvidenceCurrent && row.TargetKind == "game" && row.TargetId == targetId)
 			.OrderBy(row => row.LabelType).ThenBy(row => row.Id).Take(DetailLimit)
 			.Select(row => new ClassificationDto(row.LabelType, row.LabelValue, row.Confidence, row.Source)).ToArrayAsync(cancellationToken);
 		var cutoff = db.RetentionNowUtc;
@@ -60,7 +63,7 @@ public sealed class PostgresTrendCatalog(TrendsDbContext db) : ITrendCatalog
 		var notes = await db.Notes.Where(row => row.TargetKind == "game" && row.TargetId == targetId)
 			.OrderByDescending(row => row.CreatedAtUtc).ThenBy(row => row.Id).Take(DetailLimit)
 			.Select(row => new NoteDto(row.Id, row.Author, row.Text, row.CreatedAtUtc)).ToArrayAsync(cancellationToken);
-		var videoLinks = db.Classifications.AsNoTracking().Where(row => row.Status == "accepted"
+		var videoLinks = db.Classifications.AsNoTracking().Where(row => row.Status == "accepted" && row.EvidenceCurrent
 			&& row.TargetKind == "external_entity" && row.LabelType == "game_link" && row.LabelValue == targetId);
 		var relatedRows = await db.ExternalEntities.AsNoTracking().Where(entity => entity.EntityKind == "video"
 			&& entity.Url != null && EF.Functions.ILike(entity.Url, "https://%")
@@ -78,7 +81,8 @@ public sealed class PostgresTrendCatalog(TrendsDbContext db) : ITrendCatalog
 			&& uri.Scheme == Uri.UriSchemeHttps && string.IsNullOrWhiteSpace(uri.Host) == false)
 			.Select(row => new RelatedVideoDto(row.Entity.SourceId, row.Entity.ExternalEntityId, row.Entity.Title,
 				row.Entity.Url!, row.Link.Confidence, row.Link.Id, ParseEvidence(row.Link.EvidenceJson))).ToArray();
-		return BackendResult<GameDetailsDto>.Success(new(game, labels, summaries, videos, notes));
+		return BackendResult<GameDetailsDto>.Success(new(game, labels, summaries, videos, notes,
+			metadata.Description, metadata.DescriptionObservedAtUtc, metadata.DescriptionProvenance));
 	}
 
 	public async Task<BackendResult<PagedResult<MechanicRowDto>>> GetMechanicsAsync(PageQuery query, CancellationToken cancellationToken)
@@ -112,10 +116,10 @@ public sealed class PostgresTrendCatalog(TrendsDbContext db) : ITrendCatalog
 
 	private IQueryable<GameListItemDto> ProjectGames(IQueryable<GameRow> games) => games.Select(game => new GameListItemDto(
 		game.UniverseId, game.Name, game.DeveloperName,
-		db.Classifications.Where(label => label.Status == "accepted" && label.TargetKind == "game" && label.TargetId == game.UniverseId.ToString() && label.LabelType == "mechanic")
+		db.Classifications.Where(label => label.Status == "accepted" && label.EvidenceCurrent && label.TargetKind == "game" && label.TargetId == game.UniverseId.ToString() && label.LabelType == "mechanic")
 			.OrderByDescending(label => label.ReviewedAtUtc.HasValue).ThenByDescending(label => label.ReviewedAtUtc)
 			.ThenBy(label => label.LabelValue).ThenBy(label => label.Id).Select(label => label.LabelValue).FirstOrDefault(),
-		db.Classifications.Where(label => label.Status == "accepted" && label.TargetKind == "game" && label.TargetId == game.UniverseId.ToString() && label.LabelType == "theme")
+		db.Classifications.Where(label => label.Status == "accepted" && label.EvidenceCurrent && label.TargetKind == "game" && label.TargetId == game.UniverseId.ToString() && label.LabelType == "theme")
 			.OrderByDescending(label => label.ReviewedAtUtc.HasValue).ThenByDescending(label => label.ReviewedAtUtc)
 			.ThenBy(label => label.LabelValue).ThenBy(label => label.Id).Select(label => label.LabelValue).FirstOrDefault(),
 		null,
@@ -126,7 +130,7 @@ public sealed class PostgresTrendCatalog(TrendsDbContext db) : ITrendCatalog
 		null, null, null, "insufficient_history", "low"));
 
 	private IQueryable<LabelCount> RankLabels(string labelType) => db.Classifications
-		.Where(label => label.Status == "accepted" && label.TargetKind == "game" && label.LabelType == labelType
+		.Where(label => label.Status == "accepted" && label.EvidenceCurrent && label.TargetKind == "game" && label.LabelType == labelType
 			&& db.Games.Any(game => game.UniverseId.ToString() == label.TargetId))
 		.GroupBy(label => label.LabelValue).Select(group => new LabelCount { Label = group.Key, GameCount = group.Select(label => label.TargetId).Distinct().Count() });
 

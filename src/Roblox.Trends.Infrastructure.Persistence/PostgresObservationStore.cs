@@ -27,6 +27,10 @@ public sealed class PostgresObservationStore(TrendsDbContext db) : IObservationS
 			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(game.UniverseId);
 			ValidateText(game.Name, nameof(game.Name), 512);
 			ValidateText(game.DeveloperName, nameof(game.DeveloperName), 512);
+			if (game.Description is { Length: > 4096 } || game.DescriptionObservedAtUtc is { Kind: not DateTimeKind.Utc })
+			{
+				throw new ArgumentException("Invalid description metadata.", nameof(game));
+			}
 			if (game.CreatedAtUtc is { Kind: not DateTimeKind.Utc })
 			{
 				throw new ArgumentException("Metadata dates must use UTC.", nameof(game));
@@ -34,13 +38,46 @@ public sealed class PostgresObservationStore(TrendsDbContext db) : IObservationS
 			await using var delete = await PostgresCommands.CreateAsync(db,
 				"DELETE FROM games WHERE universe_id = @id AND expires_at_utc <= statement_timestamp()", cancellationToken, ("id", game.UniverseId));
 			await delete.ExecuteNonQueryAsync(cancellationToken);
+			// Serialize metadata changes for this Universe ID before invalidating evidence.
+			await using (var metadataLock = await PostgresCommands.CreateAsync(db,
+				"SELECT universe_id FROM games WHERE universe_id = @id FOR UPDATE", cancellationToken, ("id", game.UniverseId)))
+			{
+				await metadataLock.ExecuteScalarAsync(cancellationToken);
+			}
+			await using (var invalidate = await PostgresCommands.CreateAsync(db, """
+				UPDATE classifications SET evidence_current = FALSE
+				WHERE target_kind = 'game' AND target_id = @target AND evidence_current = TRUE
+				  AND (
+				    source = 'title-phrases-v1' AND EXISTS (
+				      SELECT 1 FROM games WHERE universe_id = @id AND name IS DISTINCT FROM @name)
+				    OR source = 'description-phrases-v1' AND @description::text IS NOT NULL AND EXISTS (
+				      SELECT 1 FROM games WHERE universe_id = @id AND description IS DISTINCT FROM @description::text)
+				  )
+				""", cancellationToken, ("target", game.UniverseId.ToString(CultureInfo.InvariantCulture)),
+				("id", game.UniverseId), ("name", game.Name), ("description", game.Description)))
+			{
+				await invalidate.ExecuteNonQueryAsync(cancellationToken);
+			}
 			await using var upsert = await PostgresCommands.CreateAsync(db, """
-				INSERT INTO games (universe_id, root_place_id, name, developer_name, created_at_utc, first_seen_at_utc, persisted_at_utc, expires_at_utc)
-				VALUES (@id, @place::bigint, @name, @developer, @created::timestamptz, statement_timestamp(), statement_timestamp(), statement_timestamp() + INTERVAL '1080 hours')
+				INSERT INTO games (universe_id, root_place_id, name, developer_name, created_at_utc,
+				    description, description_observed_at_utc, description_provenance,
+				    first_seen_at_utc, persisted_at_utc, expires_at_utc)
+				VALUES (@id, @place::bigint, @name, @developer, @created::timestamptz,
+				    @description, CASE WHEN @description::text IS NULL THEN NULL ELSE COALESCE(@observed::timestamptz, statement_timestamp()) END,
+				    CASE WHEN @description::text IS NULL THEN NULL ELSE 'roblox-games-v1' END,
+				    statement_timestamp(), statement_timestamp(), statement_timestamp() + INTERVAL '1080 hours')
 				ON CONFLICT (universe_id) DO UPDATE SET root_place_id = EXCLUDED.root_place_id, name = EXCLUDED.name,
-				    developer_name = EXCLUDED.developer_name, created_at_utc = EXCLUDED.created_at_utc
+				    developer_name = EXCLUDED.developer_name, created_at_utc = EXCLUDED.created_at_utc,
+				    description_observed_at_utc = CASE WHEN EXCLUDED.description IS NOT NULL
+				      AND games.description IS DISTINCT FROM EXCLUDED.description THEN EXCLUDED.description_observed_at_utc
+				      ELSE games.description_observed_at_utc END,
+				    description_provenance = CASE WHEN EXCLUDED.description IS NOT NULL
+				      AND games.description IS DISTINCT FROM EXCLUDED.description THEN EXCLUDED.description_provenance
+				      ELSE games.description_provenance END,
+				    description = COALESCE(EXCLUDED.description, games.description)
 				""", cancellationToken, ("id", game.UniverseId), ("place", game.RootPlaceId), ("name", game.Name),
-				("developer", game.DeveloperName), ("created", game.CreatedAtUtc));
+				("developer", game.DeveloperName), ("created", game.CreatedAtUtc), ("description", game.Description),
+				("observed", game.DescriptionObservedAtUtc));
 			await upsert.ExecuteNonQueryAsync(cancellationToken);
 		}
 

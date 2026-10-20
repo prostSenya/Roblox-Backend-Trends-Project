@@ -1,0 +1,261 @@
+﻿{
+    "Task":  58,
+    "ContractEvidence":  "unverified_until_reviewed",
+    "GeneratedAtUtc":  "2026-10-20T06:27:24.9977881+00:00",
+    "AnonymousRequests":  true,
+    "DatabaseWrites":  false,
+    "BackgroundWorker":  false,
+    "SearchQuery":  "obby",
+    "RecommendationSeedUniverseId":  994732206,
+    "PageTwoRequested":  true,
+    "Results":  [
+                    {
+                        "Source":  "search",
+                        "Page":  1,
+                        "RequestedAtUtc":  "2026-10-20T06:27:22.6395572+00:00",
+                        "StatusCode":  200,
+                        "ByteCount":  24484,
+                        "RetryAfter":  null,
+                        "RateLimitHeaders":  {
+                                                 "x-ratelimit-limit":  "4, 4;w=1",
+                                                 "x-ratelimit-reset":  "1",
+                                                 "x-ratelimit-remaining":  "3"
+                                             },
+                        "Contract":  "candidate_shape_only",
+                        "Evidence":  {
+                                         "RootKeys":  [
+                                                          "searchResults",
+                                                          "vertical",
+                                                          "filteredSearchQuery",
+                                                          "paginationMethod",
+                                                          "nextPageToken",
+                                                          "sorts",
+                                                          "sdui"
+                                                      ],
+                                         "SearchGroupTypes":  [
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game"
+                                                              ],
+                                         "ExampleGameFieldNames":  [
+                                                                       "description,name,contentType,creatorName,contentMaturity,creatorId,playerCount,ageRecommendationDisplayName,contentId,universeId,defaultLayoutData,emphasis,canonicalUrlPath,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,primaryWideVideoAssetId,totalDownVotes,nativeAdData,rootPlaceId",
+                                                                       "description,name,contentType,creatorName,contentMaturity,creatorId,playerCount,ageRecommendationDisplayName,contentId,universeId,defaultLayoutData,emphasis,canonicalUrlPath,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,primaryWideVideoAssetId,totalDownVotes,nativeAdData,rootPlaceId",
+                                                                       "description,name,contentType,creatorName,contentMaturity,creatorId,playerCount,ageRecommendationDisplayName,contentId,universeId,defaultLayoutData,emphasis,canonicalUrlPath,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,primaryWideVideoAssetId,totalDownVotes,nativeAdData,rootPlaceId"
+                                                                   ],
+                                         "GameEntries":  40,
+                                         "ExplicitUniverseIds":  40,
+                                         "EntriesWithoutUniverseId":  0,
+                                         "PlaceIdPresentWithoutUniverseId":  0,
+                                         "SampleUniverseIds":  [
+                                                                   5688684783,
+                                                                   6343637170,
+                                                                   5504530122,
+                                                                   8401518398,
+                                                                   3310460039,
+                                                                   10424350877,
+                                                                   9365749189,
+                                                                   7658676858,
+                                                                   8365871374,
+                                                                   4601145322,
+                                                                   2247578975,
+                                                                   2655478023,
+                                                                   568307879,
+                                                                   9830725726,
+                                                                   3088609243,
+                                                                   10447378977,
+                                                                   2876622588,
+                                                                   10751939592,
+                                                                   10127797448,
+                                                                   4908792642
+                                                               ],
+                                         "NextPagePresent":  true
+                                     },
+                        "Error":  null
+                    },
+                    {
+                        "Source":  "search",
+                        "Page":  2,
+                        "RequestedAtUtc":  "2026-10-20T06:27:23.7149275+00:00",
+                        "StatusCode":  200,
+                        "ByteCount":  24353,
+                        "RetryAfter":  null,
+                        "RateLimitHeaders":  {
+                                                 "x-ratelimit-limit":  "4, 4;w=1",
+                                                 "x-ratelimit-reset":  "1",
+                                                 "x-ratelimit-remaining":  "3"
+                                             },
+                        "Contract":  "candidate_shape_only",
+                        "Evidence":  {
+                                         "RootKeys":  [
+                                                          "searchResults",
+                                                          "vertical",
+                                                          "filteredSearchQuery",
+                                                          "paginationMethod",
+                                                          "nextPageToken",
+                                                          "sorts",
+                                                          "sdui"
+                                                      ],
+                                         "SearchGroupTypes":  [
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game",
+                                                                  "Game"
+                                                              ],
+                                         "ExampleGameFieldNames":  [
+                                                                       "description,name,contentType,creatorName,contentMaturity,creatorId,playerCount,ageRecommendationDisplayName,contentId,universeId,defaultLayoutData,emphasis,canonicalUrlPath,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,primaryWideVideoAssetId,totalDownVotes,nativeAdData,rootPlaceId",
+                                                                       "description,name,contentType,creatorName,contentMaturity,creatorId,playerCount,ageRecommendationDisplayName,contentId,universeId,defaultLayoutData,emphasis,canonicalUrlPath,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,primaryWideVideoAssetId,totalDownVotes,nativeAdData,rootPlaceId",
+                                                                       "description,name,contentType,creatorName,contentMaturity,creatorId,playerCount,ageRecommendationDisplayName,contentId,universeId,defaultLayoutData,emphasis,canonicalUrlPath,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,primaryWideVideoAssetId,totalDownVotes,nativeAdData,rootPlaceId"
+                                                                   ],
+                                         "GameEntries":  40,
+                                         "ExplicitUniverseIds":  40,
+                                         "EntriesWithoutUniverseId":  0,
+                                         "PlaceIdPresentWithoutUniverseId":  0,
+                                         "SampleUniverseIds":  [
+                                                                   10761115872,
+                                                                   10373715915,
+                                                                   10097037814,
+                                                                   4998493959,
+                                                                   3237615544,
+                                                                   3034836582,
+                                                                   10766493412,
+                                                                   4267277633,
+                                                                   10764221401,
+                                                                   6163884815,
+                                                                   2703506783,
+                                                                   10767572728,
+                                                                   9906154135,
+                                                                   10130749197,
+                                                                   1677201888,
+                                                                   6772885092,
+                                                                   6118572243,
+                                                                   4599924264,
+                                                                   5620182793,
+                                                                   7426755898
+                                                               ],
+                                         "NextPagePresent":  true,
+                                         "RepeatedNextPageToken":  false,
+                                         "SampleUniverseIdOverlapWithPageOne":  0
+                                     },
+                        "Error":  null
+                    },
+                    {
+                        "Source":  "recommendations",
+                        "Page":  1,
+                        "RequestedAtUtc":  "2026-10-20T06:27:24.0783310+00:00",
+                        "StatusCode":  200,
+                        "ByteCount":  3238,
+                        "RetryAfter":  null,
+                        "RateLimitHeaders":  {
+                                                 "x-ratelimit-limit":  "200, 200;w=60",
+                                                 "x-ratelimit-reset":  "35",
+                                                 "x-ratelimit-remaining":  "199"
+                                             },
+                        "Contract":  "candidate_shape_only",
+                        "Evidence":  {
+                                         "RootKeys":  [
+                                                          "games",
+                                                          "nextPaginationKey"
+                                                      ],
+                                         "SearchGroupTypes":  [
+
+                                                              ],
+                                         "ExampleGameFieldNames":  [
+                                                                       "gameDescription,canonicalUrlPath,name,creatorName,creatorId,playerCount,creatorType,imageToken,placeId,universeId,isShowSponsoredLabel,ageRecommendationDisplayName,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,price,totalDownVotes,nativeAdData,analyticsIdentifier,genre",
+                                                                       "gameDescription,canonicalUrlPath,name,creatorName,creatorId,playerCount,creatorType,imageToken,placeId,universeId,isShowSponsoredLabel,ageRecommendationDisplayName,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,price,totalDownVotes,nativeAdData,analyticsIdentifier,genre",
+                                                                       "gameDescription,canonicalUrlPath,name,creatorName,creatorId,playerCount,creatorType,imageToken,placeId,universeId,isShowSponsoredLabel,ageRecommendationDisplayName,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,price,totalDownVotes,nativeAdData,analyticsIdentifier,genre"
+                                                                   ],
+                                         "GameEntries":  6,
+                                         "ExplicitUniverseIds":  6,
+                                         "EntriesWithoutUniverseId":  0,
+                                         "PlaceIdPresentWithoutUniverseId":  0,
+                                         "SampleUniverseIds":  [
+                                                                   1686885941,
+                                                                   648454481,
+                                                                   1451439645,
+                                                                   10563114921,
+                                                                   383310974,
+                                                                   3508322461
+                                                               ],
+                                         "NextPagePresent":  true
+                                     },
+                        "Error":  null
+                    },
+                    {
+                        "Source":  "recommendations",
+                        "Page":  2,
+                        "RequestedAtUtc":  "2026-10-20T06:27:24.7351255+00:00",
+                        "StatusCode":  200,
+                        "ByteCount":  3238,
+                        "RetryAfter":  null,
+                        "RateLimitHeaders":  {
+                                                 "x-ratelimit-limit":  "200, 200;w=60",
+                                                 "x-ratelimit-reset":  "35",
+                                                 "x-ratelimit-remaining":  "198"
+                                             },
+                        "Contract":  "candidate_shape_only",
+                        "Evidence":  {
+                                         "RootKeys":  [
+                                                          "games",
+                                                          "nextPaginationKey"
+                                                      ],
+                                         "SearchGroupTypes":  [
+
+                                                              ],
+                                         "ExampleGameFieldNames":  [
+                                                                       "gameDescription,canonicalUrlPath,name,creatorName,creatorId,playerCount,creatorType,imageToken,placeId,universeId,isShowSponsoredLabel,ageRecommendationDisplayName,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,price,totalDownVotes,nativeAdData,analyticsIdentifier,genre",
+                                                                       "gameDescription,canonicalUrlPath,name,creatorName,creatorId,playerCount,creatorType,imageToken,placeId,universeId,isShowSponsoredLabel,ageRecommendationDisplayName,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,price,totalDownVotes,nativeAdData,analyticsIdentifier,genre",
+                                                                       "gameDescription,canonicalUrlPath,name,creatorName,creatorId,playerCount,creatorType,imageToken,placeId,universeId,isShowSponsoredLabel,ageRecommendationDisplayName,totalUpVotes,creatorHasVerifiedBadge,minimumAge,isSponsored,price,totalDownVotes,nativeAdData,analyticsIdentifier,genre"
+                                                                   ],
+                                         "GameEntries":  6,
+                                         "ExplicitUniverseIds":  6,
+                                         "EntriesWithoutUniverseId":  0,
+                                         "PlaceIdPresentWithoutUniverseId":  0,
+                                         "SampleUniverseIds":  [
+                                                                   1686885941,
+                                                                   648454481,
+                                                                   1451439645,
+                                                                   10563114921,
+                                                                   383310974,
+                                                                   3508322461
+                                                               ],
+                                         "NextPagePresent":  true,
+                                         "RepeatedNextPageToken":  false,
+                                         "SampleUniverseIdOverlapWithPageOne":  6
+                                     },
+                        "Error":  null
+                    }
+                ]
+}

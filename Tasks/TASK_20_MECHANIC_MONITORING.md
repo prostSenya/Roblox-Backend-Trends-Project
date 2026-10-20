@@ -1,3 +1,35 @@
+## Обновление 2026-10-20 — фаза 7: Trend Discovery Feed
+
+**Статус: финальная кодовая фаза подготовлена; Task 20 всё ещё не прошёл runtime/PG-приёмку.** Создан on-demand `/api/v1/roblox/trend-discovery-feed` поверх current Opportunity, observed Lifecycle и mechanic×theme pairs. Подборка различает двухдневно подтверждённый `research_now` одиночной метки, однократно наблюдённую `research_candidate` пару, `watch` и `context` для реально сохранённой смены стадии. Никакого числового score, отдельных запросов к Roblox, алертов, новых миграций или Scheduler. Источники с превышением capacity не дают частичный рейтинг; truncation/нехватка history отмечены. **.NET build, тесты и PostgreSQL не запускались по просьбе пользователя** — чекбоксы приёмки ниже не отмечены. [Детали](../TASK20_TREND_DISCOVERY_FEED_PHASE7_README.md).
+
+## Task 20 — фаза 6: Mechanic × Theme combinations (2026-10-20)
+
+**Статус: код подготовлен; runtime/приёмка открыты.** Read-only `/api/v1/roblox/mechanic-theme-combinations` строит пересечения *одной игры* с accepted+current механикой и темой, сравнивает рост пары по одним и тем же Task 19 окнам с двумя **исключающими пару** baseline, показывает знаменатели, недостающие данные и причины `research_candidate/watch/no_signal/insufficient_evidence`. Уникальные UniverseId учитываются по каждой паре один раз. Нет Opportunity Score, новых миграций, Roblox HTTP и изменений Scheduler. .NET/test/PG не запускались по просьбе пользователя; [подробности](../TASK20_MECHANIC_THEME_COMBINATIONS_PHASE6_README.md).
+
+## Обновление 2026-10-20 — фаза 5: Opportunity Detection (код подготовлен)
+
+Read-only triage текущих accepted/current механик и тем, на основании Early Signals и **только фактических ежедневных Lifecycle captures**. Случайные всплески и реконструкция истории не дают высокий приоритет. API возвращает ordinal priority, причины, ограничения и явный null вместо недостоверного Opportunity Score. Переход к автоматическим действиям не включён. **.NET/PG/runtime/xUnit не проверены по просьбе пользователя, критерии приёмки [ ] остаются открыты.** [Описание](../TASK20_OPPORTUNITY_DETECTION_PHASE5_README.md).
+
+## Обновление 2026-10-20 — фаза 4: Trend Lifecycle (исходники подготовлены)
+
+Append-once реальные дневные снимки механик/тем, а не историзация реконструированных статусов; новая ручная роль `lifecycle_once`, новая таблица с retention 45d и read-only API `/api/v1/roblox/trend-lifecycle`. Стадии экспериментальные и не обещают пика. Миграция и deploy.sql подготовлены; C#/.NET/PG/tests/runtime не проверены по просьбе пользователя, приёмка фазы открыта. [Описание](../TASK20_TREND_LIFECYCLE_PHASE4_README.md).
+
+## Обновление 2026-10-20 — фаза 3: ранние сигналы (код, приёмка открыта)
+
+- Подготовлены `EarlyTrendSignalEvaluator`, read-only PostgreSQL-reader, API `/api/v1/roblox/early-signals` и DI.
+- Понятные статусы `insufficient_data/no_signal/watch/emerging_candidate`, `evidence`, `blockingReasons`, `cautions`; окно истории за 3 последовательных дня и `newlyEmergingComparedWithPreviousDay` как реконструкция с **текущим** membership, не факт наличия метки в прошлые дни.
+- Численные пороги черновые; developer diversity только по display names; не заявляется подтверждённый creatorId или вероятность будущего пика.
+- Никаких автоматических записей/alerts, миграций и включения Scheduled Discovery. .NET, xUnit, PG, API/Windows не запускались по просьбе пользователя: **все критерии приёмки остаются [ ]**.
+- [Описание этапа](../TASK20_EARLY_SIGNALS_PHASE3_README.md). Далее: интеграционная приёмка фаз 1–3 после применения миграции в тестовом PostgreSQL и ручная калибровка на реальной истории.
+
+## Обновление 2026-10-20 — фаза 2 (код подготовлен)
+
+Добавлены read-only групповые метрики `mechanic/theme` за 1/3/7 дней по policy Task 19, `accepted + evidenceCurrent`, отдельные знаменатели и `unknown`, медиана определённых процентов, сумма пригодных Visits delta, подсчёт unlabelled/пересечений. Новый endpoint `/api/v1/roblox/label-trends`, ограничение объёма с `capacity_exceeded`; без новых миграций (миграция фазы 1 по-прежнему обязательна). **Сборка, unit/integration tests и runtime/PG не запускались по просьбе пользователя; приёмка и все чекбоксы ниже остаются открыты.** [Описание](../TASK20_GROUP_TRENDS_PHASE2_README.md).
+
+## Обновление 2026-10-20 — первая фаза Task 20
+
+**Код подготовлен, приёмка открыта.** Добавлено хранение Roblox description/UTC metadata provenance, поиск явных фраз `mechanic`/`theme` по описанию через существующий ручной review, явный `evidenceCurrent` и деактивация устаревших автоматически полученных меток без перезаписи решения исследователя. Предусмотрена аддитивная миграция. Task 58 автоматический Search/Developer/Graph не активирован, WinForms и сервер — параллельные треки. **.NET build, tests, migration, live-проверка не проводились по просьбе пользователя; все чекбоксы Task 20 остаются [ ].** Дальше — групповые временные метрики. [Детали](../TASK20_DESCRIPTION_PHASE1_README.md).
+
 # TASK 20 — Подтверждённые механики и групповая динамика
 
 Статус на 2026-10-18: **не начато**. Создана конкретная задача по итогам интервью; реализации и проверок нового функционала нет.

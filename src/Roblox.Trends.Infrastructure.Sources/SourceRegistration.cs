@@ -27,6 +27,23 @@ public static class SourceRegistration
         var gamesClient = services.AddHttpClient<RobloxSourceAdapter>(client => client.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         if (sharedBudgetEnabled) gamesClient.AddHttpMessageHandler<RobloxSharedBudgetHandler>();
+		// Always enforce the PostgreSQL-wide budget for explicitly invoked discovery HTTP;
+		// unlike legacy Charts clients, discovery may never run unbudgeted.
+		services.AddSingleton<RobloxDiscoveryPageAdapter>();
+		services.AddHttpClient<RobloxDiscoveryLivePageClient>(client => client.Timeout = Timeout.InfiniteTimeSpan)
+			.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+			{
+				AllowAutoRedirect = false, UseCookies = false
+			})
+			.AddHttpMessageHandler<RobloxSharedBudgetHandler>();
+        // Separate and explicitly invoked only by discovery_once; two GETs per retained creator
+        // (first creator page + independent games metadata identity verification).
+        services.AddHttpClient<RobloxCreatorGamesLivePageClient>(client => client.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false, UseCookies = false, UseDefaultCredentials = false
+            })
+            .AddHttpMessageHandler<RobloxSharedBudgetHandler>();
 		services.AddScoped<ITrendSourceAdapter>(provider => provider.GetRequiredService<RobloxSourceAdapter>());
 		services.TryAddSingleton<RobloxChartsThrottleState>();
 		services.AddTransient<RobloxChartsRateLimitHandler>();

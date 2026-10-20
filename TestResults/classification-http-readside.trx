@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="f4299139-92e8-4a25-af92-68b10e4b48be" name="Admin@DESKTOP-DVDCT09 2026-10-18 01:16:46" runUser="DESKTOP-DVDCT09\Admin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-18T01:16:46.7237639+05:00" queuing="2026-10-18T01:16:46.7237643+05:00" start="2026-10-18T01:16:42.9872374+05:00" finish="2026-10-18T01:16:48.7141519+05:00" />
+  <TestSettings name="default" id="c93ac1c1-ed93-49ac-945e-c4616add923c">
+    <Deployment runDeploymentRoot="Admin_DESKTOP-DVDCT09_2026-10-18_01_16_46" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="52715785-16ce-47d6-85ea-969a980b238a" testId="616c706d-43dc-c7ed-b705-76b9bf32e409" testName="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.UnacceptedLabelsAreInvisibleToCatalogFiltersRankingsAndAnalysis(status: &quot;suggested&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0715213" startTime="2026-10-18T01:16:48.1388844+05:00" endTime="2026-10-18T01:16:48.2672860+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="52715785-16ce-47d6-85ea-969a980b238a" />
+    <UnitTestResult executionId="499c4417-7644-4594-8fd7-221f4f3fd124" testId="473a61de-ac2c-3cee-b183-ae47c103d7b3" testName="Roblox.Trends.Persistence.Tests.ClassificationHttpTests.UnknownTargetsAndStaleEvidenceReturnSafe404And409" computerName="DESKTOP-DVDCT09" duration="00:00:00.1305300" startTime="2026-10-18T01:16:47.5438646+05:00" endTime="2026-10-18T01:16:47.7410938+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="499c4417-7644-4594-8fd7-221f4f3fd124" />
+    <UnitTestResult executionId="af72346d-9bdf-48e2-8960-4fbbc2909c37" testId="e96719d7-2a6c-e211-f1aa-f798e74253ee" testName="Roblox.Trends.Persistence.Tests.ClassificationHttpTests.ReviewWorkflowPublishesRelatedVideoAndLabelsButKeepsTheOldSnapshotImmutable" computerName="DESKTOP-DVDCT09" duration="00:00:02.2194784" startTime="2026-10-18T01:16:45.2053579+05:00" endTime="2026-10-18T01:16:47.5436664+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="af72346d-9bdf-48e2-8960-4fbbc2909c37" />
+    <UnitTestResult executionId="052aee10-01f2-4bf7-932a-578dd1b1c637" testId="3b607761-073c-54d0-e7ae-a43e056285fc" testName="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.ReaderOmitsLinksWithExpiredParentsAndUnacceptedLinks" computerName="DESKTOP-DVDCT09" duration="00:00:00.0174578" startTime="2026-10-18T01:16:46.9989863+05:00" endTime="2026-10-18T01:16:47.0909519+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="052aee10-01f2-4bf7-932a-578dd1b1c637" />
+    <UnitTestResult executionId="076c0058-4988-407a-8060-39af56aea46f" testId="97aa85ee-f7ba-b97c-403c-9890aa6ec43f" testName="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.DuplicateLinksDoNotConsumeTheRelatedVideoLimit" computerName="DESKTOP-DVDCT09" duration="00:00:00.1270087" startTime="2026-10-18T01:16:46.7231999+05:00" endTime="2026-10-18T01:16:46.9047142+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="076c0058-4988-407a-8060-39af56aea46f" />
+    <UnitTestResult executionId="2859a26e-a25b-4eac-b91e-0e4feb8702b3" testId="36cf1388-f61e-3d12-b330-ce576afeb9fa" testName="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.UnacceptedLabelsAreInvisibleToCatalogFiltersRankingsAndAnalysis(status: &quot;rejected&quot;)" computerName="DESKTOP-DVDCT09" duration="00:00:00.0414795" startTime="2026-10-18T01:16:48.2674870+05:00" endTime="2026-10-18T01:16:48.3776722+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2859a26e-a25b-4eac-b91e-0e4feb8702b3" />
+    <UnitTestResult executionId="0a8cd69f-683b-40e1-be12-0c8f23a30139" testId="0d449053-4bac-3f47-6f7b-a478fde2ac36" testName="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.PrimaryLabelsPreferLatestReviewThenStableValueAndLegacyRemainsAccepted" computerName="DESKTOP-DVDCT09" duration="00:00:00.0851739" startTime="2026-10-18T01:16:47.0911298+05:00" endTime="2026-10-18T01:16:47.2493833+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0a8cd69f-683b-40e1-be12-0c8f23a30139" />
+    <UnitTestResult executionId="14604733-8cb9-4014-97e6-dda865224923" testId="297efff9-5512-119f-a220-fd5ccc781821" testName="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.ReaderExcludesReviewsAfterCaptureFromPrimaryFiltersProvenanceAndExpiry" computerName="DESKTOP-DVDCT09" duration="00:00:01.0378338" startTime="2026-10-18T01:16:45.2041208+05:00" endTime="2026-10-18T01:16:46.3647236+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="14604733-8cb9-4014-97e6-dda865224923" />
+    <UnitTestResult executionId="3d395eac-a870-40ec-8349-733425023783" testId="cff962c8-92b1-e6ec-3bbe-e73dbb684f76" testName="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.RelatedVideosRequireLiveAcceptedLinksAndVideoMetadataWithHttpsUrl" computerName="DESKTOP-DVDCT09" duration="00:00:00.0254981" startTime="2026-10-18T01:16:46.9050588+05:00" endTime="2026-10-18T01:16:46.9986215+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3d395eac-a870-40ec-8349-733425023783" />
+    <UnitTestResult executionId="0fea4e6b-4095-42b9-a8ac-b2e139b45c52" testId="1d611f6d-1546-99a7-4e8a-ccaf4ab8f237" testName="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.SnapshotPersistsReviewedClassificationAndLinkEvidenceWithSourceLimitedExpiry" computerName="DESKTOP-DVDCT09" duration="00:00:00.2708299" startTime="2026-10-18T01:16:46.3787545+05:00" endTime="2026-10-18T01:16:46.7223483+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0fea4e6b-4095-42b9-a8ac-b2e139b45c52" />
+    <UnitTestResult executionId="b73e872b-c458-4902-b7ec-180d7447a13d" testId="6149eadc-d769-2beb-a7d4-274dd974e485" testName="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.ReaderRejectsOversizedClassificationEvidenceInsteadOfSilentlyTruncating" computerName="DESKTOP-DVDCT09" duration="00:00:00.8333353" startTime="2026-10-18T01:16:47.2495474+05:00" endTime="2026-10-18T01:16:48.1381376+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b73e872b-c458-4902-b7ec-180d7447a13d" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassificationHttpTests.UnknownTargetsAndStaleEvidenceReturnSafe404And409" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="473a61de-ac2c-3cee-b183-ae47c103d7b3">
+      <Execution id="499c4417-7644-4594-8fd7-221f4f3fd124" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassificationHttpTests" name="UnknownTargetsAndStaleEvidenceReturnSafe404And409" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.RelatedVideosRequireLiveAcceptedLinksAndVideoMetadataWithHttpsUrl" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="cff962c8-92b1-e6ec-3bbe-e73dbb684f76">
+      <Execution id="3d395eac-a870-40ec-8349-733425023783" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests" name="RelatedVideosRequireLiveAcceptedLinksAndVideoMetadataWithHttpsUrl" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.UnacceptedLabelsAreInvisibleToCatalogFiltersRankingsAndAnalysis(status: &quot;suggested&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="616c706d-43dc-c7ed-b705-76b9bf32e409">
+      <Execution id="52715785-16ce-47d6-85ea-969a980b238a" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests" name="UnacceptedLabelsAreInvisibleToCatalogFiltersRankingsAndAnalysis" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.ReaderRejectsOversizedClassificationEvidenceInsteadOfSilentlyTruncating" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="6149eadc-d769-2beb-a7d4-274dd974e485">
+      <Execution id="b73e872b-c458-4902-b7ec-180d7447a13d" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests" name="ReaderRejectsOversizedClassificationEvidenceInsteadOfSilentlyTruncating" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.ReaderExcludesReviewsAfterCaptureFromPrimaryFiltersProvenanceAndExpiry" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="297efff9-5512-119f-a220-fd5ccc781821">
+      <Execution id="14604733-8cb9-4014-97e6-dda865224923" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests" name="ReaderExcludesReviewsAfterCaptureFromPrimaryFiltersProvenanceAndExpiry" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.SnapshotPersistsReviewedClassificationAndLinkEvidenceWithSourceLimitedExpiry" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="1d611f6d-1546-99a7-4e8a-ccaf4ab8f237">
+      <Execution id="0fea4e6b-4095-42b9-a8ac-b2e139b45c52" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests" name="SnapshotPersistsReviewedClassificationAndLinkEvidenceWithSourceLimitedExpiry" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassificationHttpTests.ReviewWorkflowPublishesRelatedVideoAndLabelsButKeepsTheOldSnapshotImmutable" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="e96719d7-2a6c-e211-f1aa-f798e74253ee">
+      <Execution id="af72346d-9bdf-48e2-8960-4fbbc2909c37" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassificationHttpTests" name="ReviewWorkflowPublishesRelatedVideoAndLabelsButKeepsTheOldSnapshotImmutable" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.PrimaryLabelsPreferLatestReviewThenStableValueAndLegacyRemainsAccepted" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="0d449053-4bac-3f47-6f7b-a478fde2ac36">
+      <Execution id="0a8cd69f-683b-40e1-be12-0c8f23a30139" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests" name="PrimaryLabelsPreferLatestReviewThenStableValueAndLegacyRemainsAccepted" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.UnacceptedLabelsAreInvisibleToCatalogFiltersRankingsAndAnalysis(status: &quot;rejected&quot;)" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="36cf1388-f61e-3d12-b330-ce576afeb9fa">
+      <Execution id="2859a26e-a25b-4eac-b91e-0e4feb8702b3" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests" name="UnacceptedLabelsAreInvisibleToCatalogFiltersRankingsAndAnalysis" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.ReaderOmitsLinksWithExpiredParentsAndUnacceptedLinks" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="3b607761-073c-54d0-e7ae-a43e056285fc">
+      <Execution id="052aee10-01f2-4bf7-932a-578dd1b1c637" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests" name="ReaderOmitsLinksWithExpiredParentsAndUnacceptedLinks" />
+    </UnitTest>
+    <UnitTest name="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests.DuplicateLinksDoNotConsumeTheRelatedVideoLimit" storage="e:\git\roblox-backend-trends-project\tests\roblox.trends.persistence.tests\bin\debug\net10.0\roblox.trends.persistence.tests.dll" id="97aa85ee-f7ba-b97c-403c-9890aa6ec43f">
+      <Execution id="076c0058-4988-407a-8060-39af56aea46f" />
+      <TestMethod codeBase="E:\Git\Roblox-Backend-Trends-Project\tests\Roblox.Trends.Persistence.Tests\bin\Debug\net10.0\Roblox.Trends.Persistence.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Roblox.Trends.Persistence.Tests.ClassifiedReadsideTests" name="DuplicateLinksDoNotConsumeTheRelatedVideoLimit" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="616c706d-43dc-c7ed-b705-76b9bf32e409" executionId="52715785-16ce-47d6-85ea-969a980b238a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="473a61de-ac2c-3cee-b183-ae47c103d7b3" executionId="499c4417-7644-4594-8fd7-221f4f3fd124" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e96719d7-2a6c-e211-f1aa-f798e74253ee" executionId="af72346d-9bdf-48e2-8960-4fbbc2909c37" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3b607761-073c-54d0-e7ae-a43e056285fc" executionId="052aee10-01f2-4bf7-932a-578dd1b1c637" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="97aa85ee-f7ba-b97c-403c-9890aa6ec43f" executionId="076c0058-4988-407a-8060-39af56aea46f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="36cf1388-f61e-3d12-b330-ce576afeb9fa" executionId="2859a26e-a25b-4eac-b91e-0e4feb8702b3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0d449053-4bac-3f47-6f7b-a478fde2ac36" executionId="0a8cd69f-683b-40e1-be12-0c8f23a30139" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="297efff9-5512-119f-a220-fd5ccc781821" executionId="14604733-8cb9-4014-97e6-dda865224923" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="cff962c8-92b1-e6ec-3bbe-e73dbb684f76" executionId="3d395eac-a870-40ec-8349-733425023783" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1d611f6d-1546-99a7-4e8a-ccaf4ab8f237" executionId="0fea4e6b-4095-42b9-a8ac-b2e139b45c52" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6149eadc-d769-2beb-a7d4-274dd974e485" executionId="b73e872b-c458-4902-b7ec-180d7447a13d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Список результатов" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Все загруженные результаты" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="11" executed="11" passed="11" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.13)&#xD;
+[xUnit.net 00:00:00.10]   Discovering: Roblox.Trends.Persistence.Tests&#xD;
+[xUnit.net 00:00:00.15]   Discovered:  Roblox.Trends.Persistence.Tests&#xD;
+[xUnit.net 00:00:00.18]   Starting:    Roblox.Trends.Persistence.Tests&#xD;
+[xUnit.net 00:00:05.12]   Finished:    Roblox.Trends.Persistence.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

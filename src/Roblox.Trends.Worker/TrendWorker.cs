@@ -149,8 +149,23 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 			heartbeatState.RecordError("job_attempt_failed");
             var code = exception is JobExecutionException execution ? execution.Code : SafeCode(exception);
 			var retryable = exception is JobExecutionException expected ? expected.Retryable : exception is not (ArgumentException or JsonException);
+			TimeSpan retryDelay = TimeSpan.FromSeconds(Math.Min(300, Math.Pow(2, lease.AttemptCount) * 5));
+			if (exception is JobExecutionException { RetryNotBeforeUtc: { } retryAt })
+			{
+				TimeSpan providerDelay = retryAt - clock.GetUtcNow().UtcDateTime;
+				if (providerDelay > TimeSpan.FromDays(1))
+				{
+					// The queue permits at most one day per retry. Never shorten a longer provider cooldown.
+					retryable = false;
+					code = "source_retry_after_exceeds_job_budget";
+				}
+				else if (providerDelay > retryDelay)
+				{
+					retryDelay = providerDelay;
+				}
+			}
 			await queue.FailOrRetryAsync(lease.JobId, lease.LeaseToken, code, retryable,
-				TimeSpan.FromSeconds(Math.Min(300, Math.Pow(2, lease.AttemptCount) * 5)), stoppingToken);
+				retryDelay, stoppingToken);
 			logger.LogWarning("Job {JobId} attempt {Attempt} ended with {ErrorCode}; retryable {Retryable}", lease.JobId, lease.AttemptCount, code, retryable);
 		}
 		finally

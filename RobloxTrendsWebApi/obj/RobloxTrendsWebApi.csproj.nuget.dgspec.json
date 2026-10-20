@@ -1,26 +1,27 @@
 {
   "format": 1,
   "restore": {
-    "E:\\Git\\Roblox-Backend-Trends-Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj": {}
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj": {}
   },
   "projects": {
-    "E:\\Git\\Roblox-Backend-Trends-Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj",
         "projectName": "RobloxTrendsWebApi",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\RobloxTrendsWebApi\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -28,20 +29,20 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj"
               }
             }
           }
@@ -53,14 +54,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -95,7 +97,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
@@ -513,23 +515,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj",
         "projectName": "Roblox.Trends.Adapters.GoogleTrends",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.GoogleTrends\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.GoogleTrends\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -537,8 +540,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
               }
             }
           }
@@ -550,14 +553,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -579,7 +583,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -857,23 +861,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Roblox\\Roblox.Trends.Adapters.Roblox.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Roblox\\Roblox.Trends.Adapters.Roblox.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Roblox\\Roblox.Trends.Adapters.Roblox.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Roblox\\Roblox.Trends.Adapters.Roblox.csproj",
         "projectName": "Roblox.Trends.Adapters.Roblox",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Roblox\\Roblox.Trends.Adapters.Roblox.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Roblox\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Roblox\\Roblox.Trends.Adapters.Roblox.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Roblox\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -881,8 +886,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
               }
             }
           }
@@ -894,14 +899,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -923,7 +929,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -1201,23 +1207,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.TikTok\\Roblox.Trends.Adapters.TikTok.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.TikTok\\Roblox.Trends.Adapters.TikTok.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.TikTok\\Roblox.Trends.Adapters.TikTok.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.TikTok\\Roblox.Trends.Adapters.TikTok.csproj",
         "projectName": "Roblox.Trends.Adapters.TikTok",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.TikTok\\Roblox.Trends.Adapters.TikTok.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.TikTok\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.TikTok\\Roblox.Trends.Adapters.TikTok.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.TikTok\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -1225,8 +1232,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
               }
             }
           }
@@ -1238,14 +1245,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -1267,7 +1275,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -1545,23 +1553,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Wordstat\\Roblox.Trends.Adapters.Wordstat.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Wordstat\\Roblox.Trends.Adapters.Wordstat.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Wordstat\\Roblox.Trends.Adapters.Wordstat.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Wordstat\\Roblox.Trends.Adapters.Wordstat.csproj",
         "projectName": "Roblox.Trends.Adapters.Wordstat",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Wordstat\\Roblox.Trends.Adapters.Wordstat.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Wordstat\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Wordstat\\Roblox.Trends.Adapters.Wordstat.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Wordstat\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -1569,8 +1578,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
               }
             }
           }
@@ -1582,14 +1591,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -1611,7 +1621,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -1889,23 +1899,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.YouTube\\Roblox.Trends.Adapters.YouTube.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.YouTube\\Roblox.Trends.Adapters.YouTube.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.YouTube\\Roblox.Trends.Adapters.YouTube.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.YouTube\\Roblox.Trends.Adapters.YouTube.csproj",
         "projectName": "Roblox.Trends.Adapters.YouTube",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.YouTube\\Roblox.Trends.Adapters.YouTube.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.YouTube\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.YouTube\\Roblox.Trends.Adapters.YouTube.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.YouTube\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -1913,8 +1924,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
               }
             }
           }
@@ -1926,14 +1937,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -1955,7 +1967,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -2233,23 +2245,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj",
         "projectName": "Roblox.Trends.Application",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -2257,11 +2270,11 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Domain\\Roblox.Trends.Domain.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Domain\\Roblox.Trends.Domain.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Domain\\Roblox.Trends.Domain.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Domain\\Roblox.Trends.Domain.csproj"
               }
             }
           }
@@ -2273,14 +2286,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -2302,7 +2316,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -2580,23 +2594,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj",
         "projectName": "Roblox.Trends.Contracts",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Contracts\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Contracts\\Roblox.Trends.Contracts.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Contracts\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -2613,14 +2628,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -2642,7 +2658,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -2920,23 +2936,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Domain\\Roblox.Trends.Domain.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Domain\\Roblox.Trends.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Domain\\Roblox.Trends.Domain.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Domain\\Roblox.Trends.Domain.csproj",
         "projectName": "Roblox.Trends.Domain",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Domain\\Roblox.Trends.Domain.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Domain\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Domain\\Roblox.Trends.Domain.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Domain\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -2953,14 +2970,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -2982,7 +3000,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -3260,23 +3278,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj",
         "projectName": "Roblox.Trends.Infrastructure.Analysis",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Analysis\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Analysis\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -3284,11 +3303,11 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj"
               }
             }
           }
@@ -3300,14 +3319,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -3338,7 +3358,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
@@ -3756,23 +3776,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj",
         "projectName": "Roblox.Trends.Infrastructure.Cache",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Cache\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Cache\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -3780,11 +3801,11 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj"
               }
             }
           }
@@ -3796,14 +3817,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -3834,7 +3856,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
@@ -4252,23 +4274,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj",
         "projectName": "Roblox.Trends.Infrastructure.GoogleDrive",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -4276,11 +4299,11 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj"
               }
             }
           }
@@ -4292,14 +4315,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -4324,7 +4348,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
@@ -4742,23 +4766,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj",
         "projectName": "Roblox.Trends.Infrastructure.Persistence",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Persistence\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Persistence\\Roblox.Trends.Infrastructure.Persistence.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Persistence\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -4766,8 +4791,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
               }
             }
           }
@@ -4779,14 +4804,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -4826,7 +4852,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
@@ -5244,23 +5270,24 @@
         }
       }
     },
-    "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj": {
+    "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj",
+        "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj",
         "projectName": "Roblox.Trends.Infrastructure.Sources",
-        "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj",
-        "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
-        "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Sources\\obj\\",
+        "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj",
+        "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Sources\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
-          "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
+          "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -5268,20 +5295,20 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.GoogleTrends\\Roblox.Trends.Adapters.GoogleTrends.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Roblox\\Roblox.Trends.Adapters.Roblox.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Roblox\\Roblox.Trends.Adapters.Roblox.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Roblox\\Roblox.Trends.Adapters.Roblox.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Roblox\\Roblox.Trends.Adapters.Roblox.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.TikTok\\Roblox.Trends.Adapters.TikTok.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.TikTok\\Roblox.Trends.Adapters.TikTok.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.TikTok\\Roblox.Trends.Adapters.TikTok.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.TikTok\\Roblox.Trends.Adapters.TikTok.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Wordstat\\Roblox.Trends.Adapters.Wordstat.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.Wordstat\\Roblox.Trends.Adapters.Wordstat.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Wordstat\\Roblox.Trends.Adapters.Wordstat.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.Wordstat\\Roblox.Trends.Adapters.Wordstat.csproj"
               },
-              "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.YouTube\\Roblox.Trends.Adapters.YouTube.csproj": {
-                "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Adapters.YouTube\\Roblox.Trends.Adapters.YouTube.csproj"
+              "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.YouTube\\Roblox.Trends.Adapters.YouTube.csproj": {
+                "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Adapters.YouTube\\Roblox.Trends.Adapters.YouTube.csproj"
               }
             }
           }
@@ -5293,14 +5320,15 @@
           ]
         },
         "restoreLockProperties": {
-          "restorePackagesWithLockFile": "true"
+          "restorePackagesWithLockFile": "true",
+          "restoreLockedMode": true
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -5325,7 +5353,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

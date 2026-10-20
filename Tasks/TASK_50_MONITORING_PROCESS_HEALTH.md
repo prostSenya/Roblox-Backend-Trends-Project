@@ -1,3 +1,5 @@
+> Закрыта как задача прежнего ТЗ (2026-10-20) по поручению пользователя. Закрытие не означает выполнения открытых критериев. Ниже сохранены исторические результаты и незавершённые пункты; актуальная переоценка ведётся в [TASK.md](TASK.md).
+
 # TASK 50 — Состояние процессов и работоспособность мониторинга
 
 Дата: 2026-10-19. **Статус реализации: не начато; ТЗ подготовлено.** Подготовка документа не означает реализации контрактов, telemetry или интерфейса. Родительское направление — [TASK 33](TASK_33_WINFORMS_MIGRATION.md), серверные контракты — [TASK 34](TASK_34_WINFORMS_CONTRACTS.md).
@@ -75,7 +77,7 @@
 
 ## Прогресс 2026-10-20: первый read-контракт, не приёмка
 
-Добавлен loopback-only `/api/v1/monitoring/runtime`: API доказывает только обработку текущего запроса; для collection/scheduler/cleanup выводится `unknown`, `heartbeat_not_instrumented`. Достоверные owner/instance/expected-roles/heartbeat отсутствуют. **Task 50 остаётся открытым**. Нет новых migrations/worker producers. Сборка и runtime не проверялись по просьбе пользователя. [Техническое описание](../TASKS50_52_DIAGNOSTICS_README.md).
+Добавлен loopback-only `/api/v1/monitoring/runtime`: API доказывает только обработку текущего запроса; для collection/scheduler/cleanup выводится `unknown`, `heartbeat_not_instrumented`. Достоверные owner/instance/expected-roles/heartbeat отсутствуют. **Task 50 остаётся открытым**. Нет новых migrations/worker producers. Сборка и runtime не проверялись по просьбе пользователя. Техническое описание (историческая ссылка: ../TASKS50_52_DIAGNOSTICS_README.md; файл отсутствует в текущем checkout).
 
 ## Backend phase — genuine worker heartbeat (2026-10-20; source only)
 

@@ -79,7 +79,7 @@ public sealed class YouTubeSourceAdapter : ITrendSourceAdapter
 			TryParseIds(request.ExternalEntityIds, out string[] ids);
 			VideoBatch batch = await ReadVideosAsync(ids.Take(request.Limit).ToArray(), operation.Token);
 			return batch.ErrorCode is not null
-				? Unavailable<SourceEntity>(batch.ErrorCode)
+				? Unavailable<SourceEntity>(batch.ErrorCode, batch.RetryNotBeforeUtc)
 				: new(SourceAvailability.Available, batch.Videos.Select(ToEntity).ToArray(), null,
 					batch.Videos.Count == 0 ? "entities_not_found" : "current_metadata_only");
 		}
@@ -113,7 +113,7 @@ public sealed class YouTubeSourceAdapter : ITrendSourceAdapter
 			VideoBatch batch = await ReadVideosAsync(ids, operation.Token);
 			if (batch.ErrorCode is not null)
 			{
-				return Unavailable<ObservationDto>(batch.ErrorCode);
+				return Unavailable<ObservationDto>(batch.ErrorCode, batch.RetryNotBeforeUtc);
 			}
 			var observations = new List<ObservationDto>();
 			foreach (VideoData video in batch.Videos)
@@ -130,7 +130,8 @@ public sealed class YouTubeSourceAdapter : ITrendSourceAdapter
 		}
 	}
 
-	private static SourceBatch<T> Unavailable<T>(string reason) => new(SourceAvailability.Unavailable, [], null, reason);
+	private static SourceBatch<T> Unavailable<T>(string reason, DateTime? retryNotBeforeUtc = null) =>
+		new(SourceAvailability.Unavailable, [], null, reason) { RetryNotBeforeUtc = retryNotBeforeUtc };
 
 	private static bool IsValidVideoId(string? value)
 	{
@@ -252,7 +253,7 @@ public sealed class YouTubeSourceAdapter : ITrendSourceAdapter
 			using JsonDocument? document = response.Document;
 			if (response.ErrorCode is not null)
 			{
-				return Unavailable<SourceEntity>(response.ErrorCode);
+				return Unavailable<SourceEntity>(response.ErrorCode, response.RetryNotBeforeUtc);
 			}
 			JsonElement root = document!.RootElement;
 			if (root.ValueKind != JsonValueKind.Object || root.TryGetProperty("items", out JsonElement items) == false
@@ -296,7 +297,7 @@ public sealed class YouTubeSourceAdapter : ITrendSourceAdapter
 			using JsonDocument? document = response.Document;
 			if (response.ErrorCode is not null)
 			{
-				return new([], response.ErrorCode);
+				return new([], response.ErrorCode, response.RetryNotBeforeUtc);
 			}
 			JsonElement root = document!.RootElement;
 			if (root.ValueKind != JsonValueKind.Object || root.TryGetProperty("items", out JsonElement items) == false
@@ -372,7 +373,9 @@ public sealed class YouTubeSourceAdapter : ITrendSourceAdapter
 			}
 			if (attempt == MaximumAttempts - 1 || delay > s_maximumRetryDelay)
 			{
-				return new(null, reason);
+				DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
+				DateTime retryAt = now.AddTicks(Math.Clamp(delay.Ticks, 0, DateTime.MaxValue.Ticks - now.Ticks));
+				return new(null, reason, retryAt);
 			}
 			if (delay > TimeSpan.Zero)
 			{
@@ -422,7 +425,7 @@ public sealed class YouTubeSourceAdapter : ITrendSourceAdapter
 	private sealed record VideoData(string Id, string Title, string? ChannelTitle, DateTime? PublishedAtUtc,
 		decimal? Views, decimal? Likes, decimal? Comments, DateTime ObservedAtUtc, string? ChannelId, string MetadataProvenance);
 
-	private sealed record VideoBatch(IReadOnlyList<VideoData> Videos, string? ErrorCode);
+	private sealed record VideoBatch(IReadOnlyList<VideoData> Videos, string? ErrorCode, DateTime? RetryNotBeforeUtc = null);
 
-	private sealed record ProviderResponse(JsonDocument? Document, string? ErrorCode);
+	private sealed record ProviderResponse(JsonDocument? Document, string? ErrorCode, DateTime? RetryNotBeforeUtc = null);
 }

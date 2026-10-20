@@ -1,3 +1,5 @@
+> Закрыта как задача прежнего ТЗ (2026-10-20) по поручению пользователя. Закрытие не означает выполнения открытых критериев. Ниже сохранены исторические результаты и незавершённые пункты; актуальная переоценка ведётся в [TASK.md](TASK.md).
+
 # Task 62 — Перенос клиентских задач в WinForms-проект
 
 Дата: 2026-10-20. **Статус: выполнено.** Поручение пользователя — перенести задачи, относящиеся к логике WinForms, в отдельный клиентский проект.
@@ -16,7 +18,7 @@
 
 ## Связи и продолжение
 
-Основа — [33](TASK_33_WINFORMS_MIGRATION.md), [34](TASK_34_WINFORMS_CONTRACTS.md), [61](TASK_61_WINFORMS_FOUNDATION.md). Активный клиентский план — [WinForms TASK](../../Roblox-Trends-WinForms/Tasks/TASK.md), последовательность — [roadmap](../../Roblox-Trends-WinForms/Tasks/ROADMAP_TASKS.md), владельцы — [MIGRATION_MAP](../../Roblox-Trends-WinForms/Tasks/MIGRATION_MAP.md).
+Основа — [33](TASK_33_WINFORMS_MIGRATION.md), [34](TASK_34_WINFORMS_CONTRACTS.md), [61](TASK_61_WINFORMS_FOUNDATION.md). Активный клиентский план — WinForms TASK (историческая ссылка: ../../Roblox-Trends-WinForms/Tasks/TASK.md; файл отсутствует в текущем checkout), последовательность — roadmap (историческая ссылка: ../../Roblox-Trends-WinForms/Tasks/ROADMAP_TASKS.md; файл отсутствует в текущем checkout), владельцы — MIGRATION_MAP (историческая ссылка: ../../Roblox-Trends-WinForms/Tasks/MIGRATION_MAP.md; файл отсутствует в текущем checkout).
 
 Перенос завершён; продолжение клиентской реализации — Contracts/API subset 34 и shell 35 в отдельном проекте, затем каталог 36/59 и карточка 55 по принятым контрактам. Разработка в этом поручении не выполнялась. Временный подписанный HTML не получен и не объявлен перенесённым: локальный visual reference остаётся открытым критерием 35. Серверные и клиентские gates 57/59 не закрыты текстом или наличием endpoint.
 

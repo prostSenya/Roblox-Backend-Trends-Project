@@ -50,7 +50,7 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 			game.RootPlaceId is null ? null : $"https://www.roblox.com/games/{game.RootPlaceId.Value.ToString(CultureInfo.InvariantCulture)}",
 			game.DeveloperName, game.RootPlaceId, game.CreatedAtUtc, game.UpdatedAtUtc,
 			MetadataObservedAtUtc: game.ObservedAtUtc, MetadataProvenance: "roblox-games-v1", Description: game.Description)).ToArray();
-		return new(batch.Availability, entities, null, batch.ReasonCode);
+		return new(batch.Availability, entities, null, batch.ReasonCode) { RetryNotBeforeUtc = batch.RetryNotBeforeUtc };
 	}
 
 	public async Task<SourceBatch<ObservationDto>> CollectAsync(CollectionRequest request, CancellationToken cancellationToken)
@@ -82,7 +82,7 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 			reasonCode = observations.Count == 0 ? "metrics_unavailable" : "current_observations_only";
 		}
 
-		return new(batch.Availability, observations, null, reasonCode);
+		return new(batch.Availability, observations, null, reasonCode) { RetryNotBeforeUtc = batch.RetryNotBeforeUtc };
 	}
 
 	private async Task<GameBatch> ReadGamesAsync(long[] ids, CancellationToken cancellationToken)
@@ -99,7 +99,7 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 				GameBatch batch = await ReadBatchAsync(endpoint, chunk.ToHashSet(), operation.Token);
 				if (batch.Availability != SourceAvailability.Available)
 				{
-					return new(batch.Availability, [], batch.ReasonCode);
+					return new(batch.Availability, [], batch.ReasonCode, batch.RetryNotBeforeUtc);
 				}
 
 				games.AddRange(batch.Games);
@@ -117,7 +117,7 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 		}
         catch (RobloxSharedBudgetDeferredException exception)
         {
-            return new(SourceAvailability.Unavailable, [], exception.ReasonCode);
+            return new(SourceAvailability.Unavailable, [], exception.ReasonCode, exception.RetryAtUtc);
         }
         catch (JsonException)
         {
@@ -139,7 +139,9 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 					(response.Headers.RetryAfter?.Date - _timeProvider.GetUtcNow()) ?? TimeSpan.FromMilliseconds(200 * (attempt + 1));
 				if (attempt == MaximumAttempts - 1 || delay > s_maximumRetryDelay)
 				{
-					return new(SourceAvailability.Unavailable, [], reasonCode);
+					DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
+					DateTime retryAt = now.AddTicks(Math.Clamp(delay.Ticks, 0, DateTime.MaxValue.Ticks - now.Ticks));
+					return new(SourceAvailability.Unavailable, [], reasonCode, retryAt);
 				}
 
 				if (delay > TimeSpan.Zero)
@@ -257,7 +259,7 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 			? value.UtcDateTime : null;
 	}
 
-	private sealed record GameBatch(SourceAvailability Availability, IReadOnlyList<GameData> Games, string? ReasonCode);
+	private sealed record GameBatch(SourceAvailability Availability, IReadOnlyList<GameData> Games, string? ReasonCode, DateTime? RetryNotBeforeUtc = null);
 
 	private sealed record GameData(long Id, string Name, string? DeveloperName, long? RootPlaceId, string? Description, DateTime? CreatedAtUtc,
 		DateTime? UpdatedAtUtc, decimal? Visits, decimal? Playing, decimal? Favorites, DateTime ObservedAtUtc, string Endpoint);

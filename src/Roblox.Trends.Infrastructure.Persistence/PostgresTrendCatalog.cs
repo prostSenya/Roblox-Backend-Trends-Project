@@ -5,6 +5,7 @@ using Roblox.Trends.Application;
 using Roblox.Trends.Application.Catalog;
 using Roblox.Trends.Contracts;
 using Roblox.Trends.Domain;
+using Roblox.Trends.Domain.Analytics;
 using Roblox.Trends.Infrastructure.Persistence.Entities;
 
 namespace Roblox.Trends.Infrastructure.Persistence;
@@ -114,20 +115,37 @@ public sealed class PostgresTrendCatalog(TrendsDbContext db) : ITrendCatalog
 		}
 	}
 
-	private IQueryable<GameListItemDto> ProjectGames(IQueryable<GameRow> games) => games.Select(game => new GameListItemDto(
-		game.UniverseId, game.Name, game.DeveloperName,
-		db.Classifications.Where(label => label.Status == "accepted" && label.EvidenceCurrent && label.TargetKind == "game" && label.TargetId == game.UniverseId.ToString() && label.LabelType == "mechanic")
-			.OrderByDescending(label => label.ReviewedAtUtc.HasValue).ThenByDescending(label => label.ReviewedAtUtc)
-			.ThenBy(label => label.LabelValue).ThenBy(label => label.Id).Select(label => label.LabelValue).FirstOrDefault(),
-		db.Classifications.Where(label => label.Status == "accepted" && label.EvidenceCurrent && label.TargetKind == "game" && label.TargetId == game.UniverseId.ToString() && label.LabelType == "theme")
-			.OrderByDescending(label => label.ReviewedAtUtc.HasValue).ThenByDescending(label => label.ReviewedAtUtc)
-			.ThenBy(label => label.LabelValue).ThenBy(label => label.Id).Select(label => label.LabelValue).FirstOrDefault(),
-		null,
-		db.GameObservations.Where(row => row.UniverseId == game.UniverseId && row.MetricKey == "ccu" && row.UnitScale == "concurrent_players"
-			&& row.Region == null && row.Language == null && row.ObservedAtUtc <= db.RetentionNowUtc
-			&& row.Value >= 0 && row.Value <= int.MaxValue && row.Value == decimal.Truncate(row.Value))
-			.OrderByDescending(row => row.ObservedAtUtc).ThenBy(row => row.Id).Select(row => (int?)row.Value).FirstOrDefault(),
-		null, null, null, "insufficient_history", "low"));
+	private IQueryable<GameListItemDto> ProjectGames(IQueryable<GameRow> games)
+	{
+		IQueryable<GameObservationRow> currentCcu = GetCurrentCcuObservations();
+		return games.Select(game => new GameListItemDto(
+			game.UniverseId, game.Name, game.DeveloperName,
+			db.Classifications.Where(label => label.Status == "accepted" && label.EvidenceCurrent && label.TargetKind == "game" && label.TargetId == game.UniverseId.ToString() && label.LabelType == "mechanic")
+				.OrderByDescending(label => label.ReviewedAtUtc.HasValue).ThenByDescending(label => label.ReviewedAtUtc)
+				.ThenBy(label => label.LabelValue).ThenBy(label => label.Id).Select(label => label.LabelValue).FirstOrDefault(),
+			db.Classifications.Where(label => label.Status == "accepted" && label.EvidenceCurrent && label.TargetKind == "game" && label.TargetId == game.UniverseId.ToString() && label.LabelType == "theme")
+				.OrderByDescending(label => label.ReviewedAtUtc.HasValue).ThenByDescending(label => label.ReviewedAtUtc)
+				.ThenBy(label => label.LabelValue).ThenBy(label => label.Id).Select(label => label.LabelValue).FirstOrDefault(),
+			null,
+			currentCcu.Where(row => row.UniverseId == game.UniverseId)
+				.GroupBy(row => row.ObservedAtUtc).OrderByDescending(group => group.Key)
+				.Select(group => group.Min(row => row.Value) == group.Max(row => row.Value) ? (int?)group.Min(row => row.Value) : null)
+				.FirstOrDefault(),
+			null, null, null, "insufficient_history", "low"));
+	}
+
+	private IQueryable<GameObservationRow> GetCurrentCcuObservations()
+	{
+		DateTime nowUtc = db.RetentionNowUtc;
+		DateTime earliestCurrentUtc = nowUtc - AnalysisTemporalPolicy.MaximumCurrentAge;
+		return db.GameObservations.Where(row => row.SourceId == "roblox" && row.EntityKind == "game"
+			&& row.ExternalEntityId == row.UniverseId.ToString() && row.DataQuality == "observed"
+			&& row.MetricKey == "ccu" && row.UnitScale == "concurrent_players" && row.Region == null && row.Language == null
+			&& row.ObservedAtUtc >= earliestCurrentUtc && row.ObservedAtUtc <= nowUtc && row.PersistedAtUtc <= nowUtc
+			&& row.CollectedAtUtc >= row.ObservedAtUtc && row.CollectedAtUtc <= nowUtc
+			&& row.WindowStartUtc == row.ObservedAtUtc && row.WindowEndUtc == row.ObservedAtUtc
+			&& row.Value >= 0m && row.Value <= int.MaxValue && row.Value == decimal.Truncate(row.Value));
+	}
 
 	private IQueryable<LabelCount> RankLabels(string labelType) => db.Classifications
 		.Where(label => label.Status == "accepted" && label.EvidenceCurrent && label.TargetKind == "game" && label.LabelType == labelType

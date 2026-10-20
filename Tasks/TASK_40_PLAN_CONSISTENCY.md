@@ -1,3 +1,5 @@
+> Закрыта как задача прежнего ТЗ (2026-10-20) по поручению пользователя. Закрытие не означает выполнения открытых критериев. Ниже сохранены исторические результаты и незавершённые пункты; актуальная переоценка ведётся в [TASK.md](TASK.md).
+
 # TASK 40 — Устранение неоднозначностей плана 26–39
 
 Дата: 2026-10-19. **Статус: выполнено.** Исправлены замечания документного аудита; текущие программные изменения и история задач сохранены. Программные этапы этим не выполнены.
@@ -18,7 +20,7 @@
 
 ## Связи и условия перехода
 
-Исправляет согласованность [18](TASK_18_LOCAL_MONITORING.md), [19](TASK_19_ROBLOX_GROWTH.md), [23](TASK_23_ROBLOX_GENRE_DISCOVERY.md), [27](TASK_27_DISCOVERY_CATALOG.md), [32](TASK_32_DISCOVERY_API_ACCEPTANCE.md) и [33–39](TASK_33_WINFORMS_MIGRATION.md). Сводка — [TASK.md](TASK.md), единый дальнейший порядок — [roadmap](ROADMAP_TASKS.md#current-execution-order), продуктовые основания — [BACKLOG](../.agents/references/BACKLOG.md#discovery-expansion-interview-2026-10-19). Задача не является новой программной зависимостью и не объявляет эти этапы выполненными.
+Исправляет согласованность [18](TASK_18_LOCAL_MONITORING.md), [19](TASK_19_ROBLOX_GROWTH.md), [23](TASK_23_ROBLOX_GENRE_DISCOVERY.md), [27](TASK_27_DISCOVERY_CATALOG.md), [32](TASK_32_DISCOVERY_API_ACCEPTANCE.md) и [33–39](TASK_33_WINFORMS_MIGRATION.md). Сводка — [TASK.md](TASK.md), единый дальнейший порядок — [roadmap](ARCHIVE_ROADMAP_BEFORE_AUDIT_2026_10_20.md#current-execution-order), продуктовые основания — [BACKLOG](../.agents/references/BACKLOG.md#discovery-expansion-interview-2026-10-19). Задача не является новой программной зависимостью и не объявляет эти этапы выполненными.
 
 ## Проверки и точка продолжения
 

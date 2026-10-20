@@ -1,3 +1,5 @@
+> Закрыта как задача прежнего ТЗ (2026-10-20) по поручению пользователя. Закрытие не означает выполнения открытых критериев. Ниже сохранены исторические результаты и незавершённые пункты; актуальная переоценка ведётся в [TASK.md](TASK.md).
+
 # Task 48 — планирование discovery и сквозной мониторинг
 
 Статус: выполнено, 2026-10-19.
@@ -10,4 +12,4 @@
 - [x] Сквозной AutomaticMonitoringTests запускает настоящие scheduler/collection loops с fake sources на temporary PostgreSQL: legacy и genre discovery, жанровая игра300 вне Charts tracking, реальные jobs/CCU/Visits history, restart/dedup и следующий шестичасовой слот. Worker reference изолирован extern alias, чтобы не конфликтовали Program типов API и Worker.
 - [x] Полный Release PostgreSQL-прогон: 190/190 прошли, 0 failed/skipped, код0 (29с); monitoring-persistence.trx в artifacts/verification/task48-monitoring. Новых policy thresholds/миграций нет. Существующее xUnit2031 не менялось.
 
-Связи: [47](TASK_47_AUTOMATIC_MONITORING_RUNTIME.md) — роли release; [49](TASK_49_AUTOMATIC_MONITORING_ACCEPTANCE.md) — live-проверка; [roadmap](ROADMAP_TASKS.md#automatic-monitoring-acceptance). Миграции, policy thresholds и новые источники не меняются. Временные тестовые данные не выдаются за историю пользовательской базы. Точка продолжения — RED/правка/сквозная проверка.
+Связи: [47](TASK_47_AUTOMATIC_MONITORING_RUNTIME.md) — роли release; [49](TASK_49_AUTOMATIC_MONITORING_ACCEPTANCE.md) — live-проверка; [roadmap](ARCHIVE_ROADMAP_BEFORE_AUDIT_2026_10_20.md#automatic-monitoring-acceptance). Миграции, policy thresholds и новые источники не меняются. Временные тестовые данные не выдаются за историю пользовательской базы. Точка продолжения — RED/правка/сквозная проверка.

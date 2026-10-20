@@ -1,3 +1,5 @@
+> Закрыта как задача прежнего ТЗ (2026-10-20) по поручению пользователя. Закрытие не означает выполнения открытых критериев. Ниже сохранены исторические результаты и незавершённые пункты; актуальная переоценка ведётся в [TASK.md](TASK.md).
+
 # TASK 34 — Архитектура WinForms, API и серверные основания
 
 Дата: 2026-10-19. **Статус: не начато; ТЗ подготовлено.** Родитель — [TASK 33](TASK_33_WINFORMS_MIGRATION.md).
@@ -20,7 +22,7 @@
 
 ## Связи и условия перехода
 
-Архитектурное основание — [33](TASK_33_WINFORMS_MIGRATION.md). Существующие discovery — [17](TASK_17_ROBLOX_CHARTS_DISCOVERY.md)/[23](TASK_23_ROBLOX_GENRE_DISCOVERY.md); новые catalog capabilities — [26–32](ROADMAP_TASKS.md#discovery-expansion-stage-one); история/механики — [18](TASK_18_LOCAL_MONITORING.md)/[19](TASK_19_ROBLOX_GROWTH.md)/[20](TASK_20_MECHANIC_MONITORING.md). Эти задачи сохраняют своё владение реализацией. Новые незаведённые ранее backend gaps принадлежат этому этапу, UI — 36/37, local host — 38.
+Архитектурное основание — [33](TASK_33_WINFORMS_MIGRATION.md). Существующие discovery — [17](TASK_17_ROBLOX_CHARTS_DISCOVERY.md)/[23](TASK_23_ROBLOX_GENRE_DISCOVERY.md); новые catalog capabilities — [26–32](ARCHIVE_ROADMAP_BEFORE_AUDIT_2026_10_20.md#discovery-expansion-stage-one); история/механики — [18](TASK_18_LOCAL_MONITORING.md)/[19](TASK_19_ROBLOX_GROWTH.md)/[20](TASK_20_MECHANIC_MONITORING.md). Эти задачи сохраняют своё владение реализацией. Новые незаведённые ранее backend gaps принадлежат этому этапу, UI — 36/37, local host — 38.
 
 [35](TASK_35_WINFORMS_SHELL.md) может параллельно готовить визуальную систему, [38](TASK_38_WINFORMS_RUNTIME_RELEASE.md) — lifecycle. Реализация каждой операции 36/37 начинается после её принятого контракта; закрытие всех 34 требуется для полной приёмки 39, но не блокирует ранний discovery-срез.
 

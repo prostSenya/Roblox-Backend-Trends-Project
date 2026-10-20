@@ -30,7 +30,7 @@ public sealed class ExternalCollectionJobHandler(IEnumerable<ITrendSourceAdapter
 			?? throw new JobExecutionException("source_not_configured");
 		SourceBatch<SourceEntity> discovery = await adapter.DiscoverAsync(
 			new DiscoveryRequest(request.Query, request.ExternalEntityIds, request.Limit, null), cancellationToken);
-		EnsureAvailable(discovery.Availability, discovery.ReasonCode);
+		EnsureAvailable(discovery);
 		if (discovery.Items.Count == 0)
 		{
 			throw new JobExecutionException("external_entities_not_visible_at_source");
@@ -49,7 +49,7 @@ public sealed class ExternalCollectionJobHandler(IEnumerable<ITrendSourceAdapter
 		}
 		DateTime now = timeProvider.GetUtcNow().UtcDateTime;
 		var collected = await adapter.CollectAsync(new CollectionRequest(ids, new ObservationWindow(now, now), null, null, null), cancellationToken);
-		EnsureAvailable(collected.Availability, collected.ReasonCode);
+		EnsureAvailable(collected);
 		if (collected.Items.Count > 1000 || collected.Items.Any(observation => observation.SourceId != request.SourceId
 			|| observation.EntityKind != "video" || ids.Contains(observation.ExternalEntityId) == false))
 		{
@@ -58,21 +58,21 @@ public sealed class ExternalCollectionJobHandler(IEnumerable<ITrendSourceAdapter
 		return await store.SaveAndCompleteAsync(lease.JobId, lease.LeaseToken, request.SourceId, discovery.Items, collected.Items, cancellationToken);
 	}
 
-	private static void EnsureAvailable(SourceAvailability availability, string? reason)
+	private static void EnsureAvailable<T>(SourceBatch<T> batch)
 	{
-		if (availability == SourceAvailability.Available)
+		if (batch.Availability == SourceAvailability.Available)
 		{
 			return;
 		}
-		if (availability == SourceAvailability.Manual)
+		if (batch.Availability == SourceAvailability.Manual)
 		{
 			throw new JobExecutionException("manual_source_input_required");
 		}
-		string code = reason is "credentials_not_configured" or "http_client_not_configured" or "invalid_source_configuration"
+		string code = batch.ReasonCode is "credentials_not_configured" or "http_client_not_configured" or "invalid_source_configuration"
 			or "source_access_denied" or "quota_exceeded" or "invalid_source_request" or "invalid_source_response"
 			or "regional_metrics_not_supported" or "source_timeout" or "source_network_error" or "rate_limited"
-			or "source_temporarily_unavailable" ? reason : "source_unavailable";
+			or "source_temporarily_unavailable" ? batch.ReasonCode : "source_unavailable";
 		bool retryable = code is "source_timeout" or "source_network_error" or "rate_limited" or "source_temporarily_unavailable" or "source_unavailable";
-		throw new JobExecutionException(code, retryable);
+		throw new JobExecutionException(code, retryable, batch.RetryNotBeforeUtc);
 	}
 }

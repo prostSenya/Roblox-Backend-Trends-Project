@@ -1,3 +1,5 @@
+> Закрыта как задача прежнего ТЗ (2026-10-20) по поручению пользователя. Закрытие не означает выполнения открытых критериев. Ниже сохранены исторические результаты и незавершённые пункты; актуальная переоценка ведётся в [TASK.md](TASK.md).
+
 # Task 41 — Shared Roblox HTTP budget and retained qualification count
 
 **Status: local runtime verified in Tasks 47–49; wider acceptance remains open (19 October 2026).** Scope: backend only, no automatic activation of Search/Recommendations. The packaged local launcher now enables candidate monitoring and shared HTTP budget for the user's requested automatic monitoring; separate backend-host defaults remain opt-in. [Current evidence](../reports/2026-10-19-automatic-monitoring.md): full PostgreSQL 190/190, all runtime roles, real collection/history. Multi-process contention/load/threshold calibration gates below are not replaced by this first local run.

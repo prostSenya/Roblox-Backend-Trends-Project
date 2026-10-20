@@ -23,7 +23,7 @@ public sealed class CollectionJobHandler(IEnumerable<ITrendSourceAdapter> adapte
 			?? throw new JobExecutionException("source_not_configured");
 		var externalId = request.UniverseId.ToString(CultureInfo.InvariantCulture);
 		var discovered = await adapter.DiscoverAsync(new DiscoveryRequest(null, [externalId], 1, null), cancellationToken);
-		EnsureAvailable(discovered.Availability, discovered.ReasonCode);
+		EnsureAvailable(discovered);
 		var game = discovered.Items.SingleOrDefault(entity => entity.ExternalEntityId == externalId);
 		if (game is null)
 		{
@@ -33,20 +33,20 @@ public sealed class CollectionJobHandler(IEnumerable<ITrendSourceAdapter> adapte
 		var now = timeProvider.GetUtcNow().UtcDateTime;
 		var collected = await adapter.CollectAsync(
 			new CollectionRequest([externalId], new ObservationWindow(now, now), null, null, null), cancellationToken);
-		EnsureAvailable(collected.Availability, collected.ReasonCode);
+		EnsureAvailable(collected);
 		var metadata = new GameMetadata(request.UniverseId, game.RootPlaceId, game.Name, game.DeveloperName ?? string.Empty, game.CreatedAtUtc, game.Description, game.MetadataObservedAtUtc);
 		return await observations.SaveAndCompleteAsync(lease.JobId, lease.LeaseToken, metadata, collected.Items, cancellationToken);
 	}
 
-	private static void EnsureAvailable(SourceAvailability availability, string? reason)
+	private static void EnsureAvailable<T>(SourceBatch<T> batch)
 	{
-		if (availability == SourceAvailability.Available)
+		if (batch.Availability == SourceAvailability.Available)
 		{
 			return;
 		}
 
-		var retryable = reason is "rate_limited" or "source_timeout" or "source_unavailable" or "http_error"
+		var retryable = batch.ReasonCode is "rate_limited" or "source_timeout" or "source_unavailable" or "http_error"
 			or "source_network_error" or "source_temporarily_unavailable" or "shared_rate_limited" or "shared_budget_unavailable";
-		throw new JobExecutionException(reason ?? "source_unavailable", retryable);
+		throw new JobExecutionException(batch.ReasonCode ?? "source_unavailable", retryable, batch.RetryNotBeforeUtc);
 	}
 }

@@ -1,3 +1,5 @@
+> Закрыта как задача прежнего ТЗ (2026-10-20) по поручению пользователя. Закрытие не означает выполнения открытых критериев. Ниже сохранены исторические результаты и незавершённые пункты; актуальная переоценка ведётся в [TASK.md](TASK.md).
+
 **Дополнение 2026-10-19 — экспериментальная квалификация:** отдельный `GameQualificationEvaluator` теперь выдаёт воспроизводимые состояния `rising`, `stable_low`, `observed_not_rising`, `undetermined` по независимым сигналам CCU и Visits-rate с версией и причинами. Пороги (50%/10 CCU, 35%/30 Visits/day и запасные 20 CCU/100 Visits/day) — предложения для будущей калибровки, НЕ утверждённая policy. Cohort-wide второй счётчик и полная C#/PG приёмка открыты. [Отчёт](../reports/2026-10-19-task19-qualification-task18b-experimental.md).
 
 # TASK 19 — История, показатели роста и политика аналитического отбора
@@ -28,7 +30,7 @@
 
 Метрики/политика используют базовые измерения [18/A](TASK_18_LOCAL_MONITORING.md); завершение расширенного lifecycle 18/B не является условием начала или приёмки этих правил. На базе существующих наблюдений вводится отдельная политика, а не скрытая новая формула Popularity/Growth/Opportunity. Retained выборка/второй счётчик требуют контракта [27](TASK_27_DISCOVERY_CATALOG.md), публикация — [32](TASK_32_DISCOVERY_API_ACCEPTANCE.md). 18/B затем применяет правила к расписанию/резерву; этот порядок исключает цикл зависимостей.
 
-Далее — [20](TASK_20_MECHANIC_MONITORING.md), жанровые результаты [23/C](TASK_23_ROBLOX_GENRE_DISCOVERY.md) после 23/B, новый [WinForms 33–39](TASK_33_WINFORMS_MIGRATION.md), в частности [36](TASK_36_WINFORMS_CATALOG_MONITORING.md)/[37](TASK_37_WINFORMS_ANALYSIS_WORKSPACE.md). TASK 21 заменён, текущий UI 25 остаётся переходным. Основные требования — [16](TASK_16_ROBLOX_CHARTS_MONITORING.md); единый порядок — [roadmap](ROADMAP_TASKS.md#current-execution-order).
+Далее — [20](TASK_20_MECHANIC_MONITORING.md), жанровые результаты [23/C](TASK_23_ROBLOX_GENRE_DISCOVERY.md) после 23/B, новый [WinForms 33–39](TASK_33_WINFORMS_MIGRATION.md), в частности [36](TASK_36_WINFORMS_CATALOG_MONITORING.md)/[37](TASK_37_WINFORMS_ANALYSIS_WORKSPACE.md). TASK 21 заменён, текущий UI 25 остаётся переходным. Основные требования — [16](TASK_16_ROBLOX_CHARTS_MONITORING.md); единый порядок — [roadmap](ARCHIVE_ROADMAP_BEFORE_AUDIT_2026_10_20.md#current-execution-order).
 
 ## Проверки и точка продолжения
 

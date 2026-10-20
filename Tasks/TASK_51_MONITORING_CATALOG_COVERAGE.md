@@ -1,3 +1,5 @@
+> Закрыта как задача прежнего ТЗ (2026-10-20) по поручению пользователя. Закрытие не означает выполнения открытых критериев. Ниже сохранены исторические результаты и незавершённые пункты; актуальная переоценка ведётся в [TASK.md](TASK.md).
+
 # TASK 51 — Покрытие каталога измерениями и аналитической квалификацией
 
 Дата: 2026-10-19. **Статус: реализация не начата; ТЗ подготовлено.**
@@ -53,7 +55,7 @@
 
 ## Прогресс 2026-10-20: retained coverage slice, не приёмка
 
-Добавлен локальный read-only `/api/v1/monitoring/catalog/coverage` с distinct retained UniverseIds, overlap origins, наличием и свежестью CCU/Visits/Favorites, mutually exclusive qualification partition. Выдача `partial` честно сообщает об отсутствии first-measurement mapping, окон 1/3/7d и pinned snapshot; будущий drill-down TASK 54 требует общего cohort/filters. **Task 51 остаётся открытым** до этих частей и PG/HTTP проверки. [Описание](../TASKS50_52_DIAGNOSTICS_README.md).
+Добавлен локальный read-only `/api/v1/monitoring/catalog/coverage` с distinct retained UniverseIds, overlap origins, наличием и свежестью CCU/Visits/Favorites, mutually exclusive qualification partition. Выдача `partial` честно сообщает об отсутствии first-measurement mapping, окон 1/3/7d и pinned snapshot; будущий drill-down TASK 54 требует общего cohort/filters. **Task 51 остаётся открытым** до этих частей и PG/HTTP проверки. Описание (историческая ссылка: ../TASKS50_52_DIAGNOSTICS_README.md; файл отсутствует в текущем checkout).
 
 ## Прогресс 2026-10-20: сохранённые показатели свежести
 

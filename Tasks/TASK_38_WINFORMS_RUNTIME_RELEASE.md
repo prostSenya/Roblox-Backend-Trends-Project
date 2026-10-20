@@ -1,3 +1,5 @@
+> Закрыта как задача прежнего ТЗ (2026-10-20) по поручению пользователя. Закрытие не означает выполнения открытых критериев. Ниже сохранены исторические результаты и незавершённые пункты; актуальная переоценка ведётся в [TASK.md](TASK.md).
+
 # TASK 38 — Фоновый host, запуск, обновление и Windows-поставка
 
 Дата: 2026-10-19. **Статус: не начато; ТЗ подготовлено.** Родитель — [TASK 33](TASK_33_WINFORMS_MIGRATION.md).
@@ -21,7 +23,7 @@
 
 ## Связи и условия перехода
 
-Основы — [18/A](TASK_18_LOCAL_MONITORING.md)/[24](TASK_24_WINDOWS_RELEASE.md), security/runtime API — [34](TASK_34_WINFORMS_CONTRACTS.md), интерфейс — [35](TASK_35_WINFORMS_SHELL.md). Дизайн host не ждёт готовности всех экранов. Реальная проверка базового фонового 24h/6h требует 18/A, резерв/расширенный corpus lifecycle — 18/B; завершение 18/B не блокирует старт базового host. Чтение истории — 19/36. [22](TASK_22_LINUX_MONITORING_PORTABILITY.md) остаётся отдельной серверной переносимостью. Общий manifest и start policy обслуживают [36](TASK_36_WINFORMS_CATALOG_MONITORING.md)/[37](TASK_37_WINFORMS_ANALYSIS_WORKSPACE.md), финальный релиз принимает [39](TASK_39_WINFORMS_ACCEPTANCE_CUTOVER.md); общий порядок — [roadmap](ROADMAP_TASKS.md#current-execution-order).
+Основы — [18/A](TASK_18_LOCAL_MONITORING.md)/[24](TASK_24_WINDOWS_RELEASE.md), security/runtime API — [34](TASK_34_WINFORMS_CONTRACTS.md), интерфейс — [35](TASK_35_WINFORMS_SHELL.md). Дизайн host не ждёт готовности всех экранов. Реальная проверка базового фонового 24h/6h требует 18/A, резерв/расширенный corpus lifecycle — 18/B; завершение 18/B не блокирует старт базового host. Чтение истории — 19/36. [22](TASK_22_LINUX_MONITORING_PORTABILITY.md) остаётся отдельной серверной переносимостью. Общий manifest и start policy обслуживают [36](TASK_36_WINFORMS_CATALOG_MONITORING.md)/[37](TASK_37_WINFORMS_ANALYSIS_WORKSPACE.md), финальный релиз принимает [39](TASK_39_WINFORMS_ACCEPTANCE_CUTOVER.md); общий порядок — [roadmap](ARCHIVE_ROADMAP_BEFORE_AUDIT_2026_10_20.md#current-execution-order).
 
 ## Проверки и точка продолжения
 

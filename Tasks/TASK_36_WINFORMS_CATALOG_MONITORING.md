@@ -1,3 +1,5 @@
+> Закрыта как задача прежнего ТЗ (2026-10-20) по поручению пользователя. Закрытие не означает выполнения открытых критериев. Ниже сохранены исторические результаты и незавершённые пункты; актуальная переоценка ведётся в [TASK.md](TASK.md).
+
 # TASK 36 — Каталог, discovery и мониторинг в WinForms
 
 Дата: 2026-10-19. **Статус: не начато; ТЗ подготовлено.** Родитель — [TASK 33](TASK_33_WINFORMS_MIGRATION.md).
@@ -20,7 +22,7 @@
 
 ## Связи и условия перехода
 
-[34](TASK_34_WINFORMS_CONTRACTS.md)/[35](TASK_35_WINFORMS_SHELL.md) задают контракты/оболочку. Порядок частей в [едином roadmap](ROADMAP_TASKS.md#current-execution-order): parity после пригодных [17](TASK_17_ROBLOX_CHARTS_DISCOVERY.md)/[23/A](TASK_23_ROBLOX_GENRE_DISCOVERY.md); retained каталог после [26–32](ROADMAP_TASKS.md#discovery-expansion-stage-one); базовый мониторинг после [18/A](TASK_18_LOCAL_MONITORING.md)+23/B → [19](TASK_19_ROBLOX_GROWTH.md)+23/C. Расширенные состояния/резерв требуют 18/B после 27/29/19; это не основание блокировать базовые графики. Механики — [20](TASK_20_MECHANIC_MONITORING.md)/[37](TASK_37_WINFORMS_ANALYSIS_WORKSPACE.md). Эти ветки не блокируют ранний рабочий discovery-срез, но все обязательные части нужны для полного закрытия 36/33.
+[34](TASK_34_WINFORMS_CONTRACTS.md)/[35](TASK_35_WINFORMS_SHELL.md) задают контракты/оболочку. Порядок частей в [едином roadmap](ARCHIVE_ROADMAP_BEFORE_AUDIT_2026_10_20.md#current-execution-order): parity после пригодных [17](TASK_17_ROBLOX_CHARTS_DISCOVERY.md)/[23/A](TASK_23_ROBLOX_GENRE_DISCOVERY.md); retained каталог после [26–32](ARCHIVE_ROADMAP_BEFORE_AUDIT_2026_10_20.md#discovery-expansion-stage-one); базовый мониторинг после [18/A](TASK_18_LOCAL_MONITORING.md)+23/B → [19](TASK_19_ROBLOX_GROWTH.md)+23/C. Расширенные состояния/резерв требуют 18/B после 27/29/19; это не основание блокировать базовые графики. Механики — [20](TASK_20_MECHANIC_MONITORING.md)/[37](TASK_37_WINFORMS_ANALYSIS_WORKSPACE.md). Эти ветки не блокируют ранний рабочий discovery-срез, но все обязательные части нужны для полного закрытия 36/33.
 
 ## Проверки и точка продолжения
 

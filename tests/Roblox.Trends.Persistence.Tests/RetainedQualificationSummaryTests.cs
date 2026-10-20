@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Configuration;
 using Roblox.Trends.Application.Discovery;
 using Roblox.Trends.Infrastructure.Persistence;
 using Xunit;
@@ -21,7 +22,8 @@ public sealed class RetainedQualificationSummaryTests(PostgresFixture fixture) :
             Origin(1001, "roblox_search", "{}", now),
             Origin(1002, "roblox_recommendations", "{}", now)
         ], null, default);
-        var service = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), TimeProvider.System);
+        var service = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), TimeProvider.System,
+            new PostgresObservationDeadlineStore(db, new ConfigurationBuilder().Build()));
         var count = await service.GetRetainedQualificationAsync(default);
         Assert.Equal(2, count.RetainedCandidates);
         Assert.Equal(1, count.GenreDiscoveryCandidates);

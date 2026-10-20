@@ -15,6 +15,7 @@ using Roblox.Trends.Contracts;
 using Roblox.Trends.Infrastructure.Persistence;
 using Xunit;
 using TrendWorker = worker::Roblox.Trends.Worker.TrendWorker;
+using WorkerHeartbeatState = worker::Roblox.Trends.Worker.WorkerHeartbeatState;
 using WorkerSettings = worker::Roblox.Trends.Worker.WorkerSettings;
 
 namespace Roblox.Trends.Persistence.Tests;
@@ -54,11 +55,11 @@ public sealed class AutomaticMonitoringTests(PostgresFixture fixture) : IClassFi
 		// PostgreSQL retention uses the real clock; scheduling and fixture observations use the test slot.
 		services.AddTrendsPersistence(fixture.ConnectionString);
 		services.AddScoped(provider => new PostgresChartsMonitoring(provider.GetRequiredService<TrendsDbContext>(),
-			provider.GetRequiredService<IJobQueue>(), clock));
+			provider.GetRequiredService<IJobQueue>(), clock, provider.GetRequiredService<IObservationDeadlineStore>()));
 		services.AddScoped<IChartsMonitoringScheduler>(provider =>
 			new CountingScheduler(provider.GetRequiredService<PostgresChartsMonitoring>(), ticks));
 		services.AddScoped(provider => new PostgresCandidateMonitoring(provider.GetRequiredService<TrendsDbContext>(),
-			provider.GetRequiredService<IJobQueue>(), clock));
+			provider.GetRequiredService<IJobQueue>(), clock, provider.GetRequiredService<IObservationDeadlineStore>()));
 		services.AddSingleton<IRobloxChartsSource>(new FixtureCharts(clock));
 		services.AddSingleton<ITrendSourceAdapter>(new FixtureMeasurements());
 		services.AddScoped<RobloxDiscoveryJobHandler>();
@@ -70,8 +71,8 @@ public sealed class AutomaticMonitoringTests(PostgresFixture fixture) : IClassFi
 			PollInterval = TimeSpan.FromMilliseconds(50), ScheduleInterval = TimeSpan.FromMilliseconds(50)
 		};
 		var scopes = serviceProvider.GetRequiredService<IServiceScopeFactory>();
-		using var scheduler = new TrendWorker(scopes, settings, clock, NullLogger<TrendWorker>.Instance);
-		using var collector = new TrendWorker(scopes, settings with { Role = "collection" }, clock, NullLogger<TrendWorker>.Instance);
+		using var scheduler = new TrendWorker(scopes, settings, new WorkerHeartbeatState(clock), clock, NullLogger<TrendWorker>.Instance);
+		using var collector = new TrendWorker(scopes, settings with { Role = "collection" }, new WorkerHeartbeatState(clock), clock, NullLogger<TrendWorker>.Instance);
 		try
 		{
 			await collector.StartAsync(default);
@@ -126,7 +127,8 @@ public sealed class AutomaticMonitoringTests(PostgresFixture fixture) : IClassFi
 		long[] tracked = await db.Database.SqlQueryRaw<long>(
 			"SELECT DISTINCT universe_id AS \"Value\" FROM roblox_chart_tracking_snapshots ORDER BY universe_id").ToArrayAsync();
 		Assert.Equal(new long[] { 100, 200 }, tracked);
-		var candidate = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(observedAt[0]));
+		var candidate = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(observedAt[0]),
+			new PostgresObservationDeadlineStore(db, new ConfigurationBuilder().Build()));
 		Assert.Equal("active", (await candidate.GetGameStatusAsync(300, true, default)).Mode);
 		Assert.Equal(collections * 2, await db.GameObservations.CountAsync());
 		var history = new PostgresGameGrowthReader(db);

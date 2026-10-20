@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Roblox.Trends.Application.Discovery;
 using Roblox.Trends.Infrastructure.Persistence;
 using Xunit;
@@ -20,7 +21,8 @@ public sealed class CandidateMonitoringTests(PostgresFixture fixture) : IClassFi
         var catalog = new PostgresDiscoveryCatalog(db);
         await catalog.IngestAsync([Origin(101, "roblox_search", now),
             Origin(101, "roblox_recommendations", now)], null, default);
-        var first = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(now));
+        var first = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(now),
+            new PostgresObservationDeadlineStore(db, new ConfigurationBuilder().Build()));
         Assert.Equal(1, (await first.RunOnceAsync(default)).Scheduled);
         Assert.Equal(0, (await first.RunOnceAsync(default)).Scheduled);
         Assert.Equal(1, await db.Jobs.CountAsync(job => job.JobType == "collection"));
@@ -29,7 +31,8 @@ public sealed class CandidateMonitoringTests(PostgresFixture fixture) : IClassFi
         Assert.Equal(2, status.Sources.Count);
         Assert.Equal("undetermined", status.QualificationStatus);
         Assert.True(status.Eligible);
-        var next = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(now.AddHours(6)));
+        var next = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(now.AddHours(6)),
+            new PostgresObservationDeadlineStore(db, new ConfigurationBuilder().Build()));
         Assert.Equal(1, (await next.RunOnceAsync(default)).Scheduled);
         Assert.Equal(2, await db.Jobs.CountAsync(job => job.JobType == "collection"));
     }
@@ -42,7 +45,8 @@ public sealed class CandidateMonitoringTests(PostgresFixture fixture) : IClassFi
         var catalog = new PostgresDiscoveryCatalog(db);
         var origins = Enumerable.Range(0, 12).Select(i => Origin(200 + i, "roblox_search", now)).ToArray();
         await catalog.IngestAsync(origins, null, default);
-        var service = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(now));
+        var service = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(now),
+            new PostgresObservationDeadlineStore(db, new ConfigurationBuilder().Build()));
         var first = await service.RunOnceAsync(default);
         Assert.Equal(8, first.Scheduled);
         Assert.Equal(4, first.Deferred);
@@ -56,7 +60,8 @@ public sealed class CandidateMonitoringTests(PostgresFixture fixture) : IClassFi
         DateTime now = DateTime.UtcNow;
         await using var db = fixture.CreateContext();
         await new PostgresDiscoveryCatalog(db).IngestAsync([Origin(300, "roblox_charts", now)], null, default);
-        var service = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(now));
+        var service = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(now),
+            new PostgresObservationDeadlineStore(db, new ConfigurationBuilder().Build()));
         Assert.Equal(1, (await service.RunOnceAsync(default)).Scheduled);
         Assert.Equal("active", (await service.GetGameStatusAsync(300, false, default)).Mode);
     }
@@ -73,7 +78,8 @@ public sealed class CandidateMonitoringTests(PostgresFixture fixture) : IClassFi
                  first_tracked_at_utc, persisted_at_utc, expires_at_utc)
             VALUES ({Guid.NewGuid()}, 400, {now}, NULL, {now}, {now}, {now.AddDays(45)})
             """);
-        var service = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(now));
+        var service = new PostgresCandidateMonitoring(db, new PostgresJobQueue(db), new FixedClock(now),
+            new PostgresObservationDeadlineStore(db, new ConfigurationBuilder().Build()));
         var outcome = await service.RunOnceAsync(default);
         Assert.Equal(0, outcome.Scheduled);
         Assert.Equal(1, outcome.ChartsOwned);

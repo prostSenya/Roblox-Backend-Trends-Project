@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Roblox.Trends.Application.Discovery;
 using Roblox.Trends.Application.Jobs;
 using Roblox.Trends.Contracts;
@@ -107,7 +108,8 @@ public sealed class ChartsMonitoringSchedulerTests(PostgresFixture fixture) : IC
     }
 
     private static PostgresChartsMonitoring Service(TrendsDbContext db, DateTime time) =>
-        new(db, new PostgresJobQueue(db), new FixedClock(time));
+        new(db, new PostgresJobQueue(db), new FixedClock(time),
+            new PostgresObservationDeadlineStore(db, new ConfigurationBuilder().Build()));
 
     private static RobloxDiscoveryRunDto Run(Guid id, DateTime now)
     {

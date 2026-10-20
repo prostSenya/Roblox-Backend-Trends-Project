@@ -1,3 +1,9 @@
+# Текущее задание — Task 63: исправление сборки тестов
+
+**Статус: сборка исправлена; интеграционная проверка заблокирована (2026-10-20).** Устранены 12 CS7036 после добавления deadlines/heartbeatState и 4 xUnit2031 в 7 тестовых файлах. Release-сборка решения: 0 ошибок, 0 предупреждений; discovery-тесты: 16/16. Все 14 выбранных Persistence-тестов остановлены при подготовке временной БД с `PendingModelChangesWarning`: текущая EF-модель расходится со снимком миграций. Production-код и миграции не менялись, предупреждение не подавлялось. [Конкретная задача, команды и TRX](TASK_63_TEST_BUILD_COMPATIBILITY.md). Порядок выполнен до интеграционного блокера; следующий шаг — отдельное согласование EF-модели и миграций. Review без замечаний, diff и ссылки проверены. Общая приёмка прежних задач остаётся открытой; их история ниже сохранена.
+
+---
+
 **Срез 2026-10-20 — Tasks 50/51/56, operator hints + measurement freshness:** добавлены expiring декларации ожидаемых ролей (не аттестация launcher, `missing` не выводится), новый bounded read API `GET /api/v1/monitoring/measurements/freshness` с настоящими timestamps CCU/Visits и отдельной контрольной точкой Scheduler. Нет новых alert rules, миграций или изменения workers. Source-only, build/PG/tests отложены. [Описание](../TASK50_56_EXPECTED_FRESHNESS_README.md).
 
 ## Task 50 — независимый heartbeat workers (2026-10-20)

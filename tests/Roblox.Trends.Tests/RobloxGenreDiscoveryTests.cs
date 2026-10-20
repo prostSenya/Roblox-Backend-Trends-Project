@@ -59,7 +59,7 @@ public sealed class RobloxGenreDiscoveryTests
 		Assert.DoesNotContain(9999L, run.Charts.Take(2).SelectMany(chart => chart.Games).Select(game => game.UniverseId));
 		Assert.Equal("genre", run.Charts.Single(chart => chart.SortId == "trending-in-strategy").Kind);
 		var paged = RobloxDiscoveryGames.Read(run, new PageQuery(1, 100), null, null);
-		var unique = Assert.Single(paged.Items.Where(game => game.UniverseId == 42));
+		var unique = Assert.Single(paged.Items, game => game.UniverseId == 42);
 		Assert.Equal(14, unique.Memberships.Count);
 		Assert.Equal("Strategy", unique.GenreL1);
 		Assert.Single(RobloxDiscoveryGames.Read(run, new PageQuery(), "trending-in-strategy", null).Items);

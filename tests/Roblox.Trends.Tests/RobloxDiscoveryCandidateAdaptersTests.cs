@@ -184,7 +184,7 @@ public sealed class RobloxDiscoveryCandidateAdaptersTests
             ],"nextPaginationKey":"rec-page-2"}
             """, DateTime.UtcNow);
         Assert.Equal(6, page1.Origins.Count);
-        var second = Assert.Single(page1.Continuations.Where(x => x.Depth == 0));
+        var second = Assert.Single(page1.Continuations, x => x.Depth == 0);
         Assert.NotNull(JsonSerializer.Deserialize<RecommendationDiscoveryPayload>(second.RequestJson)!
             .PreviousPageFingerprint);
         var page2 = _parser.Parse(second, """
@@ -210,7 +210,7 @@ public sealed class RobloxDiscoveryCandidateAdaptersTests
         var first = Recommendation();
         var page1 = _parser.Parse(first,
             "{\"games\":[{\"universeId\":200}],\"nextPaginationKey\":\"next\"}", DateTime.UtcNow);
-        var next = Assert.Single(page1.Continuations.Where(x => x.Depth == 0));
+        var next = Assert.Single(page1.Continuations, x => x.Depth == 0);
         var page2 = _parser.Parse(next,
             "{\"games\":[{\"universeId\":300}],\"nextPaginationKey\":null}", DateTime.UtcNow);
         Assert.Equal("complete", page2.Coverage);

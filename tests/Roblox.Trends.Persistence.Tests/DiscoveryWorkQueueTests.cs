@@ -100,7 +100,7 @@ public sealed class DiscoveryWorkQueueTests(PostgresFixture fixture) : IClassFix
 			return (await CreateQueue(db).ReservePermitAsync(budget, default)).Granted;
 		}
 		bool[] outcomes = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Reserve()));
-		Assert.Single(outcomes.Where(granted => granted));
+		Assert.Single(outcomes, granted => granted);
 		await using var check = fixture.CreateContext();
 		await CreateQueue(check).DeferRouteAsync("roblox-route", "shared-egress-ip", TimeSpan.FromMinutes(2), default);
 		var denied = await CreateQueue(check).ReservePermitAsync(budget, default);

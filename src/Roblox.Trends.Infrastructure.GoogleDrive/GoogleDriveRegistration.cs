@@ -17,6 +17,7 @@ public static class GoogleDriveRegistration
 			.ValidateOnStart();
 		services.TryAddSingleton(TimeProvider.System);
 		services.AddHttpClient<GoogleDriveClient>(client => client.Timeout = TimeSpan.FromSeconds(60))
+			.RedactLoggedHeaders(["Authorization"])
 			.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 		services.AddScoped<IExportJobs, PostgresExportJobs>();
 		services.AddScoped<IExportCompletionStore, PostgresExportCompletionStore>();

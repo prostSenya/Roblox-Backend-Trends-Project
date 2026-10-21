@@ -38,22 +38,33 @@ public sealed class ApiOnlyBoundaryTests
 		Assert.Equal(HttpStatusCode.OK, live.StatusCode);
 		Assert.Equal(HttpStatusCode.ServiceUnavailable, ready.StatusCode);
 		Assert.Equal(HttpStatusCode.OK, sources.StatusCode);
-		Assert.Equal(localDesktop ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.NotFound, runtime.StatusCode);
+		Assert.Equal(HttpStatusCode.ServiceUnavailable, runtime.StatusCode);
 	}
 
-	private static WebApplicationFactory<Program> CreateFactory(string environment, bool localDesktop) =>
-		new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+	private static WebApplicationFactory<Program> CreateFactory(string environment, bool localDesktop)
+	{
+		if (localDesktop == false)
+		{
+			return new RemoteApiFixture().WithWebHostBuilder(builder => builder.UseEnvironment(environment));
+		}
+		return new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
 		{
 			builder.UseEnvironment(environment);
 			builder.UseSetting("RobloxTrends:LocalDesktop", localDesktop.ToString());
+			builder.UseSetting("RemoteAccess:AuthEnabled", "false");
 			builder.UseSetting("ConnectionStrings:Trends", string.Empty);
 			builder.UseSetting("ConnectionStrings:Redis", string.Empty);
 		});
+	}
 
-	private static HttpClient CreateClient(WebApplicationFactory<Program> factory) =>
-		factory.CreateClient(new WebApplicationFactoryClientOptions
+	private static HttpClient CreateClient(WebApplicationFactory<Program> factory)
+	{
+		HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
 		{
 			BaseAddress = new Uri("https://localhost"),
 			AllowAutoRedirect = false
 		});
+		client.DefaultRequestHeaders.Authorization = new("Bearer", RemoteApiFixture.FirstToken);
+		return client;
+	}
 }

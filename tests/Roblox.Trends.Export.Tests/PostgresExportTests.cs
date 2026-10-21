@@ -128,6 +128,62 @@ public sealed class PostgresExportTests(ExportPostgresFixture fixture) : IClassF
 		Assert.Equal(1, uploads);
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task ProviderCooldownPersistsInTheRealQueueAndRetryReusesTheReservedFileAsync(bool useDate)
+	{
+		AnalysisSnapshotDto report = await SeedSnapshotAsync();
+		await using TrendsDbContext db = fixture.CreateContext();
+		Guid jobId = (await ExportJobs(db).CreateGoogleDriveAsync(report.SnapshotId, "json", CancellationToken.None)).Value!.JobId;
+		JobLease lease = await ClaimAsync(db);
+		var queue = new PostgresJobQueue(db);
+		int generatedIds = 0;
+		int uploads = 0;
+		using var http = new HttpClient(new FakeDriveHttp(async (request, cancellationToken) =>
+		{
+			if (request.Method == HttpMethod.Get)
+			{
+				generatedIds++;
+				return JsonReply("{\"ids\":[\"cooldown_file\"]}");
+			}
+			uploads++;
+			string payload = await request.Content!.ReadAsStringAsync(cancellationToken);
+			Assert.Contains("cooldown_file", payload);
+			if (uploads > 1) return JsonReply("{\"id\":\"cooldown_file\"}");
+			var response = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+			response.Headers.RetryAfter = useDate
+				? new System.Net.Http.Headers.RetryConditionHeaderValue(DateTimeOffset.UtcNow.AddMinutes(2))
+				: new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromMinutes(2));
+			return response;
+		}));
+		var handler = new GoogleDriveExportHandler(new PostgresSnapshotStore(db), queue,
+			new PostgresExportCompletionStore(db, queue), new GoogleDriveClient(http, s_options, TimeProvider.System), TimeProvider.System);
+		JobExecutionException error = await Assert.ThrowsAsync<JobExecutionException>(() => handler.ExecuteAsync(lease, CancellationToken.None));
+		Assert.Equal("google_drive_unavailable", error.Code);
+		Assert.True(error.Retryable);
+		DateTime deadline = Assert.IsType<DateTime>(error.RetryNotBeforeUtc);
+		Assert.True(await queue.FailOrRetryAsync(jobId, lease.LeaseToken, error.Code, error.Retryable,
+			deadline - DateTime.UtcNow, CancellationToken.None));
+		await using TrendsDbContext observer = fixture.CreateContext();
+		JobRow deferred = await observer.Jobs.AsNoTracking().SingleAsync(row => row.JobId == jobId);
+		Assert.Equal("queued", deferred.Status);
+		Assert.True(deferred.AvailableAtUtc >= deadline);
+		Assert.Contains("cooldown_file", deferred.CheckpointJson);
+		Assert.Null(await queue.ClaimAsync(["export"], "google_drive", "before-cooldown", TimeSpan.FromMinutes(2), default));
+		// Advance only this disposable job's eligibility; do not wait or shorten a production deadline.
+		await observer.Database.ExecuteSqlInterpolatedAsync($"UPDATE jobs SET available_at_utc = statement_timestamp() - INTERVAL '1 second' WHERE job_id = {jobId}");
+		JobLease retried = await ClaimAsync(db);
+		Assert.NotEqual(lease.LeaseToken, retried.LeaseToken);
+		Assert.Equal(deferred.CheckpointJson, retried.CheckpointJson);
+		Assert.True(await handler.ExecuteAsync(retried, default));
+		Assert.Equal(1, generatedIds);
+		Assert.Equal(2, uploads);
+		ExportJobStatusDto completed = Assert.IsType<ExportJobStatusDto>((await ExportJobs(observer).GetStatusAsync(jobId, default)).Value);
+		Assert.Equal("completed", completed.Status);
+		Assert.Equal("https://drive.google.com/file/d/cooldown_file/view", completed.FileUrl);
+	}
+
 	[Fact]
 	public async Task ReclaimedJobRejectsCompletionFromItsPreviousLeaseOwnerAsync()
 	{

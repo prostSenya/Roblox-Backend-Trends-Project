@@ -111,6 +111,8 @@ public sealed class GameGrowthReaderTests(PostgresFixture fixture) : IClassFixtu
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Development");
+            builder.UseSetting("RobloxTrends:LocalDesktop", "true");
+            builder.UseSetting("RemoteAccess:AuthEnabled", "false");
             builder.UseSetting("ConnectionStrings:Trends", connection ?? string.Empty);
             builder.UseSetting("ConnectionStrings:Redis", string.Empty);
             builder.ConfigureAppConfiguration((_, settings) => settings.AddInMemoryCollection(

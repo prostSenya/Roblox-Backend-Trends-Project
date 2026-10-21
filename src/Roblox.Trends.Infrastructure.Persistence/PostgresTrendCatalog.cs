@@ -46,7 +46,9 @@ public sealed class PostgresTrendCatalog(TrendsDbContext db) : ITrendCatalog
 			return BackendResult<GameDetailsDto>.NotFound();
 		}
 		var metadata = await db.Games.AsNoTracking().Where(row => row.UniverseId == universeId.Value)
-			.Select(row => new { row.Description, row.DescriptionObservedAtUtc, row.DescriptionProvenance })
+			.Select(row => new { row.Description, row.DescriptionObservedAtUtc, row.DescriptionProvenance,
+				Metadata = new GameMetadataDto(row.RootPlaceId,row.CreatedAtUtc,row.UpdatedAtUtc,row.GameUrl,row.CreatorId,row.CreatorType,
+					row.MetadataObservedAtUtc,row.MetadataProvenance,row.MetadataQuality,row.IconUrl,row.IconObservedAtUtc,row.IconProvenance) })
 			.SingleAsync(cancellationToken);
 		var targetId = universeId.Value.ToString(CultureInfo.InvariantCulture);
 		var labels = await db.Classifications.Where(row => row.Status == "accepted" && row.EvidenceCurrent && row.TargetKind == "game" && row.TargetId == targetId)
@@ -83,7 +85,7 @@ public sealed class PostgresTrendCatalog(TrendsDbContext db) : ITrendCatalog
 			.Select(row => new RelatedVideoDto(row.Entity.SourceId, row.Entity.ExternalEntityId, row.Entity.Title,
 				row.Entity.Url!, row.Link.Confidence, row.Link.Id, ParseEvidence(row.Link.EvidenceJson))).ToArray();
 		return BackendResult<GameDetailsDto>.Success(new(game, labels, summaries, videos, notes,
-			metadata.Description, metadata.DescriptionObservedAtUtc, metadata.DescriptionProvenance));
+			metadata.Description, metadata.DescriptionObservedAtUtc, metadata.DescriptionProvenance, metadata.Metadata));
 	}
 
 	public async Task<BackendResult<PagedResult<MechanicRowDto>>> GetMechanicsAsync(PageQuery query, CancellationToken cancellationToken)

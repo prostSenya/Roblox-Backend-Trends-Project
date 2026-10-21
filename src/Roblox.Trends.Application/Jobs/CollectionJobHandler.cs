@@ -22,6 +22,11 @@ public sealed class CollectionJobHandler(IEnumerable<ITrendSourceAdapter> adapte
 		var adapter = adapters.SingleOrDefault(candidate => candidate.SourceId == lease.SourceId)
 			?? throw new JobExecutionException("source_not_configured");
 		var externalId = request.UniverseId.ToString(CultureInfo.InvariantCulture);
+		// Core facts must be captured before optional metadata calls can consume a permit or signal cooldown.
+		var now = timeProvider.GetUtcNow().UtcDateTime;
+		var collected = await adapter.CollectAsync(
+			new CollectionRequest([externalId], new ObservationWindow(now, now), null, null, null), cancellationToken);
+		EnsureAvailable(collected);
 		var discovered = await adapter.DiscoverAsync(new DiscoveryRequest(null, [externalId], 1, null), cancellationToken);
 		EnsureAvailable(discovered);
 		var game = discovered.Items.SingleOrDefault(entity => entity.ExternalEntityId == externalId);
@@ -30,11 +35,14 @@ public sealed class CollectionJobHandler(IEnumerable<ITrendSourceAdapter> adapte
 			throw new JobExecutionException("game_not_visible_at_source");
 		}
 
-		var now = timeProvider.GetUtcNow().UtcDateTime;
-		var collected = await adapter.CollectAsync(
-			new CollectionRequest([externalId], new ObservationWindow(now, now), null, null, null), cancellationToken);
-		EnsureAvailable(collected);
-		var metadata = new GameMetadata(request.UniverseId, game.RootPlaceId, game.Name, game.DeveloperName ?? string.Empty, game.CreatedAtUtc, game.Description, game.MetadataObservedAtUtc);
+		bool versionedMetadata = game.MetadataObservedAtUtc is not null;
+		string? gameUrl = versionedMetadata && game.RootPlaceId is > 0
+			? $"https://www.roblox.com/games/{game.RootPlaceId.Value.ToString(CultureInfo.InvariantCulture)}" : null;
+		var metadata = new GameMetadata(request.UniverseId, game.RootPlaceId, game.Name, game.DeveloperName ?? string.Empty,
+			game.CreatedAtUtc, game.Description, game.MetadataObservedAtUtc, versionedMetadata ? game.UpdatedAtUtc : null,
+			gameUrl, versionedMetadata ? game.CreatorId : null, versionedMetadata ? game.CreatorType : null,
+			game.MetadataObservedAtUtc, versionedMetadata ? game.MetadataProvenance : null, versionedMetadata ? game.MetadataQuality : null,
+			game.IconUrl, game.IconObservedAtUtc, game.IconProvenance);
 		return await observations.SaveAndCompleteAsync(lease.JobId, lease.LeaseToken, metadata, collected.Items, cancellationToken);
 	}
 

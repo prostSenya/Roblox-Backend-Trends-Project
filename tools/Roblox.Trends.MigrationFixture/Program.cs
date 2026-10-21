@@ -3,7 +3,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Npgsql;
+using Roblox.Trends.Application.Dashboard;
 using Roblox.Trends.Application.Discovery;
 using Roblox.Trends.Application.Jobs;
 using Roblox.Trends.Application.Persistence;
@@ -44,8 +46,11 @@ for (int index = 0; index < gameIds.Length; index++)
 		facts.Add(Point(id, "visits", 10000 + (60 - slot) * 500 + index * 1000, "count", observed, now));
 	}
 	IngestionResult saved = await observations.SaveAsync(new GameMetadata(id, id + 100,
-		$"{fixtureLabel} Game {index + 1}", $"{fixtureLabel} Creator {index + 1}", now.AddDays(-5),
-		$"{fixtureLabel} synthetic local survival and space evidence; no provider collection.", now), facts, default);
+		$"{fixtureLabel} Game {index + 1}", $"{fixtureLabel} Creator {index + 1}", now.AddDays(-20),
+		$"{fixtureLabel} synthetic local survival and space evidence; no provider collection.", now,
+		UpdatedAtUtc: latest, GameUrl: $"https://www.roblox.com/games/{id + 100}", CreatorId: 42 + index,
+		CreatorType: "User", MetadataObservedAtUtc: latest,
+		MetadataProvenance: "https://example.invalid/migration-fixture/local-only", MetadataQuality: "observed"), facts, default);
 	if (saved.ConflictKeys.Count != 0)
 	{
 		throw new InvalidOperationException("Fixture observations conflicted with existing data.");
@@ -85,12 +90,19 @@ JobLease contentLease = await queue.ClaimSpecificAsync(contentJob, "source_colle
 if (!await new PostgresExternalCollectionStore(db).SaveAndCompleteAsync(contentJob, contentLease.LeaseToken, "youtube",
 	[new SourceEntity("fixture0001", "video", $"{fixtureLabel} synthetic local video", "https://www.youtube.com/watch?v=fixture0001",
 		CreatedAtUtc: now.AddDays(-2), ChannelId: "migration_fixture_channel", MetadataObservedAtUtc: latest,
-		MetadataProvenance: "migration-fixture://local-only")], [], default))
+		MetadataProvenance: "migration-fixture://local-only", Description: $"{fixtureLabel} local-only synthetic description",
+		Tags: ["migration-fixture", "not-real-provider-data"], DurationSeconds: 123, MetadataQuality: "observed",
+		ContentMetadataObservedAtUtc: latest, ContentMetadataProvenance: "migration-fixture://local-only")], [], default))
 {
 	throw new InvalidOperationException("Could not persist fixture content through the real storage boundary.");
 }
 Guid contentId = await db.ExternalEntities.Where(row => row.SourceId == "youtube" && row.ExternalEntityId == "fixture0001")
 	.Select(row => row.Id).SingleAsync();
+var fixtureClock = TimeProvider.System;
+var fixtureMonitoring = new PostgresCandidateMonitoring(db, queue, fixtureClock,
+	new PostgresObservationDeadlineStore(db, new ConfigurationBuilder().Build()));
+DashboardCaptureResult dailyCapture = await new PostgresDashboardHistory(db, new PostgresDiscoveryCatalog(db),
+	fixtureMonitoring, fixtureClock).CaptureCurrentDayAsync(default);
 string output = Path.GetFullPath(args[0]);
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 await File.WriteAllTextAsync(output, JsonSerializer.Serialize(new
@@ -103,6 +115,7 @@ await File.WriteAllTextAsync(output, JsonSerializer.Serialize(new
 	RunIds = runIds,
 	ContentId = contentId,
 	ObservationCount = gameIds.Length * 61 * 2,
+	DailyCaptureStatus = dailyCapture.Status,
 	ProvidersCalled = false
 }, new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true }));
 Console.WriteLine("Seeded labelled disposable fixtures through real observation/discovery/content stores; no providers called.");

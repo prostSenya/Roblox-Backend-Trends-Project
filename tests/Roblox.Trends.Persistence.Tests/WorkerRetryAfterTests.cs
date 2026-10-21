@@ -31,12 +31,12 @@ public sealed class WorkerRetryAfterTests
 	[InlineData("roblox", true, true, 120)]
 	[InlineData("youtube", false, false, 172800)]
 	[InlineData("roblox", true, false, 172800)]
-	public async Task ProviderCooldownSurvivesAdapterHandlerAndWorkerRetry(string sourceId, bool useDate, bool failCollection, int cooldownSeconds)
+	public async Task ProviderCooldownSurvivesAdapterHandlerAndWorkerRetry(string sourceId, bool useDate, bool failAfterFirstRead, int cooldownSeconds)
 	{
 		var now = new DateTimeOffset(2026, 10, 20, 12, 0, 0, TimeSpan.Zero);
 		var clock = new FixedClock(now);
 		TimeSpan cooldown = TimeSpan.FromSeconds(cooldownSeconds);
-		using var transport = new ThrottledProvider(sourceId, now, useDate, failCollection, cooldown);
+		using var transport = new ThrottledProvider(sourceId, now, useDate, failAfterFirstRead, cooldown);
 		using var client = new HttpClient(transport);
 		ITrendSourceAdapter adapter = sourceId == "youtube"
 			? new YouTubeSourceAdapter(client, clock, "fixture-key") : new RobloxSourceAdapter(client, clock);
@@ -73,7 +73,8 @@ public sealed class WorkerRetryAfterTests
 				Assert.True(outcome.Retryable);
 				Assert.True(outcome.Delay >= cooldown, $"Provider required {cooldown}, queue delay was {outcome.Delay}.");
 			}
-			Assert.Equal(failCollection ? 2 : 1, transport.Calls);
+			Assert.Equal(failAfterFirstRead ? 2 : 1, transport.Calls - transport.ThumbnailCalls);
+			Assert.Equal(0, transport.ThumbnailCalls);
 		}
 		finally
 		{
@@ -87,14 +88,19 @@ public sealed class WorkerRetryAfterTests
 		public override DateTimeOffset GetUtcNow() => now;
 	}
 
-	private sealed class ThrottledProvider(string sourceId, DateTimeOffset now, bool useDate, bool failCollection, TimeSpan cooldown) : HttpMessageHandler
+	private sealed class ThrottledProvider(string sourceId, DateTimeOffset now, bool useDate, bool failAfterFirstRead, TimeSpan cooldown) : HttpMessageHandler
 	{
 		public int Calls { get; private set; }
+		public int ThumbnailCalls { get; private set; }
 
 		protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
 		{
 			Calls++;
-			if (failCollection && Calls == 1)
+			if (request.RequestUri?.Host == "thumbnails.roblox.com")
+			{
+				ThumbnailCalls++;
+			}
+			if (failAfterFirstRead && Calls == 1)
 			{
 				string body = sourceId == "youtube"
 					? "{\"items\":[{\"id\":\"abcdefghijk\",\"snippet\":{\"title\":\"Roblox video\",\"channelId\":\"channel\",\"publishedAt\":\"2026-10-19T12:00:00Z\"},\"statistics\":{\"viewCount\":\"10\"}}]}"

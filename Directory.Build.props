@@ -8,6 +8,6 @@
     <Deterministic>true</Deterministic>
     <!-- Keep self-contained release graphs from rewriting ordinary development locks. -->
     <NuGetLockFilePath Condition="'$(RuntimeIdentifier)' != '' and '$(NuGetLockFilePath)' == ''">$(MSBuildProjectDirectory)/packages.$(RuntimeIdentifier).lock.json</NuGetLockFilePath>
-    <NuGetLockFilePath Condition="'$(RuntimeIdentifier)' == '' and '$(RuntimeIdentifiers)' == 'win-x64' and '$(NuGetLockFilePath)' == ''">$(MSBuildProjectDirectory)/packages.win-x64.lock.json</NuGetLockFilePath>
+    <NuGetLockFilePath Condition="'$(RuntimeIdentifier)' == '' and '$(RuntimeIdentifiers)' != '' and !$(RuntimeIdentifiers.Contains(';')) and '$(NuGetLockFilePath)' == ''">$(MSBuildProjectDirectory)/packages.$(RuntimeIdentifiers).lock.json</NuGetLockFilePath>
   </PropertyGroup>
 </Project>

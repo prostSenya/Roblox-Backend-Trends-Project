@@ -1,5 +1,7 @@
 # Локальная PostgreSQL и запуск backend
 
+**Текущий checkout, 2026-10-21:** пользовательская `roblox_trends_dev:1234` проверена read-only на PostgreSQL 18.4 и имеет 19 миграций. Пользователь решил оставить её без изменений. Следующие команды initial setup не выполняются над этой БД; [rollout plan 19→23](USER_DATABASE_SCHEMA23_ROLLOUT.md) сохранён для будущего разрешения. `Start-Local.ps1 -ValidateOnly` только проверяет конфигурацию; запуск новой версии требует schema 23.
+
 Инструкция для уже установленной PostgreSQL в Windows. Проект использует PostgreSQL 17; порт в примерах — `5432`. Подставьте порт своей установки. Команды PowerShell выполняются из корня `RobloxTrendsWebApi`, команды SQL и команды с `\` — внутри `psql`. Реальные пароли в репозиторий не записываются.
 
 ## 1. Создать отдельные роль и базу разработки
@@ -116,10 +118,10 @@ dotnet run --project .\src\Roblox.Trends.Worker --launch-profile collection -- -
 
 По тому же принципу выбираются `scheduler`, `cleanup`, `export`. `scheduler` создаёт задания, `cleanup` удаляет данные по retention, `export` требует настроенного Drive. Включайте только необходимые роли; настройка PostgreSQL сама по себе не настраивает провайдеров и квоты.
 
-`scripts/Start-Local.ps1` предварительно требует `ConnectionStrings__Trends` в окружении или старый локальный `dev-state.json`. При настройке только User Secrets используйте команды `dotnet run` с профилями выше. `Run.cmd` использует `--no-launch-profile`; для чтения User Secrets ему также нужно явно задать окружение `Development`.
+`scripts/Start-Local.ps1` разрешает connection из `ConnectionStrings__Trends`, затем существующего API User Secrets, затем legacy `dev-state.json`. Проверяет loopback/роль/точный manifest схемы до запуска; явно задаёт LocalDesktop=true/AuthEnabled=false, Development и loopback bind, затем восстанавливает своё окружение. `-ValidateOnly` не запускает процессы и не меняет БД. `Apply-LocalMigrations.ps1 -WhatIf` требует явные ExpectedDatabase/ExpectedPort/ExpectedUsername; реальное применение дополнительно требует reviewed SQL SHA256, проверенную backup/restore копию и отдельное разрешение.
 
 ## Позже: перенос на сервер
 
-На сервере задавайте `DOTNET_ENVIRONMENT=Production` и `ConnectionStrings__Trends` отдельно каждому процессу API/Worker через защищённую конфигурацию менеджера служб. Не переносите локальный файл User Secrets, пароль разработчика или launch profiles как production-конфигурацию. Секреты должны содержать адрес серверной PostgreSQL и отдельные серверные учётные данные.
+Для принятой Ubuntu 24.04 поставки используйте [Linux runbook](../deploy/linux-x64/README.md): Production, отдельные root-owned JSON через contentRoot, HTTPS и remote auth. Реальные секреты не передаются в CLI/EnvironmentFile, Git или чат. Локальные User Secrets, пароль разработчика и launch profiles не копируются на сервер. Actual VPS/DNS/TLS пока отсутствуют; deployment этим руководством не разрешается.
 
 API и выбранные worker-роли запускаются изолированными службами с управляемым перезапуском и логами. Схему применяют отдельным шагом поставки после сверки целевой базы и резервного копирования; runtime-процессы миграции не выполняют. На production следует разделить учётную запись применения миграций и runtime-доступ к данным. Настройка HTTPS, сетевого доступа, сервисов и внешних источников относится к отдельному этапу серверного развёртывания.

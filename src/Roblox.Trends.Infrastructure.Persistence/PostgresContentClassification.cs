@@ -148,8 +148,17 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 		{
 			return BackendResult<ClassificationSuggestionDto>.NotFound();
 		}
+		if (request.LabelType == "anomaly_review" && await MatchesAnomalySampleAsync(request.TargetId,
+			request.EvidenceWindowStartUtc, request.EvidenceObservedAtUtc, now, cancellationToken) == false)
+		{
+			return BackendResult<ClassificationSuggestionDto>.Invalid("anomaly_evidence_sample_mismatch");
+		}
+		bool metadataContext = request.LabelType is "owner_group" or "origin_group" or "social_format";
 		var evidence = new ClassificationEvidenceDto("manual_proposal", ManualVersion, request.Reason.Trim(),
-			parents.TargetName, parents.TargetPersistedAtUtc, parents.RelatedGameName, parents.RelatedGamePersistedAtUtc);
+			parents.TargetName, parents.TargetPersistedAtUtc, parents.RelatedGameName, parents.RelatedGamePersistedAtUtc,
+			EvidenceField: metadataContext ? "metadata_context" : request.EvidenceField,
+			EvidenceText: metadataContext ? parents.MetadataFingerprint : null,
+			EvidenceObservedAtUtc: request.EvidenceObservedAtUtc, EvidenceWindowStartUtc: request.EvidenceWindowStartUtc);
 		ClassificationRow row = NewRow(request.TargetKind, request.TargetId, request.LabelType, request.LabelValue.Trim(), ManualVersion,
 			evidence, now, parents.ExpiresAtUtc);
 		ClassificationRow saved = (await SaveSuggestionsAsync([row], now, cancellationToken)).Single();
@@ -191,11 +200,17 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 			return BackendResult<ClassificationSuggestionDto>.NotFound();
 		}
 		ClassificationEvidenceDto? evidence = ReadEvidence(row.EvidenceJson);
+		if (request.Decision == "accept" && row.LabelType == "anomaly_review" && (evidence is null
+			|| await MatchesAnomalySampleAsync(row.TargetId, evidence.EvidenceWindowStartUtc, evidence.EvidenceObservedAtUtc, now, cancellationToken) == false))
+		{
+			return BackendResult<ClassificationSuggestionDto>.Conflict("anomaly_evidence_sample_changed");
+		}
 		if (request.Decision == "accept" && (row.EvidenceCurrent == false || row.EvidenceJson is not null && (evidence is null || evidence.TargetName != parents.TargetName
 			|| evidence.TargetPersistedAtUtc != parents.TargetPersistedAtUtc || evidence.RelatedGameName != parents.RelatedGameName
 			|| evidence.RelatedGamePersistedAtUtc != parents.RelatedGamePersistedAtUtc
 			|| evidence.EvidenceField == "description" && (evidence.EvidenceText != parents.Description
-				|| evidence.EvidenceObservedAtUtc != parents.DescriptionObservedAtUtc))))
+				|| evidence.EvidenceObservedAtUtc != parents.DescriptionObservedAtUtc)
+			|| evidence.EvidenceField == "metadata_context" && evidence.EvidenceText != parents.MetadataFingerprint)))
 		{
 			return BackendResult<ClassificationSuggestionDto>.Conflict("classification_evidence_changed");
 		}
@@ -274,7 +289,8 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 		ExternalContentDto[] items = await rows.OrderBy(row => row.SourceId).ThenBy(row => row.ExternalEntityId).ThenBy(row => row.Id)
 			.Skip((pagination.Page - 1) * pagination.PageSize).Take(pagination.PageSize)
 			.Select(row => new ExternalContentDto(row.Id, row.SourceId, row.ExternalEntityId, row.EntityKind, row.Title, row.Url, row.PersistedAtUtc, row.ExpiresAtUtc,
-				row.PublishedAtUtc, row.ChannelId, row.MetadataObservedAtUtc, row.MetadataProvenance))
+				row.PublishedAtUtc, row.ChannelId, row.MetadataObservedAtUtc, row.MetadataProvenance,
+				row.Description,row.Tags,row.DurationSeconds,row.MetadataQuality,row.ContentMetadataObservedAtUtc,row.ContentMetadataProvenance))
 			.ToArrayAsync(cancellationToken);
 		return BackendResult<PagedResult<ExternalContentDto>>.Success(new(items, pagination.Page, pagination.PageSize, count));
 	}
@@ -338,12 +354,14 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 		DateTime? descriptionObservedAtUtc = null;
 		DateTime persisted;
 		DateTime expiry;
+		string metadataFingerprint;
 		if (targetKind == "game" && long.TryParse(targetId, NumberStyles.None, CultureInfo.InvariantCulture, out long gameId))
 		{
 			GameRow? game = await db.Games.IgnoreQueryFilters().AsNoTracking().SingleOrDefaultAsync(row => row.UniverseId == gameId && row.ExpiresAtUtc > now, cancellationToken);
 			if (game is null) { return null; }
 			name = game.Name; persisted = game.PersistedAtUtc; expiry = game.ExpiresAtUtc;
 			description = game.Description; descriptionObservedAtUtc = game.DescriptionObservedAtUtc;
+			metadataFingerprint = Fingerprint(new { game.Name, game.Description, game.UpdatedAtUtc, game.CreatorId, game.CreatorType });
 		}
 		else if (targetKind == "external_entity" && Guid.TryParse(targetId, out Guid externalId))
 		{
@@ -351,6 +369,8 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 			if (entity is null || labelType == "game_link" && (entity.EntityKind != "video"
 				|| ClassificationRequestValidator.IsSource(entity.SourceId) == false)) { return null; }
 			name = entity.Title; persisted = entity.PersistedAtUtc; expiry = entity.ExpiresAtUtc;
+			metadataFingerprint = Fingerprint(new { entity.Title, entity.Url, entity.ChannelId, entity.PublishedAtUtc,
+				entity.Description, entity.Tags, entity.DurationSeconds });
 		}
 		else { return null; }
 		GameRow? related = null;
@@ -361,8 +381,26 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 			if (related is null) { return null; }
 			expiry = Min(expiry, related.ExpiresAtUtc);
 		}
-		return new(name, persisted, related?.Name, related?.PersistedAtUtc, expiry, description, descriptionObservedAtUtc);
+		return new(name, persisted, related?.Name, related?.PersistedAtUtc, expiry, description, descriptionObservedAtUtc, metadataFingerprint);
 	}
+
+	private async Task<bool> MatchesAnomalySampleAsync(string targetId, DateTime? start, DateTime? end, DateTime now,
+		CancellationToken cancellationToken)
+	{
+		if (start is null || end is null || start >= end || end > now || long.TryParse(targetId, out long id) == false)
+		{
+			return false;
+		}
+		var rows = db.GameObservations.IgnoreQueryFilters().AsNoTracking().Where(row => row.UniverseId == id && row.SourceId == "roblox"
+			&& row.ExpiresAtUtc > now && row.MetricKey == "visits" && row.UnitScale == "count"
+			&& row.Region == null && row.Language == null && row.DataQuality == "observed"
+			&& row.ObservedAtUtc <= now && row.WindowStartUtc == row.ObservedAtUtc && row.WindowEndUtc == row.ObservedAtUtc
+			&& row.Value >= 0 && row.Value == decimal.Truncate(row.Value));
+		DateTime? latest = await rows.Select(row => (DateTime?)row.ObservedAtUtc).MaxAsync(cancellationToken);
+		return latest == end && await rows.AnyAsync(row => row.ObservedAtUtc == start, cancellationToken);
+	}
+
+	private static string Fingerprint<T>(T metadata) => Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(metadata)));
 
 	private static (long[] GameIds, Guid[] ExternalIds) ParentIds(string kind, string id, string labelType, string labelValue)
 	{
@@ -387,5 +425,6 @@ public sealed class PostgresContentClassification(TrendsDbContext db) : IContent
 	private static bool IsUsableTitle(string value) => string.IsNullOrWhiteSpace(value) == false && value.Length <= 512;
 	private static DateTime Min(DateTime first, DateTime second) => first < second ? first : second;
 	private sealed record ParentEvidence(string TargetName, DateTime TargetPersistedAtUtc, string? RelatedGameName,
-		DateTime? RelatedGamePersistedAtUtc, DateTime ExpiresAtUtc, string? Description, DateTime? DescriptionObservedAtUtc);
+		DateTime? RelatedGamePersistedAtUtc, DateTime ExpiresAtUtc, string? Description, DateTime? DescriptionObservedAtUtc,
+		string MetadataFingerprint);
 }

@@ -150,7 +150,7 @@ public sealed class AnalysisReaderTests(PostgresFixture fixture) : IClassFixture
 		Assert.True(evidence.IsApproximateVisitsWindow);
 		Assert.Equal(now.AddMinutes(30), row.ExpiresAtUtc);
 		using JsonDocument inputs = JsonDocument.Parse(row.InputsJson);
-		Assert.Equal("v6-external-interest", inputs.RootElement.GetProperty("algorithmVersion").GetString());
+		Assert.Equal("v7-product-pilot", inputs.RootElement.GetProperty("algorithmVersion").GetString());
 		Assert.Equal(3, inputs.RootElement.GetProperty("input").GetProperty("observations").GetArrayLength());
 	}
 
@@ -263,7 +263,7 @@ public sealed class AnalysisReaderTests(PostgresFixture fixture) : IClassFixture
 		Assert.NotNull(snapshot.Explanation);
 		Assert.Equal(now.AddHours(1), row.ExpiresAtUtc);
 		using JsonDocument inputs = JsonDocument.Parse(row.InputsJson);
-		Assert.Equal("v6-external-interest", inputs.RootElement.GetProperty("algorithmVersion").GetString());
+		Assert.Equal("v7-product-pilot", inputs.RootElement.GetProperty("algorithmVersion").GetString());
 		Assert.Equal(2, inputs.RootElement.GetProperty("input").GetProperty("observations").GetArrayLength());
 		Assert.Equal(2, await db.SnapshotRows.CountAsync(item => item.SnapshotId == jobId));
 		Assert.False(await handler.ExecuteAsync(lease, default));

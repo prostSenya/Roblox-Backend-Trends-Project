@@ -8,7 +8,7 @@ using Roblox.Trends.Infrastructure.Persistence.Entities;
 
 namespace Roblox.Trends.Infrastructure.Persistence;
 
-/// <summary>Manual-only append-once daily captures. Read endpoints never create captures.</summary>
+/// <summary>Append-once daily captures from explicit calls or opt-in scheduling. Read endpoints never create captures.</summary>
 public sealed class PostgresTrendLifecycleStore(
     TrendsDbContext db, IEarlyTrendSignalReader signalReader, TimeProvider clock) : ITrendLifecycleStore
 {

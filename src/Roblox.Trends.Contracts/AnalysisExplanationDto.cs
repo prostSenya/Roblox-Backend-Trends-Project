@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Roblox.Trends.Contracts;
 
 public sealed record AnalysisExplanationDto(
@@ -8,4 +10,5 @@ public sealed record AnalysisExplanationDto(
 	AnalysisTemporalPolicyDto? TemporalPolicy = null,
 	IReadOnlyList<ClassificationSuggestionDto>? Classifications = null,
 	GoogleTrendsSearchPolicyDto? SearchPolicy = null,
-	ExternalInterestPolicyDto? ExternalInterestPolicy = null);
+	ExternalInterestPolicyDto? ExternalInterestPolicy = null,
+	[property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ProductAnalyticsPolicyDto? ProductPolicy = null);

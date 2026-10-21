@@ -20,6 +20,7 @@ public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, T
 	public DbSet<NoteRow> Notes => Set<NoteRow>();
 	public DbSet<SearchImportRow> SearchImports => Set<SearchImportRow>();
 	public DbSet<RobloxDiscoveryRunRow> RobloxDiscoveryRuns => Set<RobloxDiscoveryRunRow>();
+	public DbSet<DashboardCaptureRow> DashboardCaptures => Set<DashboardCaptureRow>();
     public DbSet<TrendLifecycleCaptureRow> TrendLifecycleCaptures => Set<TrendLifecycleCaptureRow>();
 
 	public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => SaveChangesAsync(true, cancellationToken);
@@ -29,9 +30,10 @@ public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, T
 		PrepareRetention();
 		if (ChangeTracker.Entries<SearchImportRow>().Any(entry => entry.State == EntityState.Modified)
 			|| ChangeTracker.Entries<RobloxDiscoveryRunRow>().Any(entry => entry.State == EntityState.Modified)
+			|| ChangeTracker.Entries<DashboardCaptureRow>().Any(entry => entry.State == EntityState.Modified)
             || ChangeTracker.Entries<TrendLifecycleCaptureRow>().Any(entry => entry.State == EntityState.Modified))
 		{
-			throw new InvalidOperationException("Search imports, discovery runs and lifecycle captures are immutable.");
+			throw new InvalidOperationException("Search imports, discovery runs and daily captures are immutable.");
 		}
 		foreach (var entry in ChangeTracker.Entries<SnapshotResultRow>().Where(entry => entry.State == EntityState.Added))
 		{
@@ -65,12 +67,26 @@ public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, T
 		Configure(modelBuilder.Entity<ExternalEntityRow>(), "external_entities").HasKey(row => row.Id);
 		Configure(modelBuilder.Entity<ClassificationRow>(), "classifications").HasKey(row => row.Id);
 		Configure(modelBuilder.Entity<AnalysisSnapshotRow>(), "analysis_snapshots").HasKey(row => row.SnapshotId);
+		modelBuilder.Entity<AnalysisSnapshotRow>().HasIndex(row => new { row.CreatedAtUtc, row.SnapshotId })
+			.HasDatabaseName("ix_analysis_snapshots_created_at_utc_snapshot_id");
 		Configure(modelBuilder.Entity<SnapshotResultRow>(), "snapshot_rows").HasKey(row => row.Id);
 		Configure(modelBuilder.Entity<JobRow>(), "jobs").HasKey(row => row.JobId);
 		Configure(modelBuilder.Entity<ExportJobRow>(), "export_jobs").HasKey(row => row.JobId);
 		Configure(modelBuilder.Entity<NoteRow>(), "notes").HasKey(row => row.Id);
 		Configure(modelBuilder.Entity<SearchImportRow>(), "search_imports").HasKey(row => row.Id);
 		Configure(modelBuilder.Entity<RobloxDiscoveryRunRow>(), "roblox_discovery_runs").HasKey(row => row.Id);
+		Configure(modelBuilder.Entity<DashboardCaptureRow>(), "dashboard_captures")
+			.HasKey(row => new { row.PolicyVersion, row.DayUtc });
+		modelBuilder.Entity<DashboardCaptureRow>().Property(row => row.PolicyVersion).HasMaxLength(128);
+		modelBuilder.Entity<DashboardCaptureRow>().Property(row => row.ContentJson).HasColumnType("jsonb");
+		modelBuilder.Entity<DashboardCaptureRow>().HasIndex(row => row.DayUtc);
+		modelBuilder.Entity<DashboardCaptureRow>().ToTable("dashboard_captures", table =>
+			table.HasCheckConstraint("ck_dashboard_captures_bounds", """
+				(date_trunc('day', day_utc AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') = day_utc
+				AND started_at_utc >= day_utc + interval '5 minutes'
+				AND completed_at_utc >= started_at_utc AND completed_at_utc < day_utc + interval '24 hours'
+				AND octet_length(content_json::text) <= 32768
+				"""));
         Configure(modelBuilder.Entity<TrendLifecycleCaptureRow>(), "trend_lifecycle_captures").HasKey(row => row.Id)
             .HasName("trend_lifecycle_captures_pkey");
         modelBuilder.Entity<TrendLifecycleCaptureRow>().Property(row => row.ContentJson).HasColumnType("jsonb");
@@ -114,9 +130,34 @@ public sealed class TrendsDbContext(DbContextOptions<TrendsDbContext> options, T
 		modelBuilder.Entity<ExternalEntityRow>().HasIndex(row => new { row.SourceId, row.EntityKind, row.ExternalEntityId }).IsUnique();
 		modelBuilder.Entity<ExternalEntityRow>().Property(row => row.ChannelId).HasMaxLength(128);
 		modelBuilder.Entity<ExternalEntityRow>().Property(row => row.MetadataProvenance).HasMaxLength(2048);
+		modelBuilder.Entity<ExternalEntityRow>().Property(row => row.MetadataQuality).HasMaxLength(16);
+		modelBuilder.Entity<ExternalEntityRow>().Property(row => row.Description).HasMaxLength(5000);
+		modelBuilder.Entity<ExternalEntityRow>().Property(row => row.Tags).HasColumnType("text[]");
+		modelBuilder.Entity<ExternalEntityRow>().Property(row => row.ContentMetadataProvenance).HasMaxLength(2048);
+		modelBuilder.Entity<ExternalEntityRow>().ToTable(table => table.HasCheckConstraint("ck_external_content_metadata", """
+			(metadata_quality IS NULL OR metadata_quality IN ('observed','manual'))
+			AND (duration_seconds IS NULL OR duration_seconds >= 0)
+			AND (tags IS NULL OR cardinality(tags) <= 250 AND octet_length(array_to_string(tags,',')) <= 2000)
+			AND ((content_metadata_observed_at_utc IS NULL AND content_metadata_provenance IS NULL
+			  AND description IS NULL AND tags IS NULL AND duration_seconds IS NULL)
+			 OR (content_metadata_observed_at_utc IS NOT NULL AND content_metadata_provenance IS NOT NULL))
+			"""));
 		modelBuilder.Entity<GameRow>().HasIndex(row => new { row.Name, row.UniverseId });
 		modelBuilder.Entity<GameRow>().Property(row => row.Description).HasMaxLength(4096);
 		modelBuilder.Entity<GameRow>().Property(row => row.DescriptionProvenance).HasMaxLength(128);
+		modelBuilder.Entity<GameRow>().Property(row => row.GameUrl).HasMaxLength(2048);
+		modelBuilder.Entity<GameRow>().Property(row => row.CreatorType).HasMaxLength(16);
+		modelBuilder.Entity<GameRow>().Property(row => row.MetadataProvenance).HasMaxLength(2048);
+		modelBuilder.Entity<GameRow>().Property(row => row.MetadataQuality).HasMaxLength(16);
+		modelBuilder.Entity<GameRow>().Property(row => row.IconUrl).HasMaxLength(2048);
+		modelBuilder.Entity<GameRow>().Property(row => row.IconProvenance).HasMaxLength(2048);
+		modelBuilder.Entity<GameRow>().ToTable(table => table.HasCheckConstraint("ck_games_official_metadata", """
+			(metadata_quality IS NULL OR metadata_quality IN ('observed','manual'))
+			AND ((creator_id IS NULL AND creator_type IS NULL) OR (creator_id IS NOT NULL AND creator_type IS NOT NULL AND creator_id > 0 AND creator_type IN ('User','Group')))
+			AND (game_url IS NULL OR (root_place_id IS NOT NULL AND game_url='https://www.roblox.com/games/'||root_place_id::text))
+			AND ((icon_url IS NULL AND icon_observed_at_utc IS NULL AND icon_provenance IS NULL)
+			 OR (icon_url IS NOT NULL AND icon_observed_at_utc IS NOT NULL AND icon_provenance IS NOT NULL))
+			"""));
 		modelBuilder.Entity<GameObservationRow>().HasIndex(row => new { row.UniverseId, row.MetricKey, row.ObservedAtUtc, row.Id });
 		modelBuilder.Entity<ExternalObservationRow>().HasIndex(row => new { row.EntityId, row.MetricKey, row.ObservedAtUtc, row.Id });
 		modelBuilder.Entity<ClassificationRow>().HasIndex(row => new { row.TargetKind, row.TargetId, row.LabelType, row.Id });

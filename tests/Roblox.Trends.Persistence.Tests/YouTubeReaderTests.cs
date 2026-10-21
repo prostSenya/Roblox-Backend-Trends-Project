@@ -119,7 +119,7 @@ public sealed class YouTubeReaderTests(PostgresFixture fixture) : IClassFixture<
 	public async Task ViewsHistoryIncludesSupportBoundaryAndIntermediatePointsButRejectsUnusableRows()
 	{
 		DateTime now = UtcNow();
-		DateTime supportUtc = now - AnalysisTemporalPolicy.VisitsWindow
+		DateTime supportUtc = now - AnalysisTemporalPolicy.VisitsWindow - AnalysisTemporalPolicy.VisitsWindow
 			- AnalysisTemporalPolicy.MaximumCurrentAge - AnalysisTemporalPolicy.BaselineTolerance;
 		var clock = new FixedTimeProvider(now);
 		await using var db = fixture.CreateContext(clock);

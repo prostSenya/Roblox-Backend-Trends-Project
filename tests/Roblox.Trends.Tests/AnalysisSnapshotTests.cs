@@ -32,7 +32,7 @@ public sealed class AnalysisSnapshotTests
 		Assert.Equal("insufficient_history", game.Phase);
 		Assert.Equal("low", game.Confidence);
 		Assert.Contains("youtube_activity", snapshot.Explanation!.Games[0].MissingComponents["popularity"]);
-		Assert.Contains("confidence_formula_not_defined", snapshot.Explanation.Limitations);
+		Assert.Contains("v7_pilot_not_representatively_calibrated", snapshot.Explanation.Limitations);
 		Assert.Contains("insufficient_comparison:ccu", snapshot.Explanation.Games[0].Limitations);
 	}
 
@@ -421,7 +421,7 @@ public sealed class AnalysisSnapshotTests
 		var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 		AnalysisSnapshotDto restored = JsonSerializer.Deserialize<AnalysisSnapshotDto>(JsonSerializer.Serialize(original, options), options)!;
 
-		Assert.Equal("v6-external-interest", restored.AlgorithmVersion);
+		Assert.Equal("v7-product-pilot", restored.AlgorithmVersion);
 		Assert.Equal(900, restored.Explanation!.TemporalPolicy!.MaximumCurrentAgeSeconds);
 		Assert.Equal(900, restored.Explanation.TemporalPolicy.BaselineToleranceSeconds);
 		Assert.Equal(604800, restored.Explanation.TemporalPolicy.VisitsWindowSeconds);
@@ -474,7 +474,8 @@ public sealed class AnalysisSnapshotTests
 		Assert.Equal(token, store.LeaseToken);
 		Assert.Equal(input.EarliestExpiryUtc, store.InputsExpireAtUtc);
 		using JsonDocument captured = JsonDocument.Parse(store.InputsJson!);
-		Assert.Equal("v6-external-interest", captured.RootElement.GetProperty("algorithmVersion").GetString());
+		Assert.Equal("v7-product-pilot", captured.RootElement.GetProperty("algorithmVersion").GetString());
+		Assert.Equal("not_validated", captured.RootElement.GetProperty("parameters").GetProperty("productPolicy").GetProperty("calibrationStatus").GetString());
 		Assert.Equal("test-provenance", captured.RootElement.GetProperty("input").GetProperty("observations")[0].GetProperty("provenance").GetString());
 		Assert.Equal("null_without_weight_redistribution", captured.RootElement.GetProperty("parameters").GetProperty("missingComponents").GetString());
 		JsonElement externalPolicy = captured.RootElement.GetProperty("parameters").GetProperty("externalInterestPolicy");

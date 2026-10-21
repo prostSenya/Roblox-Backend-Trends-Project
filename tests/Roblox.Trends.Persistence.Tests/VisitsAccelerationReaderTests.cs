@@ -44,7 +44,7 @@ public sealed class VisitsAccelerationReaderTests(PostgresFixture fixture) : ICl
 	}
 
 	[Fact]
-	public async Task ThirdHistoryDoesNotExpandYouTubeViewsLookback()
+	public async Task ProductHistoryIncludesBoundedFourteenDayYouTubeSupport()
 	{
 		DateTime now = UtcNow();
 		var clock = new FixedTimeProvider(now);
@@ -55,7 +55,7 @@ public sealed class VisitsAccelerationReaderTests(PostgresFixture fixture) : ICl
 		db.Classifications.Add(Link(video, now));
 		GameObservationRow third = Visits(1, 100m, now.AddDays(-14).AddMinutes(-30), now);
 		db.GameObservations.Add(third);
-		ExternalObservationRow boundary = Views(video, now.AddDays(-7).AddMinutes(-30), now);
+		ExternalObservationRow boundary = Views(video, now.AddDays(-14).AddMinutes(-30), now);
 		ExternalObservationRow old = Views(video, now.AddDays(-14), now);
 		old.ExpiresAtUtc = now.AddSeconds(1);
 		ExternalObservationRow outside = Views(video, boundary.ObservedAtUtc.AddTicks(-10), now);
@@ -66,8 +66,9 @@ public sealed class VisitsAccelerationReaderTests(PostgresFixture fixture) : ICl
 		AnalysisInput input = await new PostgresAnalysisInputReader(db, clock).ReadAsync(Request() with { SourceIds = ["roblox", "youtube"] }, default);
 
 		Assert.Equal(third.Provenance, Assert.Single(input.Observations).Provenance);
-		Assert.Equal(boundary.Provenance, Assert.Single(input.ExternalObservations!).Provenance);
-		Assert.Equal(now.AddDays(1), input.EarliestExpiryUtc);
+		Assert.Equal(new[] { boundary.Provenance, old.Provenance }, input.ExternalObservations!.Select(row => row.Provenance));
+		Assert.DoesNotContain(input.ExternalObservations!, row => row.Provenance == outside.Provenance);
+		Assert.Equal(now.AddSeconds(1), input.EarliestExpiryUtc);
 	}
 
 	[Fact]
@@ -147,7 +148,7 @@ public sealed class VisitsAccelerationReaderTests(PostgresFixture fixture) : ICl
 		AnalysisSnapshotRow saved = await db.AnalysisSnapshots.SingleAsync();
 		Assert.Equal(now.AddMinutes(20), saved.ExpiresAtUtc);
 		using JsonDocument json = JsonDocument.Parse(saved.InputsJson);
-		Assert.Equal("v6-external-interest", json.RootElement.GetProperty("algorithmVersion").GetString());
+		Assert.Equal("v7-product-pilot", json.RootElement.GetProperty("algorithmVersion").GetString());
 		Assert.Equal(now.AddDays(-14).AddMinutes(-30), json.RootElement.GetProperty("parameters").GetProperty("observationStartUtc").GetDateTime());
 		Assert.Equal(8, json.RootElement.GetProperty("input").GetProperty("observations").GetArrayLength());
 		Assert.Contains(json.RootElement.GetProperty("input").GetProperty("observations").EnumerateArray(),

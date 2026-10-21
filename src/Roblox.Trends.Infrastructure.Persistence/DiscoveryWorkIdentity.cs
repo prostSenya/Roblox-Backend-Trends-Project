@@ -22,19 +22,27 @@ internal static class DiscoveryWorkIdentity
 	public static void Validate(DiscoveryWorkRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
-		ArgumentNullException.ThrowIfNull(request.Plan);
-		DiscoveryWorkPlan plan = request.Plan;
-		if (plan.PlanKey.Length is < 1 or > 128 || plan.PlanVersion.Length is < 1 or > 128
-			|| plan.SourceId is not ("roblox_search" or "roblox_recommendations" or "roblox_developer")
-			|| request.WorkKey.Length is < 1 or > 512 || request.RouteKey.Length is < 1 or > 128
+		Validate(request.Plan);
+		if (request.WorkKey.Length is < 1 or > 512 || request.RouteKey.Length is < 1 or > 128
 			|| request.RequestJson.Length is < 2 or > 8192 || request.PathJson.Length is < 2 or > 8192
 			|| request.Depth is < 0 or > 32 || request.SeedUniverseId is <= 0
-			|| plan.ExpiresAtUtc.Kind != DateTimeKind.Utc
-			|| plan.MaximumWorkItems is < 1 or > 10000 || plan.MaximumPathsPerWork is < 1 or > 16
 			|| request.Priority is < -100 or > 100)
 			throw new ArgumentException("Invalid finite discovery work request.", nameof(request));
 		ValidateJson(request.RequestJson);
 		ValidateJson(request.PathJson);
+	}
+
+	public static void Validate(DiscoveryWorkPlan plan)
+	{
+		ArgumentNullException.ThrowIfNull(plan);
+		if (string.IsNullOrWhiteSpace(plan.PlanKey) || plan.PlanKey.Length > 128
+			|| string.IsNullOrWhiteSpace(plan.PlanVersion) || plan.PlanVersion.Length > 128
+			|| plan.SourceId is not ("roblox_search" or "roblox_recommendations" or "roblox_developer")
+			|| plan.ExpiresAtUtc.Kind != DateTimeKind.Utc
+			|| plan.MaximumWorkItems is < 1 or > 10000 || plan.MaximumPathsPerWork is < 1 or > 16)
+		{
+			throw new ArgumentException("Invalid finite discovery plan.", nameof(plan));
+		}
 	}
 
 	private static void ValidateJson(string json)

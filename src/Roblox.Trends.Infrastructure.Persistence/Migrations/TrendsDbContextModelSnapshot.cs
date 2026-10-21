@@ -68,6 +68,9 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ExpiresAtUtc");
 
+                    b.HasIndex("CreatedAtUtc", "SnapshotId")
+                        .HasDatabaseName("ix_analysis_snapshots_created_at_utc_snapshot_id");
+
                     b.ToTable("analysis_snapshots", null, t =>
                         {
                             t.HasCheckConstraint("ck_analysis_snapshots_retention", "expires_at_utc > persisted_at_utc AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'");
@@ -164,6 +167,52 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Roblox.Trends.Infrastructure.Persistence.Entities.DashboardCaptureRow", b =>
+                {
+                    b.Property<string>("PolicyVersion")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("policy_version");
+
+                    b.Property<DateTime>("DayUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("day_utc");
+
+                    b.Property<DateTime>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at_utc");
+
+                    b.Property<string>("ContentJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("content_json");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
+
+                    b.Property<DateTime>("PersistedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("persisted_at_utc");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at_utc");
+
+                    b.HasKey("PolicyVersion", "DayUtc");
+
+                    b.HasIndex("DayUtc");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.ToTable("dashboard_captures", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_dashboard_captures_bounds", "(date_trunc('day', day_utc AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') = day_utc\r\nAND started_at_utc >= day_utc + interval '5 minutes'\r\nAND completed_at_utc >= started_at_utc AND completed_at_utc < day_utc + interval '24 hours'\r\nAND octet_length(content_json::text) <= 32768");
+
+                            t.HasCheckConstraint("ck_dashboard_captures_retention", "expires_at_utc > persisted_at_utc AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'");
+                        });
+                });
+
             modelBuilder.Entity("Roblox.Trends.Infrastructure.Persistence.Entities.ExportJobRow", b =>
                 {
                     b.Property<Guid>("JobId")
@@ -222,6 +271,24 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(128)")
                         .HasColumnName("channel_id");
 
+                    b.Property<DateTime?>("ContentMetadataObservedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("content_metadata_observed_at_utc");
+
+                    b.Property<string>("ContentMetadataProvenance")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("content_metadata_provenance");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)")
+                        .HasColumnName("description");
+
+                    b.Property<long?>("DurationSeconds")
+                        .HasColumnType("bigint")
+                        .HasColumnName("duration_seconds");
+
                     b.Property<string>("EntityKind")
                         .IsRequired()
                         .HasColumnType("text")
@@ -245,6 +312,11 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(2048)")
                         .HasColumnName("metadata_provenance");
 
+                    b.Property<string>("MetadataQuality")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("metadata_quality");
+
                     b.Property<DateTime>("PersistedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("persisted_at_utc");
@@ -257,6 +329,10 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("source_id");
+
+                    b.PrimitiveCollection<string[]>("Tags")
+                        .HasColumnType("text[]")
+                        .HasColumnName("tags");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -276,6 +352,8 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
 
                     b.ToTable("external_entities", null, t =>
                         {
+                            t.HasCheckConstraint("ck_external_content_metadata", "(metadata_quality IS NULL OR metadata_quality IN ('observed','manual'))\r\nAND (duration_seconds IS NULL OR duration_seconds >= 0)\r\nAND (tags IS NULL OR cardinality(tags) <= 250 AND octet_length(array_to_string(tags,',')) <= 2000)\r\nAND ((content_metadata_observed_at_utc IS NULL AND content_metadata_provenance IS NULL\r\n  AND description IS NULL AND tags IS NULL AND duration_seconds IS NULL)\r\n OR (content_metadata_observed_at_utc IS NOT NULL AND content_metadata_provenance IS NOT NULL))");
+
                             t.HasCheckConstraint("ck_external_entities_retention", "expires_at_utc > persisted_at_utc AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'");
                         });
                 });
@@ -525,6 +603,15 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
 
+                    b.Property<long?>("CreatorId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("creator_id");
+
+                    b.Property<string>("CreatorType")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("creator_type");
+
                     b.Property<string>("Description")
                         .HasMaxLength(4096)
                         .HasColumnType("character varying(4096)")
@@ -552,6 +639,39 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("first_seen_at_utc");
 
+                    b.Property<string>("GameUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("game_url");
+
+                    b.Property<DateTime?>("IconObservedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("icon_observed_at_utc");
+
+                    b.Property<string>("IconProvenance")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("icon_provenance");
+
+                    b.Property<string>("IconUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("icon_url");
+
+                    b.Property<DateTime?>("MetadataObservedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("metadata_observed_at_utc");
+
+                    b.Property<string>("MetadataProvenance")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("metadata_provenance");
+
+                    b.Property<string>("MetadataQuality")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("metadata_quality");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -565,6 +685,10 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("root_place_id");
 
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
                     b.HasKey("UniverseId");
 
                     b.HasIndex("ExpiresAtUtc");
@@ -573,6 +697,8 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
 
                     b.ToTable("games", null, t =>
                         {
+                            t.HasCheckConstraint("ck_games_official_metadata", "(metadata_quality IS NULL OR metadata_quality IN ('observed','manual'))\r\nAND ((creator_id IS NULL AND creator_type IS NULL) OR (creator_id IS NOT NULL AND creator_type IS NOT NULL AND creator_id > 0 AND creator_type IN ('User','Group')))\r\nAND (game_url IS NULL OR (root_place_id IS NOT NULL AND game_url='https://www.roblox.com/games/'||root_place_id::text))\r\nAND ((icon_url IS NULL AND icon_observed_at_utc IS NULL AND icon_provenance IS NULL)\r\n OR (icon_url IS NOT NULL AND icon_observed_at_utc IS NOT NULL AND icon_provenance IS NOT NULL))");
+
                             t.HasCheckConstraint("ck_games_retention", "expires_at_utc > persisted_at_utc AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'");
                         });
                 });
@@ -978,7 +1104,7 @@ namespace Roblox.Trends.Infrastructure.Persistence.Migrations
 
                     b.ToTable("trend_lifecycle_captures", null, t =>
                         {
-                            t.HasCheckConstraint("ck_trend_lifecycle_captures_bounds", "label_type IN ('mechanic', 'theme')\nAND metric IN ('visits', 'ccu')\nAND days IN (1, 3, 7)\nAND (date_trunc('day', day_utc AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') = day_utc\nAND sampled_at_utc >= day_utc\nAND sampled_at_utc < day_utc + interval '24 hours'\nAND octet_length(content_json::text) <= 1048576");
+                            t.HasCheckConstraint("ck_trend_lifecycle_captures_bounds", "label_type IN ('mechanic', 'theme')\r\nAND metric IN ('visits', 'ccu')\r\nAND days IN (1, 3, 7)\r\nAND (date_trunc('day', day_utc AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') = day_utc\r\nAND sampled_at_utc >= day_utc\r\nAND sampled_at_utc < day_utc + interval '24 hours'\r\nAND octet_length(content_json::text) <= 1048576");
 
                             t.HasCheckConstraint("ck_trend_lifecycle_captures_retention", "expires_at_utc > persisted_at_utc AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours'");
                         });

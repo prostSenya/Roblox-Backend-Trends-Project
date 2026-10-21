@@ -17,10 +17,10 @@ public sealed class GoogleTrendsScoreCompositionTests
 		Assert.Equal(new decimal?[] { 0.10m, 0.90m }, snapshot.Games.Select(game => game.PopularityScore));
 		Assert.Equal(new decimal?[] { 0.10m, 0.90m }, snapshot.Games.Select(game => game.GrowthScore));
 		Assert.Equal(new decimal?[] { 20m, -10m }, snapshot.Explanation!.Games.Select(game => game.SearchIndicators!.Delta));
+		Assert.Equal(new[] { "emerging", "insufficient_history" }, snapshot.Games.Select(game => game.Phase));
 		Assert.All(snapshot.Games, game =>
 		{
 			Assert.Null(game.OpportunityScore);
-			Assert.Equal("insufficient_history", game.Phase);
 			Assert.Equal("low", game.Confidence);
 		});
 		Assert.Equal(172800, snapshot.Explanation.SearchPolicy!.MaximumAgeSeconds);
@@ -55,7 +55,9 @@ public sealed class GoogleTrendsScoreCompositionTests
 		{
 			Assert.Equal(0.5m, game.NormalizedComponents["external_interest_score"]);
 			Assert.Empty(game.MissingComponents["external_interest"]);
-			Assert.Equal(new[] { "competition_score", "freshness_score", "confidence_score" }, game.MissingComponents["opportunity"]);
+			Assert.Equal(new[] { "competition_score", "freshness_score" }, game.MissingComponents["opportunity"]);
+			Assert.Equal(0m, game.NormalizedComponents["confidence_score"]);
+			Assert.Equal(0m, game.ProductEvidence!.IndependenceCoverage);
 			Assert.NotEqual(game.TemporalEvidence!.ComparisonAtUtc, game.SearchIndicators!.WindowEndUtc);
 		});
 		Assert.Equal(0.50m, snapshot.Explanation.ExternalInterestPolicy!.YouTubeActivityWeight);

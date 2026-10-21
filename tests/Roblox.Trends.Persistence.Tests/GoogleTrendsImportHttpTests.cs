@@ -163,6 +163,8 @@ public sealed class GoogleTrendsImportHttpTests(PostgresFixture fixture) : IClas
 		protected override void ConfigureWebHost(IWebHostBuilder builder)
 		{
 			builder.UseEnvironment("Development");
+			builder.UseSetting("RobloxTrends:LocalDesktop", "true");
+			builder.UseSetting("RemoteAccess:AuthEnabled", "false");
 			builder.UseSetting("ConnectionStrings:Trends", connection);
 			builder.UseSetting("ConnectionStrings:Redis", string.Empty);
 			builder.ConfigureLogging(logging => logging.ClearProviders());

@@ -255,7 +255,7 @@ public sealed class GoogleTrendsAnalysisReaderTests(PostgresFixture fixture) : I
 		Assert.True(await new AnalysisJobHandler(new PostgresAnalysisInputReader(db, clock), snapshots, clock).ExecuteAsync(lease, default));
 		db.ChangeTracker.Clear();
 		AnalysisSnapshotDto snapshot = (await jobs.GetSnapshotAsync(jobId, default)).Value!;
-		Assert.Equal("v6-external-interest", snapshot.AlgorithmVersion);
+		Assert.Equal("v7-product-pilot", snapshot.AlgorithmVersion);
 		foreach (GameListItemDto game in snapshot.Games)
 		{
 			Assert.Equal(game.UniverseId - 1m, game.PopularityScore);

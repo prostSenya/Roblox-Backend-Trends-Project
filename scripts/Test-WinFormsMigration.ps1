@@ -43,9 +43,15 @@ $migrationEnvironment = @{
     ConnectionStrings__Redis = ''
     ROBLOX_TRENDS_MIGRATION_CONNECTION = $migrationConnection
     RobloxTrends__LocalDesktop = 'true'
+    RemoteAccess__AuthEnabled = 'false'
     ASPNETCORE_ENVIRONMENT = 'Production'
     Worker__EnableCatalogMonitoring = 'false'
     Worker__Alerts__Enabled = 'false'
+    Worker__DashboardHistory__Enabled = 'false'
+    Worker__ResearchSchedule__Search__Enabled = 'false'
+    Worker__ResearchSchedule__Recommendations__Enabled = 'false'
+    Worker__ResearchSchedule__Developer__Enabled = 'false'
+    Worker__ResearchSchedule__Lifecycle__Enabled = 'false'
     Roblox__Discovery__EnableOneShot = 'false'
     Roblox__SharedBudget__Enabled = 'false'
     DOTNET_CLI_TELEMETRY_OPTOUT = '1'
@@ -160,10 +166,25 @@ try {
     foreach ($migrationId in $migrationFixtures.gameIds) {
         $migrationGame = Invoke-MigrationApi "/api/v1/games/$migrationId"
         if (-not $migrationGame.game.name.StartsWith('[MIGRATION FIXTURE]')) { throw 'API did not return the selected labelled disposable fixture.' }
+        if ($migrationGame.metadata.rootPlaceId -ne ($migrationId + 100) -or $null -eq $migrationGame.metadata.creatorId -or
+            $null -eq $migrationGame.metadata.updatedAtUtc -or $migrationGame.metadata.quality -ne 'observed' -or
+            $null -ne $migrationGame.metadata.iconUrl) { throw 'Game metadata lost known fields or invented an unknown icon.' }
+        Write-MigrationJson ("game-$migrationId.json") $migrationGame
     }
+    $migrationContent = Invoke-MigrationApi '/api/v1/content?sourceId=youtube&pageSize=25'
+    $migrationVideo = @($migrationContent.items | Where-Object id -eq $migrationFixtures.contentId)
+    if ($migrationVideo.Count -ne 1 -or $migrationVideo[0].durationSeconds -ne 123 -or
+        [string]::IsNullOrWhiteSpace($migrationVideo[0].description) -or $null -eq $migrationVideo[0].contentMetadataObservedAtUtc) {
+        throw 'The retained synthetic video lost its independent content metadata.'
+    }
+    Write-MigrationJson 'external-content.json' $migrationContent
     foreach ($migrationId in $migrationFixtures.gameIds) {
         Accept-MigrationClassification 'game' ([string]$migrationId) 'mechanic' 'fixture-survival'
         Accept-MigrationClassification 'game' ([string]$migrationId) 'theme' 'fixture-space'
+        Accept-MigrationClassification 'game' ([string]$migrationId) 'owner_group' ('fixture-owner-' + [string]$migrationId)
+        Accept-MigrationClassification 'game' ([string]$migrationId) 'origin_group' 'fixture-roblox-origin'
+        $migrationSocial = if ($migrationId -eq $migrationFixtures.gameIds[-1]) { 'solo' } else { 'competitive' }
+        Accept-MigrationClassification 'game' ([string]$migrationId) 'social_format' $migrationSocial
     }
     Accept-MigrationClassification 'external_entity' ([string]$migrationFixtures.contentId) 'game_link' ([string]$migrationFixtures.gameIds[0])
     $migrationPending = Invoke-MigrationApi '/api/v1/classifications/proposals' 'POST' @{
@@ -202,6 +223,26 @@ try {
         throw 'Snapshot does not contain exactly the three labelled synthetic games.'
     }
     Write-MigrationJson 'snapshot.json' $migrationSnapshot
+    if ($migrationSnapshot.algorithmVersion -ne 'v7-product-pilot') { throw 'The owned analysis worker did not produce the accepted v7 policy.' }
+    $migrationCapabilities = Invoke-MigrationApi '/api/v1/capabilities'
+    if ($migrationCapabilities.contractsVersion -ne '1.1.0' -or $migrationCapabilities.authenticationRequired -ne $false) {
+        throw 'The owned LocalDesktop capabilities/version scope is incorrect.'
+    }
+    Write-MigrationJson 'capabilities.json' $migrationCapabilities
+    $migrationReports = Invoke-MigrationApi '/api/v1/reports?pageSize=1'
+    if ($migrationReports.items.snapshotId -notcontains $migrationStatus.snapshotId) { throw 'The new report is missing from the real report list.' }
+    Write-MigrationJson 'reports-page.json' $migrationReports
+    $migrationRanking = Invoke-MigrationApi "/api/v1/snapshots/$($migrationStatus.snapshotId)/rankings/games?pageSize=2"
+    if ($migrationRanking.context.snapshotId -ne $migrationStatus.snapshotId -or $migrationRanking.context.cohortGames -ne 3 -or
+        $migrationRanking.context.experimental -ne $true -or $migrationRanking.games.items.Count -ne 2) {
+        throw 'Snapshot rankings lost immutable identity, bounds or experimental context.'
+    }
+    Write-MigrationJson 'rankings-games-page.json' $migrationRanking
+    $migrationLabels = Invoke-MigrationApi "/api/v1/snapshots/$($migrationStatus.snapshotId)/rankings/labels?labelType=mechanic"
+    Write-MigrationJson 'rankings-mechanics.json' $migrationLabels
+    $migrationHistory = Invoke-MigrationApi '/api/v1/dashboard/history?historyDays=7'
+    if ($migrationHistory.historyDays -ne 7 -or $migrationHistory.days.Count -ne 7) { throw 'Daily KPI history lost its bounded UTC days.' }
+    Write-MigrationJson 'dashboard-history.json' $migrationHistory
     foreach ($migrationFormat in @('json', 'csv')) {
         $migrationFile = Join-Path $migrationEvidence ("download.$migrationFormat")
         $migrationDownload = Invoke-WebRequest -Uri "$migrationBase/api/v1/reports/$($migrationStatus.snapshotId)/download?format=$migrationFormat" `

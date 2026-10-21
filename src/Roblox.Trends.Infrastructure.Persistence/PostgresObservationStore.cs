@@ -24,6 +24,8 @@ public sealed class PostgresObservationStore(TrendsDbContext db) : IObservationS
 		await using var transaction = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(cancellationToken) : null;
 		if (game is not null)
 		{
+			game = game with { MetadataObservedAtUtc = Precision(game.MetadataObservedAtUtc), IconObservedAtUtc = Precision(game.IconObservedAtUtc),
+				CreatedAtUtc = Precision(game.CreatedAtUtc), UpdatedAtUtc = Precision(game.UpdatedAtUtc) };
 			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(game.UniverseId);
 			ValidateText(game.Name, nameof(game.Name), 512);
 			ValidateText(game.DeveloperName, nameof(game.DeveloperName), 512);
@@ -35,6 +37,7 @@ public sealed class PostgresObservationStore(TrendsDbContext db) : IObservationS
 			{
 				throw new ArgumentException("Metadata dates must use UTC.", nameof(game));
 			}
+			ValidateMetadata(game);
 			await using var delete = await PostgresCommands.CreateAsync(db,
 				"DELETE FROM games WHERE universe_id = @id AND expires_at_utc <= statement_timestamp()", cancellationToken, ("id", game.UniverseId));
 			await delete.ExecuteNonQueryAsync(cancellationToken);
@@ -47,27 +50,41 @@ public sealed class PostgresObservationStore(TrendsDbContext db) : IObservationS
 			await using (var invalidate = await PostgresCommands.CreateAsync(db, """
 				UPDATE classifications SET evidence_current = FALSE
 				WHERE target_kind = 'game' AND target_id = @target AND evidence_current = TRUE
+				  AND EXISTS (SELECT 1 FROM games WHERE universe_id=@id
+				    AND (metadata_observed_at_utc IS NULL OR @metadataObserved::timestamptz > metadata_observed_at_utc))
 				  AND (
 				    source = 'title-phrases-v1' AND EXISTS (
 				      SELECT 1 FROM games WHERE universe_id = @id AND name IS DISTINCT FROM @name)
 				    OR source = 'description-phrases-v1' AND @description::text IS NOT NULL AND EXISTS (
 				      SELECT 1 FROM games WHERE universe_id = @id AND description IS DISTINCT FROM @description::text)
+				    OR label_type IN ('owner_group','origin_group','social_format') AND EXISTS (
+				      SELECT 1 FROM games WHERE universe_id = @id
+				      AND (metadata_observed_at_utc IS NULL OR @metadataObserved::timestamptz > metadata_observed_at_utc)
+				      AND (name IS DISTINCT FROM @name OR creator_id IS DISTINCT FROM @creatorId::bigint OR creator_type IS DISTINCT FROM @creatorType::text
+				        OR (@description::text IS NOT NULL AND description IS DISTINCT FROM @description::text)
+				        OR updated_at_utc IS DISTINCT FROM @updated::timestamptz))
 				  )
 				""", cancellationToken, ("target", game.UniverseId.ToString(CultureInfo.InvariantCulture)),
-				("id", game.UniverseId), ("name", game.Name), ("description", game.Description)))
+				("id", game.UniverseId), ("name", game.Name), ("description", game.Description),
+				("metadataObserved", game.MetadataObservedAtUtc), ("creatorId", game.CreatorId), ("creatorType", game.CreatorType), ("updated", game.UpdatedAtUtc)))
 			{
 				await invalidate.ExecuteNonQueryAsync(cancellationToken);
 			}
 			await using var upsert = await PostgresCommands.CreateAsync(db, """
 				INSERT INTO games (universe_id, root_place_id, name, developer_name, created_at_utc,
 				    description, description_observed_at_utc, description_provenance,
+				    updated_at_utc,game_url,creator_id,creator_type,metadata_observed_at_utc,metadata_provenance,metadata_quality,
 				    first_seen_at_utc, persisted_at_utc, expires_at_utc)
 				VALUES (@id, @place::bigint, @name, @developer, @created::timestamptz,
 				    @description::text, CASE WHEN @description::text IS NULL THEN NULL ELSE COALESCE(@observed::timestamptz, statement_timestamp()) END,
 				    CASE WHEN @description::text IS NULL THEN NULL ELSE 'roblox-games-v1' END,
+				    @updated::timestamptz,@gameUrl::text,@creatorId::bigint,@creatorType::text,@metadataObserved::timestamptz,@metadataProvenance::text,@quality::text,
 				    statement_timestamp(), statement_timestamp(), statement_timestamp() + INTERVAL '1080 hours')
 				ON CONFLICT (universe_id) DO UPDATE SET root_place_id = EXCLUDED.root_place_id, name = EXCLUDED.name,
 				    developer_name = EXCLUDED.developer_name, created_at_utc = EXCLUDED.created_at_utc,
+				    updated_at_utc=EXCLUDED.updated_at_utc, game_url=EXCLUDED.game_url, creator_id=EXCLUDED.creator_id,
+				    creator_type=EXCLUDED.creator_type,metadata_observed_at_utc=EXCLUDED.metadata_observed_at_utc,
+				    metadata_provenance=EXCLUDED.metadata_provenance,metadata_quality=EXCLUDED.metadata_quality,
 				    description_observed_at_utc = CASE WHEN EXCLUDED.description IS NOT NULL
 				      AND games.description IS DISTINCT FROM EXCLUDED.description THEN EXCLUDED.description_observed_at_utc
 				      ELSE games.description_observed_at_utc END,
@@ -75,10 +92,39 @@ public sealed class PostgresObservationStore(TrendsDbContext db) : IObservationS
 				      AND games.description IS DISTINCT FROM EXCLUDED.description THEN EXCLUDED.description_provenance
 				      ELSE games.description_provenance END,
 				    description = COALESCE(EXCLUDED.description, games.description)
+				WHERE games.metadata_observed_at_utc IS NULL OR EXCLUDED.metadata_observed_at_utc > games.metadata_observed_at_utc
 				""", cancellationToken, ("id", game.UniverseId), ("place", game.RootPlaceId), ("name", game.Name),
 				("developer", game.DeveloperName), ("created", game.CreatedAtUtc), ("description", game.Description),
-				("observed", game.DescriptionObservedAtUtc));
-			await upsert.ExecuteNonQueryAsync(cancellationToken);
+				("observed", game.DescriptionObservedAtUtc), ("updated", game.UpdatedAtUtc), ("gameUrl", game.GameUrl),
+				("creatorId", game.CreatorId), ("creatorType", game.CreatorType), ("metadataObserved", game.MetadataObservedAtUtc),
+				("metadataProvenance", game.MetadataProvenance), ("quality", game.MetadataQuality));
+			if (await upsert.ExecuteNonQueryAsync(cancellationToken) == 0 && game.MetadataObservedAtUtc is not null)
+			{
+				var existing = await db.Games.IgnoreQueryFilters().AsNoTracking().SingleAsync(row => row.UniverseId == game.UniverseId, cancellationToken);
+				if (existing.MetadataObservedAtUtc == game.MetadataObservedAtUtc && (existing.Name != game.Name
+					|| existing.RootPlaceId != game.RootPlaceId || existing.DeveloperName != game.DeveloperName || existing.CreatedAtUtc != game.CreatedAtUtc
+					|| existing.UpdatedAtUtc != game.UpdatedAtUtc || existing.GameUrl != game.GameUrl || existing.CreatorId != game.CreatorId
+					|| existing.CreatorType != game.CreatorType || existing.MetadataProvenance != game.MetadataProvenance
+					|| existing.MetadataQuality != game.MetadataQuality || game.Description is not null && existing.Description != game.Description))
+				{
+					throw new InvalidOperationException("game_metadata_identity_conflict");
+				}
+			}
+			if (game.IconUrl is not null)
+			{
+				await using var icon = await PostgresCommands.CreateAsync(db, """
+					UPDATE games SET icon_url=@url,icon_observed_at_utc=@observed,icon_provenance=@provenance
+					WHERE universe_id=@id AND (icon_observed_at_utc IS NULL OR icon_observed_at_utc < @observed)
+					""", cancellationToken, ("id", game.UniverseId), ("url", game.IconUrl), ("observed", game.IconObservedAtUtc), ("provenance", game.IconProvenance));
+				if (await icon.ExecuteNonQueryAsync(cancellationToken) == 0)
+				{
+					var existing = await db.Games.IgnoreQueryFilters().AsNoTracking().SingleAsync(row => row.UniverseId == game.UniverseId, cancellationToken);
+					if (existing.IconObservedAtUtc == game.IconObservedAtUtc && (existing.IconUrl != game.IconUrl || existing.IconProvenance != game.IconProvenance))
+					{
+						throw new InvalidOperationException("game_icon_identity_conflict");
+					}
+				}
+			}
 		}
 
 		var inserted = 0;
@@ -168,6 +214,49 @@ public sealed class PostgresObservationStore(TrendsDbContext db) : IObservationS
 
 	private static string Instant(DateTime value) => (value.Ticks / 10).ToString(CultureInfo.InvariantCulture);
 	private static string Hash(string?[] values) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(values))));
+	private static DateTime? Precision(DateTime? value) => value is null ? null : new(value.Value.Ticks / 10 * 10, value.Value.Kind);
+
+	private static void ValidateMetadata(GameMetadata game)
+	{
+		DateTime now = DateTime.UtcNow;
+		bool invalidTimestamp = game.UpdatedAtUtc is { Kind: not DateTimeKind.Utc }
+			|| game.MetadataObservedAtUtc is { Kind: not DateTimeKind.Utc } || game.IconObservedAtUtc is { Kind: not DateTimeKind.Utc }
+			|| game.MetadataObservedAtUtc > now || game.IconObservedAtUtc > now;
+		bool invalidCreator = (game.CreatorId is null) != (game.CreatorType is null)
+			|| game.CreatorId is <= 0 || game.CreatorType is not (null or "User" or "Group");
+		bool missingObservation = game.MetadataObservedAtUtc is null && (game.UpdatedAtUtc is not null || game.CreatorId is not null
+			|| game.GameUrl is not null || game.MetadataProvenance is not null || game.MetadataQuality is not null);
+		if (invalidTimestamp || invalidCreator || missingObservation || IsBoundedProvenance(game.MetadataProvenance) == false
+			|| game.MetadataQuality is not (null or "observed" or "manual"))
+		{
+			throw new ArgumentException("Invalid official game metadata.", nameof(game));
+		}
+		if (game.GameUrl is not null && (game.RootPlaceId is not > 0
+			|| game.GameUrl != $"https://www.roblox.com/games/{game.RootPlaceId.Value.ToString(CultureInfo.InvariantCulture)}"))
+		{
+			throw new ArgumentException("Invalid canonical game URL.", nameof(game));
+		}
+		if (IsValidIconMetadata(game) == false)
+		{
+			throw new ArgumentException("Invalid observed icon metadata.", nameof(game));
+		}
+	}
+
+	private static bool IsBoundedProvenance(string? value) => value is null
+		|| value is { Length: > 0 and <= 2048 } && value.Any(char.IsControl) == false;
+
+	private static bool IsValidIconMetadata(GameMetadata game)
+	{
+		if (game.IconUrl is null)
+		{
+			return game.IconObservedAtUtc is null && game.IconProvenance is null;
+		}
+		return game.IconObservedAtUtc is not null && game.IconProvenance is not null
+			&& IsBoundedProvenance(game.IconProvenance) && game.IconUrl.Length <= 2048 && game.IconUrl.Any(char.IsControl) == false
+			&& Uri.TryCreate(game.IconUrl, UriKind.Absolute, out Uri? icon) && icon.Scheme == Uri.UriSchemeHttps
+			&& icon.IsDefaultPort && icon.UserInfo.Length == 0
+			&& (icon.Host == "rbxcdn.com" || icon.Host.EndsWith(".rbxcdn.com", StringComparison.OrdinalIgnoreCase));
+	}
 
 	private static void Validate(ObservationDto observation)
 	{

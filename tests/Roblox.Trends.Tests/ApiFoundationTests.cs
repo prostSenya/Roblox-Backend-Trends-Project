@@ -160,6 +160,8 @@ public sealed class ApiFoundationTests : IClassFixture<DevelopmentApiFactory>, I
 	{
 		using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
 			.UseEnvironment("Production")
+			.UseSetting("RobloxTrends:LocalDesktop", "true")
+			.UseSetting("RemoteAccess:AuthEnabled", "false")
 			.UseSetting("ConnectionStrings:Trends", string.Empty)
 			.UseSetting("ConnectionStrings:Redis", string.Empty));
 		using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions

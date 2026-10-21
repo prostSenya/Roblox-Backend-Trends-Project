@@ -24,6 +24,76 @@ public sealed class PostgresDiscoveryWorkQueue(TrendsDbContext db, IJobQueue job
 		return result;
 	}
 
+	public async Task<DiscoveryPlanStageResult> StagePlanOnceAsync(DiscoveryWorkPlan plan,
+		IReadOnlyList<DiscoveryWorkRequest> roots, CancellationToken cancellationToken)
+	{
+		DiscoveryWorkIdentity.Validate(plan);
+		ArgumentNullException.ThrowIfNull(roots);
+		if (roots.Count > 100 || roots.Any(root => root.Plan != plan)
+			|| roots.Select(root => root.WorkKey).Distinct(StringComparer.Ordinal).Count() > plan.MaximumWorkItems)
+		{
+			throw new ArgumentException("Invalid bounded root batch.", nameof(roots));
+		}
+		foreach (DiscoveryWorkRequest root in roots)
+		{
+			DiscoveryWorkIdentity.Validate(root);
+		}
+		if (plan.ExpiresAtUtc <= db.RetentionNowUtc || plan.ExpiresAtUtc > db.RetentionNowUtc.AddDays(45).AddMilliseconds(-10))
+		{
+			return new(DiscoveryPlanStageStatus.PlanExpired, 0);
+		}
+
+		await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+		// Every initial batch for the same occurrence uses one lock before any plan/job row.
+		// Existing enqueue and completion paths keep their plan -> job -> work lock order.
+		await using (var identity = await PostgresCommands.CreateAsync(db,
+			"SELECT pg_advisory_xact_lock(hashtextextended(@key, 83))", cancellationToken, ("key", plan.PlanKey)))
+		{
+			await identity.ExecuteNonQueryAsync(cancellationToken);
+		}
+		await using (var existing = await PostgresCommands.CreateAsync(db, """
+			SELECT source_id, plan_version, max_work, max_paths, expires_at_utc
+			FROM discovery_work_plans WHERE plan_key=@key FOR UPDATE
+			""", cancellationToken, ("key", plan.PlanKey)))
+		await using (var reader = await existing.ExecuteReaderAsync(cancellationToken))
+		{
+			if (await reader.ReadAsync(cancellationToken))
+			{
+				if (reader.GetString(0) != plan.SourceId || reader.GetString(1) != plan.PlanVersion
+					|| reader.GetInt32(2) != plan.MaximumWorkItems || reader.GetInt32(3) != plan.MaximumPathsPerWork
+					|| Math.Abs((reader.GetDateTime(4) - plan.ExpiresAtUtc).Ticks) > 10)
+				{
+					throw new InvalidOperationException("An occurrence key must never be reused with different policy.");
+				}
+				return new(DiscoveryPlanStageStatus.AlreadyStaged, 0);
+			}
+		}
+		await using (var insert = await PostgresCommands.CreateAsync(db, """
+			INSERT INTO discovery_work_plans(plan_key,source_id,plan_version,max_work,max_paths,work_count,persisted_at_utc,expires_at_utc)
+			VALUES (@key,@source,@version,@max,@paths,0,clock_timestamp(),@expiry)
+			""", cancellationToken, ("key", plan.PlanKey), ("source", plan.SourceId),
+			("version", plan.PlanVersion), ("max", plan.MaximumWorkItems),
+			("paths", plan.MaximumPathsPerWork), ("expiry", plan.ExpiresAtUtc)))
+		{
+			await insert.ExecuteNonQueryAsync(cancellationToken);
+		}
+		int created = 0;
+		foreach (DiscoveryWorkRequest root in roots)
+		{
+			DiscoveryEnqueueResult result = await EnqueueCoreAsync(root, cancellationToken);
+			if (result.Status == DiscoveryEnqueueStatus.Created)
+			{
+				created++;
+			}
+			else if (result.Status is not (DiscoveryEnqueueStatus.PathAdded or DiscoveryEnqueueStatus.Duplicate))
+			{
+				throw new InvalidOperationException("An atomic root batch could not be staged completely.");
+			}
+		}
+		await transaction.CommitAsync(cancellationToken);
+		return new(DiscoveryPlanStageStatus.Staged, created);
+	}
+
 	public async Task<DiscoveryWorkLease?> ClaimAsync(string? sourceId, string owner, TimeSpan leaseDuration, CancellationToken cancellationToken)
 	{
 		string[] jobTypes = sourceId is null ? ["discovery_search", "discovery_recommendations"] : [JobType(sourceId)];

@@ -14,4 +14,5 @@ public sealed record AnalysisInput(
 	IReadOnlyList<ExternalContentDto>? ExternalContent = null,
 	IReadOnlyList<ObservationDto>? ExternalObservations = null,
 	GoogleTrendsImportDto? GoogleTrendsImport = null,
-	IReadOnlyDictionary<long, DateTime>? GamePersistedAtUtc = null);
+	IReadOnlyDictionary<long, DateTime>? GamePersistedAtUtc = null,
+	IReadOnlyDictionary<long, DateTime>? GameCreatedAtUtc = null);

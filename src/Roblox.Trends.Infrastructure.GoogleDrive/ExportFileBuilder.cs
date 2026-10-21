@@ -30,7 +30,12 @@ public static class ExportFileBuilder
 	private static byte[] BuildCsv(AnalysisSnapshotDto snapshot)
 	{
 		var builder = new StringBuilder();
+		bool includesProduct = snapshot.Explanation?.ProductPolicy is not null;
 		builder.Append("snapshotId,algorithmVersion,createdAtUtc,periodStartUtc,periodEndUtc,universeId,name,developerName,mainMechanic,theme,visitsDelta7d,ccuNow,popularityScore,growthScore,opportunityScore,phase,confidence,ccuObservedAtUtc,visitsBaselineAtUtc,visitsCurrentAtUtc,visitsElapsedSeconds,visitsBaselineOffsetSeconds,visitsVelocityPerDay,visitsWindowApproximate,maximumCurrentAgeSeconds,baselineToleranceSeconds,visitsWindowSeconds,baselineSelection,velocityUnit,temporalEvidenceJson,classificationsJson,youtubeActivityViewsPerDay,youtubeNewContentCount7d,youtubeDistinctChannels7d,youtubeCreatorBreadthGrowth7d,youtubeLinkedVideoCount,youtubeCompleteViewPairCount,youtubeIndicatorsJson,visitsPreviousBaselineAtUtc,visitsPreviousElapsedSeconds,visitsPreviousBaselineOffsetSeconds,visitsPreviousVelocityPerDay,visitsVelocityChangePerDay,visitsAccelerationWindowApproximate,accelerationEvidenceJson,accelerationWindowSeconds,accelerationUnit,accelerationBaselineSelection,previousIntervalMaximumDeviationSeconds,searchImportId,searchContextHash,searchWindowEndUtc,searchCurrentWindowStartUtc,searchPreviousWindowStartUtc,searchInterestMean7d,searchPreviousMean7d,searchDelta,searchCurrentUsablePointCount,searchPreviousUsablePointCount,searchEvidenceJson,searchPolicyJson,externalInterestScore,externalInterestPolicyJson\r\n");
+		if (includesProduct)
+		{
+			builder.Insert(builder.Length - 2, ",competitionScore,freshnessScore,confidenceScore,normalizedComponentsJson,missingComponentsJson,productPolicyJson,productEvidenceJson");
+		}
 		AnalysisTemporalPolicyDto? policy = snapshot.Explanation?.TemporalPolicy;
 		ExternalInterestPolicyDto? externalInterestPolicy = snapshot.Explanation?.ExternalInterestPolicy;
 		foreach (GameListItemDto game in snapshot.Games)
@@ -77,7 +82,22 @@ public static class ExportFileBuilder
 					? Number(externalInterest) : string.Empty,
 				externalInterestPolicy is null ? string.Empty : Text(JsonSerializer.Serialize(externalInterestPolicy, s_jsonOptions))
 			];
-			builder.AppendJoin(',', cells).Append("\r\n");
+			builder.AppendJoin(',', cells);
+			if (includesProduct)
+			{
+				string[] productCells =
+				[
+					Number(gameExplanation?.NormalizedComponents.GetValueOrDefault("competition_score")),
+					Number(gameExplanation?.NormalizedComponents.GetValueOrDefault("freshness_score")),
+					Number(gameExplanation?.NormalizedComponents.GetValueOrDefault("confidence_score")),
+					gameExplanation is null ? string.Empty : Text(JsonSerializer.Serialize(gameExplanation.NormalizedComponents, s_jsonOptions)),
+					gameExplanation is null ? string.Empty : Text(JsonSerializer.Serialize(gameExplanation.MissingComponents, s_jsonOptions)),
+					Text(JsonSerializer.Serialize(snapshot.Explanation!.ProductPolicy, s_jsonOptions)),
+					gameExplanation?.ProductEvidence is null ? string.Empty : Text(JsonSerializer.Serialize(gameExplanation.ProductEvidence, s_jsonOptions))
+				];
+				builder.Append(',').AppendJoin(',', productCells);
+			}
+			builder.Append("\r\n");
 		}
 		return Encoding.UTF8.GetBytes(builder.ToString());
 	}

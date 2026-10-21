@@ -1292,3 +1292,234 @@ CREATE INDEX ix_observation_deadline_by_game ON monitoring_observation_deadlines
     END IF;
 END $EF$;
 COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021120000_ReportListIndex') THEN
+    CREATE INDEX ix_analysis_snapshots_created_at_utc_snapshot_id ON analysis_snapshots (created_at_utc, snapshot_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021120000_ReportListIndex') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261021120000_ReportListIndex', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021130000_ControlPlaneRetentionScope') THEN
+    COMMENT ON TABLE scheduler_control IS
+    'Technical control-plane singleton, explicitly outside application TTL (approved 2026-10-21). Only enable flags, optimistic revision and technical update time; no application facts or payloads. Cleanup must never reset revision.';
+    COMMENT ON TABLE monitoring_event_clock IS
+    'Technical commit-order allocation singleton, explicitly outside application TTL (approved 2026-10-21). Only singleton key and last committed allocation counter; no application facts or payloads. Retained monitoring_events still expire within 1080 hours; cleanup must never reset last_id.';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021130000_ControlPlaneRetentionScope') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261021130000_ControlPlaneRetentionScope', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD creator_id bigint;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD creator_type character varying(16);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD game_url character varying(2048);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD icon_observed_at_utc timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD icon_provenance character varying(2048);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD icon_url character varying(2048);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD metadata_observed_at_utc timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD metadata_provenance character varying(2048);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD metadata_quality character varying(16);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD updated_at_utc timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE external_entities ADD content_metadata_observed_at_utc timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE external_entities ADD content_metadata_provenance character varying(2048);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE external_entities ADD description character varying(5000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE external_entities ADD duration_seconds bigint;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE external_entities ADD metadata_quality character varying(16);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE external_entities ADD tags text[];
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE games ADD CONSTRAINT ck_games_official_metadata CHECK ((metadata_quality IS NULL OR metadata_quality IN ('observed','manual'))
+    AND ((creator_id IS NULL AND creator_type IS NULL) OR (creator_id IS NOT NULL AND creator_type IS NOT NULL AND creator_id > 0 AND creator_type IN ('User','Group')))
+    AND (game_url IS NULL OR (root_place_id IS NOT NULL AND game_url='https://www.roblox.com/games/'||root_place_id::text))
+    AND ((icon_url IS NULL AND icon_observed_at_utc IS NULL AND icon_provenance IS NULL)
+     OR (icon_url IS NOT NULL AND icon_observed_at_utc IS NOT NULL AND icon_provenance IS NOT NULL)));
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    ALTER TABLE external_entities ADD CONSTRAINT ck_external_content_metadata CHECK ((metadata_quality IS NULL OR metadata_quality IN ('observed','manual'))
+    AND (duration_seconds IS NULL OR duration_seconds >= 0)
+    AND (tags IS NULL OR cardinality(tags) <= 250 AND octet_length(array_to_string(tags,',')) <= 2000)
+    AND ((content_metadata_observed_at_utc IS NULL AND content_metadata_provenance IS NULL
+      AND description IS NULL AND tags IS NULL AND duration_seconds IS NULL)
+     OR (content_metadata_observed_at_utc IS NOT NULL AND content_metadata_provenance IS NOT NULL)));
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021140000_MetadataClassificationCompleteness') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261021140000_MetadataClassificationCompleteness', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021150000_DashboardKpiCaptures') THEN
+    CREATE TABLE dashboard_captures (
+        day_utc timestamp with time zone NOT NULL,
+        policy_version character varying(128) NOT NULL,
+        started_at_utc timestamp with time zone NOT NULL,
+        completed_at_utc timestamp with time zone NOT NULL,
+        content_json jsonb NOT NULL,
+        persisted_at_utc timestamp with time zone NOT NULL,
+        expires_at_utc timestamp with time zone NOT NULL,
+        CONSTRAINT "PK_dashboard_captures" PRIMARY KEY (policy_version, day_utc),
+        CONSTRAINT ck_dashboard_captures_bounds CHECK ((date_trunc('day', day_utc AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') = day_utc
+    AND started_at_utc >= day_utc + interval '5 minutes'
+    AND completed_at_utc >= started_at_utc AND completed_at_utc < day_utc + interval '24 hours'
+    AND octet_length(content_json::text) <= 32768),
+        CONSTRAINT ck_dashboard_captures_retention CHECK (expires_at_utc > persisted_at_utc AND expires_at_utc <= persisted_at_utc + INTERVAL '1080 hours')
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021150000_DashboardKpiCaptures') THEN
+    CREATE INDEX "IX_dashboard_captures_day_utc" ON dashboard_captures (day_utc);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021150000_DashboardKpiCaptures') THEN
+    CREATE INDEX "IX_dashboard_captures_expires_at_utc" ON dashboard_captures (expires_at_utc);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261021150000_DashboardKpiCaptures') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261021150000_DashboardKpiCaptures', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;

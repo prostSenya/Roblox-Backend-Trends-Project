@@ -14,6 +14,7 @@ public sealed class PostgresRetentionCleanup(TrendsDbContext db) : IRetentionCle
         ("monitoring_alert_incidents", "incident_id", ""),
         ("monitoring_events", "event_id", ""),
 		("trend_lifecycle_captures", "id", ""),
+		("dashboard_captures", "day_utc, policy_version", ""),
         ("candidate_monitor_snapshots", "id", ""),
 		("roblox_chart_tracking_snapshots", "id", ""),
 		("discovery_route_budgets", "route_key", ""),

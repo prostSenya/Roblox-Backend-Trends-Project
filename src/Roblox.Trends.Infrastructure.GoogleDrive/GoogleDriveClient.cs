@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -8,20 +9,21 @@ using Roblox.Trends.Application.Jobs;
 
 namespace Roblox.Trends.Infrastructure.GoogleDrive;
 
-public sealed class GoogleDriveClient(HttpClient httpClient, IOptions<GoogleDriveOptions> options)
+public sealed class GoogleDriveClient(HttpClient httpClient, IOptions<GoogleDriveOptions> options, TimeProvider? timeProvider = null)
 {
 	private const int MaximumMetadataBytes = 65536;
 	private static readonly JsonSerializerOptions s_jsonOptions = new(JsonSerializerDefaults.Web)
 	{
 		DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
 	};
+	private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
 
 	public async Task<string> GenerateFileIdAsync(CancellationToken cancellationToken)
 	{
 		using HttpRequestMessage request = CreateRequest(HttpMethod.Get,
 			"https://www.googleapis.com/drive/v3/files/generateIds?count=1&space=drive&type=files");
 		using HttpResponseMessage response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-		EnsureSuccess(response.StatusCode);
+		EnsureSuccess(response);
 		using JsonDocument document = await ReadMetadataAsync(response, cancellationToken);
 		if (document.RootElement.ValueKind != JsonValueKind.Object ||
 			document.RootElement.TryGetProperty("ids", out JsonElement ids) == false || ids.ValueKind != JsonValueKind.Array ||
@@ -58,7 +60,7 @@ public sealed class GoogleDriveClient(HttpClient httpClient, IOptions<GoogleDriv
 		{
 			return await ReadExistingFileAsync(fileId, cancellationToken);
 		}
-		EnsureSuccess(response.StatusCode);
+		EnsureSuccess(response);
 		using JsonDocument document = await ReadMetadataAsync(response, cancellationToken);
 		return ReadFileUrl(document.RootElement, fileId);
 	}
@@ -71,7 +73,7 @@ public sealed class GoogleDriveClient(HttpClient httpClient, IOptions<GoogleDriv
 		using HttpRequestMessage request = CreateRequest(HttpMethod.Get,
 			$"https://www.googleapis.com/drive/v3/files/{fileId}?fields=id,webViewLink,trashed");
 		using HttpResponseMessage response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-		EnsureSuccess(response.StatusCode);
+		EnsureSuccess(response);
 		using JsonDocument document = await ReadMetadataAsync(response, cancellationToken);
 		return ReadFileUrl(document.RootElement, fileId);
 	}
@@ -114,19 +116,41 @@ public sealed class GoogleDriveClient(HttpClient httpClient, IOptions<GoogleDriv
 		}
 	}
 
-	private static void EnsureSuccess(HttpStatusCode status)
+	private void EnsureSuccess(HttpResponseMessage response)
 	{
+		HttpStatusCode status = response.StatusCode;
 		if ((int)status is >= 200 and < 300)
 		{
 			return;
 		}
 		throw status switch
 		{
-			HttpStatusCode.TooManyRequests => new JobExecutionException("google_drive_rate_limited", true),
+			HttpStatusCode.TooManyRequests => new JobExecutionException("google_drive_rate_limited", true, ReadRetryNotBeforeUtc(response)),
 			HttpStatusCode.Unauthorized => new JobExecutionException("google_drive_unauthorized"),
 			HttpStatusCode.Forbidden => new JobExecutionException("google_drive_forbidden"),
-			_ when (int)status >= 500 => new JobExecutionException("google_drive_unavailable", true),
+			_ when (int)status >= 500 => new JobExecutionException("google_drive_unavailable", true, ReadRetryNotBeforeUtc(response)),
 			_ => new JobExecutionException("google_drive_request_rejected")
 		};
+	}
+
+	private DateTime? ReadRetryNotBeforeUtc(HttpResponseMessage response)
+	{
+		if (!response.Headers.TryGetValues("Retry-After", out IEnumerable<string>? values)) return null;
+		string[] headers = values.Take(2).ToArray();
+		if (headers.Length != 1) return null;
+		string value = headers[0].Trim();
+		DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
+		if (value.Length > 0 && value.All(char.IsAsciiDigit))
+		{
+			// Preserve an oversized provider deadline so the worker's one-day budget rejects it.
+			// Clamping to that budget would schedule a retry earlier than the provider permits.
+			ulong maximumSeconds = (ulong)((DateTime.MaxValue.Ticks - now.Ticks) / TimeSpan.TicksPerSecond);
+			if (!ulong.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out ulong seconds) || seconds > maximumSeconds)
+				return DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc);
+			return now.AddTicks((long)seconds * TimeSpan.TicksPerSecond);
+		}
+		if (RetryConditionHeaderValue.TryParse(value, out RetryConditionHeaderValue? parsed) && parsed.Date is { } date)
+			return date.UtcDateTime > now ? date.UtcDateTime : now;
+		return null;
 	}
 }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using System.Xml;
 using Roblox.Trends.Application.Sources;
 using Roblox.Trends.Contracts;
 
@@ -155,7 +156,51 @@ public sealed class YouTubeSourceAdapter : ITrendSourceAdapter
 
 	private static SourceEntity ToEntity(VideoData video) => new(video.Id, "video", video.Title,
 		$"https://www.youtube.com/watch?v={video.Id}", video.ChannelTitle, CreatedAtUtc: video.PublishedAtUtc,
-		ChannelId: video.ChannelId, MetadataObservedAtUtc: video.ObservedAtUtc, MetadataProvenance: video.MetadataProvenance);
+		ChannelId: video.ChannelId, MetadataObservedAtUtc: video.ObservedAtUtc, MetadataProvenance: video.MetadataProvenance,
+		Description: video.Description, Tags: video.Tags, DurationSeconds: video.DurationSeconds, MetadataQuality: "observed",
+		ContentMetadataObservedAtUtc: video.FullResource ? video.ObservedAtUtc : null,
+		ContentMetadataProvenance: video.FullResource ? "https://www.googleapis.com/youtube/v3/videos#snippet,contentDetails" : null);
+
+	private static string? ReadDescription(JsonElement snippet) => GetString(snippet, "description") is { Length: <= 5000 } text
+		&& text.Contains('\0') == false ? text : null;
+
+	private static string[]? ReadTags(JsonElement snippet)
+	{
+		if (snippet.TryGetProperty("tags", out JsonElement tags) == false || tags.ValueKind != JsonValueKind.Array || tags.GetArrayLength() > 250)
+		{
+			return null;
+		}
+		var values = new List<string>();
+		int length = 0;
+		foreach (JsonElement item in tags.EnumerateArray())
+		{
+			if (item.ValueKind != JsonValueKind.String || item.GetString() is not { Length: > 0 } tag
+				|| tag.Any(char.IsControl) || (length += tag.Length + (values.Count > 0 ? 1 : 0)) > 500)
+			{
+				return null;
+			}
+			values.Add(tag);
+		}
+		return values.ToArray();
+	}
+
+	private static long? ReadDuration(JsonElement item)
+	{
+		if (item.TryGetProperty("contentDetails", out JsonElement details) == false || details.ValueKind != JsonValueKind.Object
+			|| GetString(details, "duration") is not { Length: > 0 and <= 64 } duration)
+		{
+			return null;
+		}
+		try
+		{
+			TimeSpan value = XmlConvert.ToTimeSpan(duration);
+			return value.Ticks >= 0 && value.Ticks % TimeSpan.TicksPerSecond == 0 ? value.Ticks / TimeSpan.TicksPerSecond : null;
+		}
+		catch (Exception exception) when (exception is FormatException or OverflowException)
+		{
+			return null;
+		}
+	}
 
 	private static string? GetString(JsonElement item, string property) => item.TryGetProperty(property, out JsonElement value)
 		&& value.ValueKind == JsonValueKind.String ? value.GetString() : null;
@@ -215,7 +260,9 @@ public sealed class YouTubeSourceAdapter : ITrendSourceAdapter
 		}
 		video = new VideoData(searchId ?? GetString(item, "id")!, title, GetString(snippet, "channelTitle"), GetUtcDate(snippet, "publishedAt"),
 			GetCount(statistics, "viewCount"), GetCount(statistics, "likeCount"), GetCount(statistics, "commentCount"), observedAtUtc,
-			channelId, searchId is null ? "https://www.googleapis.com/youtube/v3/videos#snippet" : "https://www.googleapis.com/youtube/v3/search#snippet");
+			channelId, searchId is null ? "https://www.googleapis.com/youtube/v3/videos#snippet" : "https://www.googleapis.com/youtube/v3/search#snippet",
+			searchId is null ? ReadDescription(snippet) : null, searchId is null ? ReadTags(snippet) : null,
+			searchId is null ? ReadDuration(item) : null, searchId is null);
 		return true;
 	}
 
@@ -423,7 +470,8 @@ public sealed class YouTubeSourceAdapter : ITrendSourceAdapter
 	}
 
 	private sealed record VideoData(string Id, string Title, string? ChannelTitle, DateTime? PublishedAtUtc,
-		decimal? Views, decimal? Likes, decimal? Comments, DateTime ObservedAtUtc, string? ChannelId, string MetadataProvenance);
+		decimal? Views, decimal? Likes, decimal? Comments, DateTime ObservedAtUtc, string? ChannelId, string MetadataProvenance,
+		string? Description, string[]? Tags, long? DurationSeconds, bool FullResource);
 
 	private sealed record VideoBatch(IReadOnlyList<VideoData> Videos, string? ErrorCode, DateTime? RetryNotBeforeUtc = null);
 

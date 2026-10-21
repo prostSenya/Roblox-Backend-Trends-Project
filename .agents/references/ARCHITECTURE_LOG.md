@@ -1,3 +1,91 @@
+## ADR-0028 — Локальная Linux поставка и обслуживаемый self-contained runtime
+
+- Дата: 2026-10-21. Статус: Ubuntu 24.04 LTS x64/direct Kestrel HTTPS8443/systemd приняты пользователем для локальной подготовки; фактического VPS/DNS/TLS нет.
+- Решение: один VPS с существующими API/worker roles в отдельных systemd processes, два непривилегированных Unix accounts, root-owned JSON через отдельный contentRoot, TLS private key только API, PostgreSQL/Redis loopback. Новая платформа/proxy/SSO не вводятся. Все source/capture opt-ins выключены.
+- Альтернативы: proxy/container orchestration сейчас не оправданы; framework-dependent поставка потребовала бы отдельного provisioning runtime. Для self-contained outputs runtime выбирается явно в publish, без глобальной смены SDK/TFM.
+- Runtime servicing: официальный .NET release metadata от 2026-10-13 задаёт10.0.13/security=true. Windows publish profile закрепляет этот patch; Linux CLI использует тот же RuntimeFrameworkVersion. Exact runtimeconfig, audit-enabled locked restore и smoke final binaries проверяются отдельно. Contracts1.1.0 не перепубликуется из-за runtime patch.
+- Последствия: для единственного RuntimeIdentifiers Directory.Build.props выбирает отдельный RID lock; multi-RID список не становится filename. Ordinary/win locks сохраняются. Published package не содержит real provider/user credentials.
+- Проверка: Linux WSL unit fixture verification и8 ordinary HTTPS cases PASS; Windows exact offline/ready/pending-read close runtime13 PASS. Linux servicing13 имеет собственный checkpoint в отчёте, старый0.9 не называется current serviced release.
+- Внешние gates: deployment/systemd runtime/restore/recovery/log-backup-Drive lifecycle требуют actual host и решений. Пользовательская БД не изменяется по явному ответу пользователя; её backup/DDL/rehearsal не разрешены. Drive пока не настроен, cleanup не разрешён.
+- Связи: [Linux report](../../docs/LINUX_RELEASE_VERIFICATION.md), [runbook](../../deploy/linux-x64/README.md), [TASK87](../../Tasks/TASK_87_SERVER_PROFILE_READINESS.md), [runtime metadata](https://raw.githubusercontent.com/dotnet/core/main/release-notes/10.0/releases.json).
+## ADR-0024 — Частный HTTPS доступ двух исследователей
+
+- Дата:2026-10-21. Статус: модель принята пользователем, backend gate проверен; client/deployment отдельно.
+- Контекст: общий backend должен обслуживать двух исследователей через отдельные credentials и не раскрывать diagnostics анонимно.
+- Решение: opaque bearer tokens из32 random bytes, только SHA256 hashes/UTC expiry/permissions на сервере; default provisioning90days. Оба имеют research.read/write, scheduler.control требует отдельного admin permission и прежних token/revision fences. Remote profile fail-closed, HTTPS без redirect, anonymous только minimal liveness. LocalDesktop остаётся loopback и несовместим с включённым remote auth.
+- Основание: явное принятие пользователем REMOTE_ACCESS_PROPOSAL в текущем чате.
+- Альтернатива: общий token затрудняет отзыв/attribution; самодельный JWT/login/OAuth provider не нужен частному инструменту. SSO имеет отдельный будущий scope.
+- Последствия: remote review actor берётся из authenticated Subject. Contracts-version header и capabilities/me определяют compatibility/identity; permissions проверяет backend, client gating не заменяет authorization. WinForms DPAPI CurrentUser, origin/profile isolation, no redirects и cancellation при switch.
+- Совместимость: additive Contracts1.1.0 и named capabilities; strict nonlocal startup теперь требует AuthEnabled/valid config. Test certificate trust только в fixture client, shipping TLS bypass отсутствует.
+- Проверка: main883PASS включает security/legacy cases; actual Kestrel HTTPS с trusted/untrusted clients PASS после fixture-only Windows PKCS12 fix. Четыре capability IDs дополнены адресными2PASS. Реальные credentials/deployment не создавались.
+- Связи: [TASK85](../../docs/history/BACKEND_85_REMOTE_API_ACCEPTANCE.md), [модель](../../docs/REMOTE_ACCESS_PROPOSAL.md), [реализация](../../docs/REMOTE_API_ACCESS.md).
+
+## ADR-0025 — Ограниченный opt-in first contour source scheduling
+
+- Дата:2026-10-21. Статус: принято пользователем; локальная реализация/fixture checks приняты.
+- Решение: Search/Recommendations каждые6h, Developer ежедневно, четыре DB-only lifecycle captures ежедневно. Все переключатели default off; frozen finite corpus, deterministic UTC occurrence, atomic StagePlanOnce, существующие jobs/leases/shared budget, без backfill. При общей operational pause новые occurrences не создаются.
+- Основание: явное принятие SOURCE_SCHEDULING_PROPOSAL; обычный объём≤52RobloxGET/day до повторов не объявляется provider quota.
+- Альтернативы: незамороженные roots на каждом tick меняли бы scope; catch-up после простоя создавал бы неподтверждённую историю/очередь. Новый broker/platform не нужен.
+- Последствия: manual plans не исполняются periodic executor, family exceptions не останавливают другие. Empty occurrence фиксируется; retries/expiry не продлевают45day data lifetime. YouTube recurrence/account quotas и accumulated live history остаются открытыми.
+- Проверка:21policy,9settings,5staging и4scheduling cases PASS; текущий полный PG299PASS. Ошибка новых heartbeat error codes исправлена существующей allowlist; failed attempt сохранён, timeout не увеличен.
+- Связи: [TASK83](../../Tasks/TASK_83_SOURCE_SCHEDULING_RESEARCH_HISTORY.md), [принятый scope](../../docs/SOURCE_SCHEDULING_PROPOSAL.md), [конфигурация](../../docs/PERIODIC_RESEARCH_FIRST_CONTOUR.md).
+
+## ADR-0026 — Immutable daily KPI history с исходными units
+
+- Дата:2026-10-21. Статус: scope принят пользователем; backend gate принят, native consumer проверяется.
+- Решение: ежедневно после00:05UTC opt-in DB-only capture четырёх существующих KPI, отдельные source clocks/scope/policy/denominators, first-persist TTL≤45days, без backfill. Read7/14/30calendar days, gaps явно not_captured. Server comparison только соседних captured days при совместимом context; zero baseline даёт null percent/reason.
+- Основание: явное принятие DASHBOARD_HISTORY_PROPOSAL. Общий historical product-score0..1 отложен до fixed-reference policy, daily counts его не подменяют.
+- Альтернативы: склейка independently normalized snapshots вводит меняющийся reference; client-side reconstruction/normalization нарушает границу API и evidence.
+- Последствия: новая прикладная dashboard_captures таблица, unique policy/day и advisory transaction lock; latest capture/day выбирается DISTINCT ON до LIMIT≤31. Captures и live KPI имеют отдельные часы/подписи; нет обещания общей MVCC фотографии всех readers.
+- Совместимость: additive read-only endpoint и data-only1.1.0 DTO; no GET side effects, shared remote read auth. SQL23 не применялся к пользовательской БД.
+- Проверка:7unit/HTTP и4PG scenarios PASS, full main883/PG299PASS, model/migration consistency и fresh owned SQL23 idempotent replay PASS. Первый EF projection failure сохранён и исправлен server DISTINCT ON.
+- Связи: [TASK84](../../docs/history/BACKEND_84_DASHBOARD_REPORTS_ACCEPTANCE.md), [API](../../docs/DASHBOARD_HISTORY_API.md), [будущий89](../../Tasks/TASK_89_FIXED_REFERENCE_PRODUCT_HISTORY.md).
+
+## ADR-0027 — Внешний краткоживущий Drive token для bounded pilot
+
+- Дата:2026-10-21. Статус: пользователь принял lifecycle первого этапа; live run не разрешён одним этим решением.
+- Решение: owner-managed short-lived drive.file token устанавливается только на backend; rotation/restart API/export worker оператором. При401 требуется новый credential, автоматический OAuth/refresh не заявляется. Unattended VPS Drive остаётся disabled до отдельного lifecycle решения.
+- Основание: явный выбор пользователя pilot с внешним краткоживущим token из LIVE_INTEGRATIONS_ACCESS_PROPOSAL.
+- Альтернатива: OAuth/refresh до live acceptance не выбран сейчас. Принятие app researcher tokens85 не является Drive OAuth grant.
+- Последствия: credentials, destination, effective quotas и разрешение конкретных uploads/cleanup ещё нужны. Подготовлены два synthetic JSON/CSV файла; внешних операций0. Retention внешних Drive copies/logs/backups отдельно87.
+- Проверка: payloads сформированы действующим ExportFileBuilder, parsed/hash/formula escape проверены; это не live authentication/export proof. Retry-After prereq исправляется адресно86.
+- Связи: [TASK86](../../Tasks/TASK_86_LIVE_INTEGRATIONS_ACCEPTANCE.md), [конкретный pilot](../../docs/LIVE_INTEGRATIONS_ACCESS_PROPOSAL.md).
+## ADR-0021 — Узкое исключение технических singleton из прикладного TTL
+
+- Дата: 2026-10-21. Статус: принято.
+- Контекст: scheduler_control и monitoring_event_clock не имеют expiry; молчаливое исключение противоречило общему правилу retention.
+- Решение: только эти два singleton относятся к durable техническому control-plane state. scheduler_control содержит ключ, четыре enable flags, optimistic revision и техническое время изменения; monitoring_event_clock — ключ и счётчик commit-ordered allocation. Продуктовые факты, payload, события, история и пользовательские данные в них запрещены. Все прикладные строки, включая monitoring_events/heartbeat/supervisor, сохраняют first-persist TTL≤1080 часов.
+- Основание: пользователь явно выбрал узкое исключение для двух записей в текущем чате 2026-10-21.
+- Альтернатива: TTL и смена поколения revisions/cursors; отклонена пользователем ради непрерывности управления и event ordering.
+- Последствия: cleanup не сбрасывает revision/last_id; старые optimistic commands не оживают, commit-order cursors сохраняют watermark. Новые поля требуют повторной проверки scope.
+- Совместимость и переход: additive comments-only migration ControlPlaneRetentionScope; без удаления/переписывания фактов и без автоматического применения к пользовательской БД. Rollback снимает комментарии, не сбрасывает counter.
+- Проверка: два dedicated retention/control PG cases и полный serial PG suite PASS; текущий schema23 regression299/299 PASS. Первый parallel failure сохранён; пользовательский rollout отдельно.
+- Связи: [TASK77](../../docs/history/BACKEND_77_OPERATIONAL_RETENTION_ACCEPTANCE.md), [решение](../../docs/OPERATIONAL_RETENTION_PROPOSAL.md). Закрывает прежний открытый scope-вопрос; остальные retention-правила не заменяет.
+
+## ADR-0022 — Экспериментальная аналитическая политика v7
+
+- Дата: 2026-10-21. Статус: принято для pilot-реализации; calibration acceptance открыта.
+- Контекст: исходный design задаёт веса, но не определяет Competition/Freshness/Confidence и точные phase/aggregation thresholds.
+- Решение: реализовать [согласованный вариант v7](../../docs/ANALYTICS_POLICY_PROPOSAL.md) с experimental warnings, полным versioned snapshot context, null/missing semantics и accepted identity/provenance evidence. Сохраняются веса design и существующие temporal/source policies; поисковый origin без проверенной связи не получает independence credit. Алгоритмы остаются в Domain/Application, клиент только отображает результат.
+- Основание: пользователь явно принял v7 pilot с отдельной проверкой на реальных примерах в текущем чате 2026-10-21.
+- Альтернативы: произвольное заполнение null или перераспределение весов отклонены; ожидание полной calibration до реализации не выбрано.
+- Последствия: числовой confidence означает достаточность данных, не вероятность успеха; нормализация cohort и входы фиксируются до UI pagination. Нет доказательства качества на реальных трендах до representative corpus review.
+- Совместимость и переход: новая algorithm version только для новых snapshots, optional additive wire explanation и новая exact Contracts версия перед клиентским rollout. Старые snapshots/JSON/CSV bytes не пересчитываются; retention не расширяется.
+- Проверка: accepted22 boundary oracle, targeted232 и последующие main883/PG299 PASS; exact Contracts1.1.0 опубликован. Synthetic evidence не заменяет real corpus calibration.
+- Связи: [TASK78](../../Tasks/TASK_78_ANALYTICS_POLICY.md), [TASK80](../../docs/history/BACKEND_80_PRODUCT_SCORING_ACCEPTANCE.md), [TASK81](../../docs/history/BACKEND_81_SNAPSHOT_RANKINGS_ACCEPTANCE.md).
+
+## ADR-0023 — Bounded read-only список retained отчётов
+
+- Дата: 2026-10-21. Статус: принято как независимый срез TASK84.
+- Контекст: download/open по известному snapshot ID уже работают, общего списка retained reports нет.
+- Решение: GET /api/v1/reports, scalar metadata projection с keyset по CreatedAtUtc/SnapshotId DESC, pageSize1..100, ingest boundary и opaque continuation менее пяти минут. Retention проверяется на каждом чтении, GET не создаёт jobs/provider запросы. SnapshotId является reportId.
+- Основание: поручение выполнить TASK84 и разрешённый независимый report-list срез без ожидания всех scores.
+- Альтернативы: загрузка всех snapshot JSON и клиентская сортировка отклонены из-за размера/пагинации; материализованный список и долговременная DB-транзакция не нужны для bounded live browse.
+- Последствия: нет total count и строгой transactional snapshot guarantee между страницами; expiry и поздний commit могут изменить retained membership. Составной индекс поддерживает порядок. Отдельный remote/auth gate сохраняется.
+- Совместимость и переход: additive DTO/route/index, exact Contracts package rollout и клиентская интеграция F81; старые routes/снимки/экспорт сохраняются.
+- Проверка: ReportListTests8/8 и ReportReaderTests3/3 real-PG PASS; текущий main883/PG299 PASS. Exact1.1.0 опубликован, клиентский list/native gate выполняется.
+- Связи: [TASK84](../../docs/history/BACKEND_84_DASHBOARD_REPORTS_ACCEPTANCE.md), [контракт](../../docs/REPORT_LIST_API.md).
+
 ## ADR-0020 — Pure wire Contracts и отдельный native frontend (2026-10-20)
 
 - Решение: backend публикует immutable версионированный NuGet Roblox.Trends.Contracts, frontend импортирует готовый пакет с SHA-256 manifest и exact version [1.0.0]. Серверные policies/calculators/interfaces остаются в Application; старый клиентский ServerContracts snapshot удалён. Имена/namespace перенесённых wire records сохраняются ради совместимости, в том числе исторические Roblox.Trends.Application.*: это namespace DTO внутри Contracts assembly, а не ссылка frontend на Application.

@@ -119,6 +119,7 @@ public static class AnalysisSnapshotBuilder
 		IReadOnlyDictionary<long, decimal?> normalizedCreatorGrowth = Normalize(creatorGrowthSamples, limitationsByGame);
 		IReadOnlyDictionary<long, decimal?> normalizedSearchInterest = Normalize(searchInterestSamples, limitationsByGame);
 		IReadOnlyDictionary<long, decimal?> normalizedSearchDelta = Normalize(searchDeltaSamples, limitationsByGame);
+		IReadOnlyDictionary<long, ProductEvidenceBuilder.ProductContext> productContexts = ProductEvidenceBuilder.BuildContexts(input, ccuByGame);
 		var games = new List<GameListItemDto>();
 		var explanations = new List<GameScoreExplanationDto>();
 		foreach (GameListItemDto game in input.Games.OrderBy(game => game.UniverseId))
@@ -136,12 +137,17 @@ public static class AnalysisSnapshotBuilder
 			ScoreResult popularity = TrendScoreCalculator.CalculatePopularity(ccu, velocity, activity, searchInterest, breadth);
 			ScoreResult growth = TrendScoreCalculator.CalculateGrowth(delta, acceleration, publications, creatorGrowth, searchDelta);
 			ScoreResult externalInterest = TrendScoreCalculator.CalculateExternalInterest(activity, searchInterest);
-			ScoreResult opportunity = TrendScoreCalculator.CalculateOpportunity(growth.Value, externalInterest.Value, null, null, null);
+			ProductEvidenceBuilder.ProductEvaluation product = ProductEvidenceBuilder.Evaluate(input, productContexts[game.UniverseId],
+				evidenceByGame[game.UniverseId], youtubeByGame[game.UniverseId], searchByGame[game.UniverseId],
+				[ccu, velocity, activity, searchInterest, breadth, delta, acceleration, publications, creatorGrowth, searchDelta],
+				growth.Value, popularity.Value, limitationsByGame[game.UniverseId]);
+			ScoreResult opportunity = TrendScoreCalculator.CalculateOpportunity(growth.Value, externalInterest.Value,
+				product.Competition, product.Freshness, product.Confidence.Score);
 			games.Add(game with
 			{
 				CcuNow = ccuByGame[game.UniverseId], VisitsDelta7d = deltaByGame[game.UniverseId],
 				PopularityScore = popularity.Value, GrowthScore = growth.Value, OpportunityScore = opportunity.Value,
-				Phase = "insufficient_history", Confidence = "low"
+				Phase = product.Phase.Phase, Confidence = product.Confidence.Label
 			});
 			var components = new SortedDictionary<string, decimal?>(StringComparer.Ordinal)
 			{
@@ -149,7 +155,7 @@ public static class AnalysisSnapshotBuilder
 				["search_interest"] = searchInterest, ["influencer_breadth"] = breadth, ["visits_delta_7d"] = delta,
 				["acceleration"] = acceleration, ["new_content_count"] = publications, ["creator_breadth_growth"] = creatorGrowth,
 				["search_delta"] = searchDelta, ["growth_score"] = growth.Value, ["external_interest_score"] = externalInterest.Value,
-				["competition_score"] = null, ["freshness_score"] = null, ["confidence_score"] = null
+				["competition_score"] = product.Competition, ["freshness_score"] = product.Freshness, ["confidence_score"] = product.Confidence.Score
 			};
 			explanations.Add(new GameScoreExplanationDto(game.UniverseId, components,
 				new SortedDictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
@@ -157,14 +163,14 @@ public static class AnalysisSnapshotBuilder
 					["popularity"] = popularity.MissingComponents, ["growth"] = growth.MissingComponents,
 					["opportunity"] = opportunity.MissingComponents, ["external_interest"] = externalInterest.MissingComponents
 				}, limitationsByGame[game.UniverseId].Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(),
-				evidenceByGame[game.UniverseId], youtubeByGame[game.UniverseId], searchByGame[game.UniverseId]));
+				evidenceByGame[game.UniverseId], youtubeByGame[game.UniverseId], searchByGame[game.UniverseId], product.Evidence));
 		}
 
 		var globalLimitations = new List<string>
 		{
-			"phase_thresholds_not_defined", "confidence_formula_not_defined", "search_uses_explicit_import_context",
+			"v7_pilot_not_representatively_calibrated", "search_uses_explicit_import_context",
 			"tracked_content_sample_not_population", "channel_ids_do_not_prove_independent_creators",
-			"competition_freshness_not_defined", "bounded_asynchronous_comparison",
+			"competition_is_observed_catalog_relative_not_market_total", "bounded_asynchronous_comparison",
 			"external_interest_uses_separate_metric_cohorts_and_asynchronous_windows",
 			"external_interest_does_not_establish_independent_sources",
 			"nominal_7d_visits_window_without_interpolation"
@@ -204,8 +210,8 @@ public static class AnalysisSnapshotBuilder
 		var explanation = new AnalysisExplanationDto("min_max_0_1_per_temporally_aligned_cohort",
 			["sourceId", "metricKey", "unitScale", "comparisonAtUtc", "temporalPolicy", "region", "language",
 				"importId", "contextHash", "comparisonWindowEndUtc"],
-			globalLimitations.ToArray(), explanations, temporalPolicy, classificationEvidence, searchPolicy, externalInterestPolicy);
-		return new AnalysisSnapshotDto(snapshotId, TrendScoreCalculator.AlgorithmVersion, input.CapturedAtUtc,
+			globalLimitations.ToArray(), explanations, temporalPolicy, classificationEvidence, searchPolicy, externalInterestPolicy, ProductEvidenceBuilder.Policy);
+		return new AnalysisSnapshotDto(snapshotId, ProductAnalyticsPolicy.Version, input.CapturedAtUtc,
 			input.PeriodStartUtc, input.PeriodEndUtc, games, explanation);
 	}
 

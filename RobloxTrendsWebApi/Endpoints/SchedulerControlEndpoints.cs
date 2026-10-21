@@ -7,15 +7,19 @@ namespace Roblox.Trends.Api.Endpoints;
 /// <summary>Controls only future scheduling, not already queued or running jobs.</summary>
 internal static class SchedulerControlEndpoints
 {
-    public static IEndpointRouteBuilder MapSchedulerControlEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapSchedulerControlEndpoints(this IEndpointRouteBuilder app, bool remoteAccess = false)
     {
         var group = app.MapGroup("/api/v1/monitoring/scheduler/control")
             .WithTags("Scheduler control");
         group.MapGet("", async (ISchedulerControlStore store, CancellationToken cancellationToken) =>
             Results.Ok(await store.ReadAsync(cancellationToken)))
             .WithName("GetSchedulerControl").ProducesProblem(503);
-        group.MapPut("", UpdateAsync).WithName("UpdateSchedulerControl")
+        RouteHandlerBuilder update = group.MapPut("", UpdateAsync).WithName("UpdateSchedulerControl")
             .ProducesProblem(403).ProducesProblem(409).ProducesProblem(503).ProducesValidationProblem();
+        if (remoteAccess)
+        {
+            update.RequireAuthorization(Roblox.Trends.Api.Foundation.RemoteAccessPolicies.SchedulerPolicy);
+        }
         return app;
     }
 

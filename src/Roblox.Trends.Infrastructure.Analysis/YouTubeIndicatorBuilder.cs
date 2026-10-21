@@ -178,7 +178,7 @@ public static class YouTubeIndicatorBuilder
 		return true;
 	}
 
-	private static (ObservationDto? Current, ObservationDto? Baseline, decimal? Elapsed, decimal? Rate) BuildViewPair(
+	internal static (ObservationDto? Current, ObservationDto? Baseline, decimal? Elapsed, decimal? Rate) BuildViewPair(
 		AnalysisInput input, string externalId, List<string> limitations)
 	{
 		ObservationDto[] observations = (input.ExternalObservations ?? []).Where(point => point.SourceId == "youtube"

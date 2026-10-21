@@ -33,6 +33,21 @@ if (workerSettings.Role is "collection" or "scheduler" or "cleanup" or "analysis
     builder.Services.AddSingleton<WorkerHeartbeatState>();
     builder.Services.AddHostedService<WorkerHeartbeatReporter>();
 }
+var researchSettings = PeriodicResearchSettings.Read(builder.Configuration, workerSettings);
+builder.Services.AddSingleton(researchSettings);
+if (workerSettings.Role == "scheduler" && researchSettings.AnyEnabled)
+{
+	builder.Services.AddScoped<PeriodicDiscoveryPlanner>();
+	builder.Services.AddHostedService<ResearchSchedulePeriodicWorker>();
+}
+if (workerSettings.Role == "collection" && workerSettings.SourceId == "roblox" && researchSettings.AnyDiscovery)
+{
+	builder.Services.AddHostedService<DiscoveryPeriodicWorker>();
+}
+if (workerSettings.Role == "scheduler" && builder.Configuration.GetValue<bool>("Worker:DashboardHistory:Enabled"))
+{
+	builder.Services.AddHostedService<DashboardHistoryPeriodicWorker>();
+}
 // The opt-in alerts evaluator is a separate hosted loop alongside the existing scheduler.
 // It does not modify Scheduler job creation, lease handling or collection cadence.
 if (workerSettings.EnableAutomaticAlertEvaluation)

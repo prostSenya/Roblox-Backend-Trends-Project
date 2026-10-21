@@ -20,7 +20,17 @@ public static class ClassificationRequestValidator
 	public static bool IsValid(ClassificationProposalRequestDto? request) => request is not null
 		&& IsTarget(request.TargetKind, request.TargetId) && IsText(request.Reason, 1000)
 		&& (request.LabelType is "mechanic" or "theme" && IsText(request.LabelValue, 80)
-			|| request.TargetKind == "external_entity" && request.LabelType == "game_link" && IsUniverseId(request.LabelValue));
+			|| request.TargetKind == "external_entity" && request.LabelType == "game_link" && IsUniverseId(request.LabelValue)
+			|| request.TargetKind == "game" && request.LabelType == "social_format"
+				&& request.LabelValue is "solo" or "cooperative" or "competitive" or "social_roleplay" or "mixed"
+			|| request.LabelType == "origin_group" && IsGroupId(request.LabelValue)
+			|| request.TargetKind == "game" && request.LabelType == "owner_group" && IsGroupId(request.LabelValue)
+			|| request.TargetKind == "game" && request.LabelType == "anomaly_review" && request.LabelValue == "confirmed_change")
+		&& (request.LabelType == "anomaly_review"
+			? request.EvidenceField == "visits_velocity_change"
+				&& request.EvidenceWindowStartUtc is { Kind: DateTimeKind.Utc } start
+				&& request.EvidenceObservedAtUtc is { Kind: DateTimeKind.Utc } end && start < end
+			: request.EvidenceField is null && request.EvidenceObservedAtUtc is null && request.EvidenceWindowStartUtc is null);
 
 	public static bool IsValid(ClassificationReviewRequestDto? request) => request is not null
 		&& request.Decision is "accept" or "reject" && request.ExpectedStatus is "suggested" or "accepted" or "rejected"
@@ -32,6 +42,10 @@ public static class ClassificationRequestValidator
 		&& (query.TargetId is null || query.TargetKind is not null && IsTarget(query.TargetKind, query.TargetId));
 
 	public static bool IsSource(string? sourceId) => sourceId is null or "youtube" or "tiktok" or "google_trends" or "wordstat";
+
+	private static bool IsGroupId(string? value) => value is { Length: > 0 and <= 80 }
+		&& value[0] is >= 'a' and <= 'z' or >= '0' and <= '9'
+		&& value.All(character => character is >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '-');
 
 	private static bool IsTarget(string? kind, string? id) => kind == "game" && IsUniverseId(id)
 		|| kind == "external_entity" && Guid.TryParseExact(id, "D", out Guid value) && value != Guid.Empty && value.ToString("D") == id;

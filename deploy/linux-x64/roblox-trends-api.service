@@ -1,0 +1,32 @@
+[Unit]
+Description=Roblox Trends HTTPS API
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=roblox-trends-api
+Group=roblox-trends-api
+WorkingDirectory=/etc/roblox-trends/api
+ExecStart=/opt/roblox-trends/current/api/RobloxTrendsWebApi --contentRoot /etc/roblox-trends/api
+Environment=DOTNET_ENVIRONMENT=Production
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_FORWARDEDHEADERS_ENABLED=false
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=90
+KillSignal=SIGINT
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=roblox-trends-api
+
+[Install]
+WantedBy=multi-user.target

@@ -21,7 +21,8 @@ public sealed class RobloxSharedBudgetHandler(IServiceScopeFactory scopes, IConf
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         if (request.RequestUri?.Scheme != Uri.UriSchemeHttps ||
-            (request.RequestUri.Host != "games.roblox.com" && request.RequestUri.Host != "apis.roblox.com"))
+            (request.RequestUri.Host != "games.roblox.com" && request.RequestUri.Host != "apis.roblox.com"
+                && request.RequestUri.Host != "thumbnails.roblox.com"))
             throw new RobloxSharedBudgetDeferredException("unexpected_roblox_budget_host");
 
         var budget = SharedBudgetSettings.FromConfiguration(configuration);

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Roblox.Trends.Contracts;
 
 public sealed record GameScoreExplanationDto(
@@ -7,4 +9,5 @@ public sealed record GameScoreExplanationDto(
 	IReadOnlyList<string> Limitations,
 	GameTemporalEvidenceDto? TemporalEvidence = null,
 	YouTubeIndicatorsDto? YouTubeIndicators = null,
-	GoogleTrendsSearchEvidenceDto? SearchIndicators = null);
+	GoogleTrendsSearchEvidenceDto? SearchIndicators = null,
+	[property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GameProductEvidenceDto? ProductEvidence = null);

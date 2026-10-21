@@ -1,0 +1,30 @@
+[Unit]
+Description=Roblox Trends worker (%i)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=roblox-trends-worker
+Group=roblox-trends-worker
+WorkingDirectory=/etc/roblox-trends/worker/%i
+ExecStart=/opt/roblox-trends/current/worker/Roblox.Trends.Worker --contentRoot /etc/roblox-trends/worker/%i
+Environment=DOTNET_ENVIRONMENT=Production
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=90
+KillSignal=SIGINT
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=roblox-trends-worker-%i
+
+[Install]
+WantedBy=multi-user.target

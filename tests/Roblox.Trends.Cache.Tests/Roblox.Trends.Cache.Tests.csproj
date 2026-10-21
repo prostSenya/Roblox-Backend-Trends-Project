@@ -16,6 +16,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<ProjectReference Include="../../src/Roblox.Trends.Infrastructure.Cache/Roblox.Trends.Infrastructure.Cache.csproj" />
+		<Compile Include="../Roblox.Trends.Persistence.Tests/PostgresFixture.cs" Link="Fixtures/PostgresFixture.cs" />
 	</ItemGroup>
 
 </Project>

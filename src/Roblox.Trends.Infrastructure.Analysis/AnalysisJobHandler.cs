@@ -32,7 +32,7 @@ public sealed class AnalysisJobHandler(IAnalysisInputReader reader, ISnapshotSto
 		AnalysisSnapshotDto snapshot = AnalysisSnapshotBuilder.Build(job.JobId, input);
 		string inputsJson = JsonSerializer.Serialize(new
 		{
-			algorithmVersion = TrendScoreCalculator.AlgorithmVersion,
+			algorithmVersion = snapshot.AlgorithmVersion,
 			parameters = new
 			{
 				normalization = snapshot.Explanation!.Normalization, missingComponents = "null_without_weight_redistribution",
@@ -42,6 +42,7 @@ public sealed class AnalysisJobHandler(IAnalysisInputReader reader, ISnapshotSto
 				googleTrendsImportId = input.Request.GoogleTrendsImportId,
 				searchPolicy = snapshot.Explanation.SearchPolicy,
 				externalInterestPolicy = snapshot.Explanation.ExternalInterestPolicy,
+				productPolicy = snapshot.Explanation.ProductPolicy,
 				visitsAcceleration = new
 				{
 					formula = "current_week_visits_per_actual_day_minus_previous_week_visits_per_actual_day",
@@ -67,7 +68,9 @@ public sealed class AnalysisJobHandler(IAnalysisInputReader reader, ISnapshotSto
 				popularityWeights = new[] { 0.40m, 0.25m, 0.20m, 0.10m, 0.05m },
 				growthWeights = new[] { 0.35m, 0.25m, 0.15m, 0.15m, 0.10m },
 				opportunityWeights = new[] { 0.35m, 0.25m, 0.20m, 0.10m, 0.10m },
-				competitionTransform = "1_minus_normalized_competition", phaseThresholds = "undefined", confidenceFormula = "undefined"
+				competitionTransform = "1_minus_normalized_competition",
+				phaseThresholds = snapshot.Explanation.ProductPolicy?.PhaseRule,
+				confidenceFormula = snapshot.Explanation.ProductPolicy?.ConfidenceRule
 			},
 			input,
 			explanation = snapshot.Explanation

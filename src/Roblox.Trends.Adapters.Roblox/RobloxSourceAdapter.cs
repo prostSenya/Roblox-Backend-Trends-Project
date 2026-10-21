@@ -16,6 +16,7 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 	private const string AdapterVersion = "roblox-games-v1.0";
 	private static readonly TimeSpan s_operationTimeout = TimeSpan.FromSeconds(15);
 	private static readonly TimeSpan s_maximumRetryDelay = TimeSpan.FromSeconds(2);
+	private static readonly TimeSpan s_iconTimeout = TimeSpan.FromSeconds(5);
 	private readonly HttpClient _httpClient;
 	private readonly TimeProvider _timeProvider;
 
@@ -45,11 +46,17 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 		}
 
 		GameBatch batch = await ReadGamesAsync(ids.Take(request.Limit).ToArray(), cancellationToken);
+		IReadOnlyDictionary<long, IconData> icons = batch.Availability == SourceAvailability.Available
+			? await ReadIconsAsync(batch.Games.Select(game => game.Id).ToArray(), cancellationToken)
+			: new Dictionary<long, IconData>();
 		SourceEntity[] entities = batch.Games.Select(game => new SourceEntity(
 			game.Id.ToString(CultureInfo.InvariantCulture), "game", game.Name,
 			game.RootPlaceId is null ? null : $"https://www.roblox.com/games/{game.RootPlaceId.Value.ToString(CultureInfo.InvariantCulture)}",
 			game.DeveloperName, game.RootPlaceId, game.CreatedAtUtc, game.UpdatedAtUtc,
-			MetadataObservedAtUtc: game.ObservedAtUtc, MetadataProvenance: "roblox-games-v1", Description: game.Description)).ToArray();
+			MetadataObservedAtUtc: game.ObservedAtUtc, MetadataProvenance: "roblox-games-v1", Description: game.Description,
+			CreatorId: game.CreatorId, CreatorType: game.CreatorType,
+			IconUrl: icons.GetValueOrDefault(game.Id)?.Url, IconObservedAtUtc: icons.GetValueOrDefault(game.Id)?.ObservedAtUtc,
+			IconProvenance: icons.GetValueOrDefault(game.Id)?.Provenance, MetadataQuality: "observed")).ToArray();
 		return new(batch.Availability, entities, null, batch.ReasonCode) { RetryNotBeforeUtc = batch.RetryNotBeforeUtc };
 	}
 
@@ -183,12 +190,20 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 
 				string? developerName = item.TryGetProperty("creator", out JsonElement creator) && creator.ValueKind == JsonValueKind.Object
 					? GetString(creator, "name") : null;
+				string? creatorType = creator.ValueKind == JsonValueKind.Object ? GetString(creator, "type") : null;
+				long? creatorId = creator.ValueKind == JsonValueKind.Object && creatorType is "User" or "Group"
+					&& TryGetPositiveId(creator, "id", out long ownerId) ? ownerId : null;
+				if (creatorId is null)
+				{
+					creatorType = null;
+				}
 				long? rootPlaceId = TryGetPositiveId(item, "rootPlaceId", out long placeId) ? placeId : null;
 				string? description = GetString(item, "description");
 				// Never persist an arbitrarily large provider payload as text metadata.
 				if (description is { Length: > 4096 } || description?.Contains('\0') == true) { description = null; }
 				games.Add(new GameData(id, name, developerName, rootPlaceId, description, GetUtcDate(item, "created"), GetUtcDate(item, "updated"),
-					GetCount(item, "visits"), GetCount(item, "playing"), GetCount(item, "favoritedCount"), observedAtUtc, endpoint.AbsoluteUri));
+					GetCount(item, "visits"), GetCount(item, "playing"), GetCount(item, "favoritedCount"), observedAtUtc, endpoint.AbsoluteUri,
+					creatorId, creatorType));
 			}
 
 			return games.Count == 0 && items.GetArrayLength() > 0
@@ -197,6 +212,69 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 		}
 
 		return new(SourceAvailability.Unavailable, [], "source_temporarily_unavailable");
+	}
+
+	private async Task<IReadOnlyDictionary<long, IconData>> ReadIconsAsync(long[] ids, CancellationToken cancellationToken)
+	{
+		var icons = new Dictionary<long, IconData>();
+		using var timeout = new CancellationTokenSource(s_iconTimeout, _timeProvider);
+		using var operation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
+		try
+		{
+			foreach (long[] chunk in ids.Chunk(BatchSize))
+			{
+				string query = string.Join(',', chunk.Select(id => id.ToString(CultureInfo.InvariantCulture)));
+				var endpoint = new Uri($"https://thumbnails.roblox.com/v1/games/icons?universeIds={query}&size=150x150&format=Png&isCircular=false");
+				using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
+				request.Headers.Accept.ParseAdd("application/json");
+				using HttpResponseMessage response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, operation.Token);
+				if (response.IsSuccessStatusCode == false)
+				{
+					continue;
+				}
+				await response.Content.LoadIntoBufferAsync(MaximumResponseBytes, operation.Token);
+				await using Stream stream = await response.Content.ReadAsStreamAsync(operation.Token);
+				using JsonDocument document = await JsonDocument.ParseAsync(stream, cancellationToken: operation.Token);
+				if (document.RootElement.ValueKind != JsonValueKind.Object
+					|| document.RootElement.TryGetProperty("data", out JsonElement rows) == false || rows.ValueKind != JsonValueKind.Array
+					|| rows.GetArrayLength() > chunk.Length)
+				{
+					continue;
+				}
+				var requested = chunk.ToHashSet();
+				var seen = new HashSet<long>();
+				foreach (JsonElement row in rows.EnumerateArray())
+				{
+					if (row.ValueKind != JsonValueKind.Object || TryGetPositiveId(row, "targetId", out long id) == false
+						|| requested.Contains(id) == false)
+					{
+						continue;
+					}
+					if (seen.Add(id) == false)
+					{
+						icons.Remove(id);
+						continue;
+					}
+					if (GetString(row, "state") != "Completed" || GetString(row, "imageUrl") is not { Length: > 0 and <= 2048 } url || url.Any(char.IsControl)
+						|| Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) == false || uri.Scheme != Uri.UriSchemeHttps
+						|| uri.IsDefaultPort == false || uri.UserInfo.Length != 0
+						|| (uri.Host == "rbxcdn.com" || uri.Host.EndsWith(".rbxcdn.com", StringComparison.OrdinalIgnoreCase)) == false)
+					{
+						continue;
+					}
+					icons[id] = new(url, _timeProvider.GetUtcNow().UtcDateTime, endpoint.AbsoluteUri);
+				}
+			}
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested == false)
+		{
+			// An unavailable optional icon does not discard valid official game metadata.
+		}
+		catch (Exception exception) when (exception is HttpRequestException or JsonException or RobloxSharedBudgetDeferredException)
+		{
+			// Preserve unknown icon state; the shared egress handler still enforces its budget/cooldown.
+		}
+		return icons;
 	}
 
 	private void AddObservation(GameData game, string metricKey, string field, decimal? value, string unitScale,
@@ -262,5 +340,8 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 	private sealed record GameBatch(SourceAvailability Availability, IReadOnlyList<GameData> Games, string? ReasonCode, DateTime? RetryNotBeforeUtc = null);
 
 	private sealed record GameData(long Id, string Name, string? DeveloperName, long? RootPlaceId, string? Description, DateTime? CreatedAtUtc,
-		DateTime? UpdatedAtUtc, decimal? Visits, decimal? Playing, decimal? Favorites, DateTime ObservedAtUtc, string Endpoint);
+		DateTime? UpdatedAtUtc, decimal? Visits, decimal? Playing, decimal? Favorites, DateTime ObservedAtUtc, string Endpoint,
+		long? CreatorId, string? CreatorType);
+
+	private sealed record IconData(string Url, DateTime ObservedAtUtc, string Provenance);
 }

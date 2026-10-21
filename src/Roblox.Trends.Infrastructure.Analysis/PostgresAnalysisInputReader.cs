@@ -66,7 +66,8 @@ public sealed class PostgresAnalysisInputReader(TrendsDbContext db, TimeProvider
 		long[] ids = gameRows.Select(game => game.UniverseId).ToArray();
 		string[] targetIds = ids.Select(id => id.ToString(CultureInfo.InvariantCulture)).ToArray();
 		ClassificationRow[] classificationLabels = await labels.Where(label => targetIds.Contains(label.TargetId)
-			&& (label.LabelType == "mechanic" || label.LabelType == "theme"))
+			&& (label.LabelType == "mechanic" || label.LabelType == "theme" || label.LabelType == "social_format"
+				|| label.LabelType == "owner_group" || label.LabelType == "origin_group" || label.LabelType == "anomaly_review"))
 			.OrderBy(label => label.TargetId).ThenBy(label => label.LabelType)
 			.ThenByDescending(label => label.ReviewedAtUtc.HasValue).ThenByDescending(label => label.ReviewedAtUtc)
 			.ThenBy(label => label.LabelValue).ThenBy(label => label.Id)
@@ -120,12 +121,23 @@ public sealed class PostgresAnalysisInputReader(TrendsDbContext db, TimeProvider
 		ExternalEntityRow[] contentRows = linkedClassifications.Select(row => row.Entity).DistinctBy(row => row.Id)
 			.OrderBy(row => row.SourceId, StringComparer.Ordinal).ThenBy(row => row.ExternalEntityId, StringComparer.Ordinal)
 			.ThenBy(row => row.Id).ToArray();
+		string[] contentTargetIds = contentRows.Select(row => row.Id.ToString("D")).ToArray();
+		ClassificationRow[] externalOrigins = await db.Classifications.IgnoreQueryFilters().AsNoTracking()
+			.Where(row => row.TargetKind == "external_entity" && contentTargetIds.Contains(row.TargetId)
+				&& row.LabelType == "origin_group" && row.Status == "accepted" && row.EvidenceCurrent
+				&& row.PersistedAtUtc <= capturedAtUtc && row.ExpiresAtUtc > capturedAtUtc
+				&& row.ReviewedAtUtc != null && row.ReviewedAtUtc <= capturedAtUtc)
+			.OrderBy(row => row.TargetId).ThenBy(row => row.Id)
+			.Take(MaximumClassifications - linkedClassifications.Length - classificationLabels.Length + 1)
+			.ToArrayAsync(cancellationToken);
+		if (externalOrigins.Length + linkedClassifications.Length + classificationLabels.Length > MaximumClassifications)
+			throw new InvalidOperationException("analysis_classification_capacity_exceeded");
 		ExternalObservationRow[] externalObservationRows = [];
 		if (request.SourceIds.Contains("youtube") && request.Regions.Length == 0 && request.Languages.Length == 0)
 		{
 			Guid[] videoIds = contentRows.Where(row => row.SourceId == "youtube" && row.EntityKind == "video")
 				.Select(row => row.Id).ToArray();
-			DateTime externalStartUtc = capturedAtUtc - AnalysisTemporalPolicy.VisitsWindow
+			DateTime externalStartUtc = capturedAtUtc - AnalysisTemporalPolicy.VisitsWindow - AnalysisTemporalPolicy.VisitsWindow
 				- AnalysisTemporalPolicy.MaximumCurrentAge - AnalysisTemporalPolicy.BaselineTolerance;
 			externalObservationRows = await (
 				from observation in db.ExternalObservations.IgnoreQueryFilters().AsNoTracking()
@@ -167,14 +179,21 @@ public sealed class PostgresAnalysisInputReader(TrendsDbContext db, TimeProvider
 			row.EntityKind, row.Title, row.Url, row.PersistedAtUtc, row.ExpiresAtUtc,
 			row.MetadataObservedAtUtc <= capturedAtUtc ? row.PublishedAtUtc : null,
 			row.MetadataObservedAtUtc <= capturedAtUtc ? row.ChannelId : null, row.MetadataObservedAtUtc,
-			row.MetadataObservedAtUtc <= capturedAtUtc ? row.MetadataProvenance : null)).ToArray();
+			row.MetadataObservedAtUtc <= capturedAtUtc ? row.MetadataProvenance : null,
+			row.ContentMetadataObservedAtUtc <= capturedAtUtc ? row.Description : null,
+			row.ContentMetadataObservedAtUtc <= capturedAtUtc ? row.Tags : null,
+			row.ContentMetadataObservedAtUtc <= capturedAtUtc ? row.DurationSeconds : null,
+			row.MetadataObservedAtUtc <= capturedAtUtc ? row.MetadataQuality : null,
+			row.ContentMetadataObservedAtUtc,
+			row.ContentMetadataObservedAtUtc <= capturedAtUtc ? row.ContentMetadataProvenance : null)).ToArray();
 		DateTime earliestExpiry = gameRows.Select(row => row.ExpiresAtUtc).Concat(classificationLabels.Select(row => row.ExpiresAtUtc))
+			.Concat(externalOrigins.Select(row => row.ExpiresAtUtc))
 			.Concat(searchParents.Select(row => row.ExpiresAtUtc)).Append(searchImport?.ExpiresAtUtc ?? capturedAtUtc.AddDays(45))
 			.Concat(linkedClassifications.Select(row => row.Link.ExpiresAtUtc))
 			.Concat(contentRows.Select(row => row.ExpiresAtUtc))
 			.Concat(externalObservationRows.Select(row => row.ExpiresAtUtc))
 			.Concat(observationRows.Select(row => row.ExpiresAtUtc)).Append(capturedAtUtc.AddDays(45)).Min();
-		ClassificationSuggestionDto[] classifications = classificationLabels.Concat(linkedClassifications.Select(row => row.Link))
+		ClassificationSuggestionDto[] classifications = classificationLabels.Concat(linkedClassifications.Select(row => row.Link)).Concat(externalOrigins)
 			.OrderBy(row => row.TargetKind, StringComparer.Ordinal).ThenBy(row => row.TargetId, StringComparer.Ordinal)
 			.ThenBy(row => row.LabelType, StringComparer.Ordinal).ThenBy(row => row.Id)
 			.Select(row => new ClassificationSuggestionDto(row.Id, row.TargetKind, row.TargetId, row.LabelType, row.LabelValue,
@@ -185,7 +204,8 @@ public sealed class PostgresAnalysisInputReader(TrendsDbContext db, TimeProvider
 		await transaction.CommitAsync(cancellationToken);
 		return new AnalysisInput(request, capturedAtUtc, startUtc, capturedAtUtc, earliestExpiry, gameInputs, observationInputs,
 			classifications, contentInputs, externalObservationInputs, searchImport,
-			searchParents.Concat(gameRows).DistinctBy(row => row.UniverseId).ToDictionary(row => row.UniverseId, row => row.PersistedAtUtc));
+			searchParents.Concat(gameRows).DistinctBy(row => row.UniverseId).ToDictionary(row => row.UniverseId, row => row.PersistedAtUtc),
+			gameRows.Where(row => row.CreatedAtUtc.HasValue).ToDictionary(row => row.UniverseId, row => row.CreatedAtUtc!.Value));
 	}
 
 	private async Task<(GoogleTrendsImportDto Import, GameRow[] Parents, int PointCount)> ReadSearchImportAsync(

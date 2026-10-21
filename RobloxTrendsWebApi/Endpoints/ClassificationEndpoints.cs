@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Roblox.Trends.Api.Foundation;
 using Roblox.Trends.Application.Catalog;
 using Roblox.Trends.Application.Classification;
 using Roblox.Trends.Contracts;
@@ -35,12 +37,17 @@ internal static class ClassificationEndpoints
 	{
 		return ClassificationRequestValidator.IsValid(request)
 			? BackendHttpResults.From(await classifications.ProposeAsync(request, cancellationToken))
-			: BackendHttpResults.Invalid("classification", "Provide a canonical game/content target, a mechanic/theme label or video game_link, and a reason.");
+			: BackendHttpResults.Invalid("classification", "Provide a canonical game/content target, a supported label, a reason and the evidence scope required by the label type.");
 	}
 
 	private static async Task<IResult> ReviewAsync(Guid id, ClassificationReviewRequestDto request,
-		IContentClassification classifications, CancellationToken cancellationToken)
+		HttpContext context, IContentClassification classifications, CancellationToken cancellationToken)
 	{
+		if (context.User.Identity?.AuthenticationType == RemoteAccessPolicies.Scheme)
+		{
+			// Remote review provenance belongs to the authenticated actor, never an editable body field.
+			request = request with { Reviewer = context.User.FindFirstValue(ClaimTypes.NameIdentifier)! };
+		}
 		return id != Guid.Empty && ClassificationRequestValidator.IsValid(request)
 			? BackendHttpResults.From(await classifications.ReviewAsync(id, request, cancellationToken))
 			: BackendHttpResults.Invalid("classification", "Provide an ID, accept/reject decision, expected status and reviewer name.");

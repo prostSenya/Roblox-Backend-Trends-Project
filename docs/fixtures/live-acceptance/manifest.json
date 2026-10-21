@@ -1,0 +1,27 @@
+{
+  "createdDateUtc": "2026-10-21",
+  "synthetic": true,
+  "analyticsAcceptance": false,
+  "containsCredentials": false,
+  "generatedBy": "ExportFileBuilder.Build using current compiled Release output",
+  "snapshotId": "86000000-0000-4000-8000-000000000001",
+  "maximumFileBytes": 16384,
+  "externalRequests": 0,
+  "uploads": 0,
+  "files": [
+    {
+      "file": "synthetic-report.json",
+      "bytes": 543,
+      "mimeType": "application/json",
+      "exportName": "roblox-trends-86000000000040008000000000000001.json",
+      "sha256": "473e0a297081582c7b69c049d4b1f78e0c69eeba69b95467a7b3a514ecc84498"
+    },
+    {
+      "file": "synthetic-report.csv",
+      "bytes": 1621,
+      "mimeType": "text/csv",
+      "exportName": "roblox-trends-86000000000040008000000000000001.csv",
+      "sha256": "e8b3e6171c308ffed9c2f2e302f2b6c6cd824dbcb59b92ff7fd5cf4045160f0f"
+    }
+  ]
+}

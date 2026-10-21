@@ -55,6 +55,35 @@ public sealed class RobloxSharedBudgetTests(PostgresFixture fixture) : IClassFix
     }
 
     [Fact]
+    public async Task OptionalIconThrottlePreservesCompletedCoreCollectionAndStillBlocksTheNextSharedRequest()
+    {
+        var settings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Roblox:SharedBudget:RequestsPerMinute"] = "24",
+            ["Roblox:SharedBudget:MinimumIntervalMs"] = "1000"
+        }).Build();
+        using var provider = Services(settings);
+        using var sink = new OptionalIconThrottleHandler();
+        using var client = Client(provider, settings, sink);
+        var adapter = new RobloxSourceAdapter(client, TimeProvider.System);
+        await using var db = fixture.CreateContext();
+        var queue = new PostgresJobQueue(db);
+        Guid jobId = await queue.EnqueueAsync(new("collection", "{\"universeId\":123}", "roblox"), default);
+        JobLease lease = (await queue.ClaimAsync(["collection"], "roblox", "optional-icon-fixture", TimeSpan.FromMinutes(2), default))!;
+        Assert.True(await new CollectionJobHandler([adapter], new PostgresObservationStore(db), TimeProvider.System).ExecuteAsync(lease, default));
+        Assert.Equal("completed", (await db.Jobs.AsNoTracking().SingleAsync(row => row.JobId == jobId)).Status);
+        Assert.Equal(2, await db.GameObservations.CountAsync());
+        Assert.Null((await db.Games.AsNoTracking().SingleAsync()).IconUrl);
+        Assert.Equal(3, sink.Requests);
+        Assert.Equal(1, sink.IconRequests);
+        using var next = Client(provider, settings, sink);
+        var cooldown = await Assert.ThrowsAsync<RobloxSharedBudgetDeferredException>(async () =>
+            await next.GetAsync("https://games.roblox.com/v1/games?universeIds=123"));
+        Assert.Equal("shared_rate_limited", cooldown.ReasonCode);
+        Assert.Equal(3, sink.Requests);
+    }
+
+    [Fact]
     public async Task UnexpectedHostCannotBypassBudgetOrHitNetwork()
     {
         var settings = Config();
@@ -111,6 +140,26 @@ public sealed class RobloxSharedBudgetTests(PostgresFixture fixture) : IClassFix
         {
             Requests++;
             return Task.FromResult(response());
+        }
+    }
+
+    private sealed class OptionalIconThrottleHandler : HttpMessageHandler
+    {
+        public int Requests { get; private set; }
+        public int IconRequests { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Requests++;
+            if (request.RequestUri!.Host == "thumbnails.roblox.com")
+            {
+                IconRequests++;
+                var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Content = new StringContent("{}") };
+                response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromMinutes(1));
+                return Task.FromResult(response);
+            }
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(
+                "{\"data\":[{\"id\":123,\"rootPlaceId\":11,\"name\":\"Fixture game\",\"creator\":{\"name\":\"Fixture creator\"},\"visits\":1000,\"playing\":7}]}") });
         }
     }
 }

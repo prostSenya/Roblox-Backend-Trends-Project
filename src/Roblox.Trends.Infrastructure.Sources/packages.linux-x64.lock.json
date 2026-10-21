@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "roblox.trends.adapters.googletrends": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.adapters.roblox": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.adapters.tiktok": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.adapters.wordstat": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.adapters.youtube": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Application": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.application": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Contracts": "[1.1.0, )",
+          "Roblox.Trends.Domain": "[1.0.0, )"
+        }
+      },
+      "roblox.trends.contracts": {
+        "type": "Project"
+      },
+      "roblox.trends.domain": {
+        "type": "Project"
+      }
+    },
+    "net10.0/linux-x64": {}
+  }
+}

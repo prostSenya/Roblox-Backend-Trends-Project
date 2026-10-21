@@ -258,11 +258,18 @@ public sealed class GoogleTrendsImportTests(PostgresFixture fixture) : IClassFix
 		{
 			await migrator.MigrateAsync(migrations[^2]);
 			GameRow game = Game(1, UtcNow());
-			db.Games.Add(game);
-			await db.SaveChangesAsync();
+			// Seed the old schema using its old column set, not the latest EF model with future metadata columns.
+			await db.Database.ExecuteSqlInterpolatedAsync($"""
+				INSERT INTO games (universe_id,name,developer_name,first_seen_at_utc,persisted_at_utc,expires_at_utc)
+				VALUES ({game.UniverseId},{game.Name},{game.DeveloperName},{game.FirstSeenAtUtc},{game.PersistedAtUtc},{game.ExpiresAtUtc})
+				""");
 			await migrator.MigrateAsync();
 			db.ChangeTracker.Clear();
-			Assert.Equal(game.Name, (await db.Games.SingleAsync()).Name);
+			GameRow actual = await db.Games.SingleAsync();
+			Assert.Equal(game.Name, actual.Name);
+			Assert.Null(actual.CreatorId);
+			Assert.Null(actual.MetadataObservedAtUtc);
+			Assert.Null(actual.IconUrl);
 			Assert.Empty(await db.SearchImports.ToArrayAsync());
 			Assert.True((await Service(db).ImportAsync(Request(UtcNow(), 1), default)).Value!.Created);
 			Assert.Empty(await db.Database.GetPendingMigrationsAsync());

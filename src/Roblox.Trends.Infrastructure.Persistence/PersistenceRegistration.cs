@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Roblox.Trends.Application.Catalog;
+using Roblox.Trends.Application.Dashboard;
+using Roblox.Trends.Application.Analysis;
 using Roblox.Trends.Application.Classification;
 using Roblox.Trends.Application.Jobs;
 using Roblox.Trends.Application.Discovery;
@@ -22,6 +24,8 @@ public static class PersistenceRegistration
         services.TryAddSingleton(MonitoringExpectedWorkersPolicy.Empty);
 		services.AddDbContext<TrendsDbContext>(options => options.UseNpgsql(connectionString));
 		services.AddScoped<ITrendCatalog, PostgresTrendCatalog>();
+		services.AddScoped<IReportReader, PostgresReportReader>();
+		services.AddScoped<IDashboardHistory, PostgresDashboardHistory>();
 		services.AddScoped<IContentClassification, PostgresContentClassification>();
 		services.AddScoped<IJobQueue, PostgresJobQueue>();
         services.AddScoped<IMonitoringDiagnosticsReader, PostgresMonitoringDiagnosticsReader>();

@@ -19,6 +19,13 @@ public enum DiscoveryEnqueueStatus
 
 public sealed record DiscoveryEnqueueResult(Guid WorkId, DiscoveryEnqueueStatus Status);
 
+public enum DiscoveryPlanStageStatus
+{
+	Staged, AlreadyStaged, PlanExpired
+}
+
+public sealed record DiscoveryPlanStageResult(DiscoveryPlanStageStatus Status, int CreatedRoots);
+
 public sealed record DiscoveryWorkLease(JobLease Job, DiscoveryWorkRequest Work);
 
 /// <summary>Result of precisely one network page. A continuation is another durable work item.</summary>
@@ -38,6 +45,10 @@ public sealed record DiscoveryPermit(bool Granted, DateTime RetryAtUtc);
 public interface IDiscoveryWorkQueue
 {
 	Task<DiscoveryEnqueueResult> EnqueueAsync(DiscoveryWorkRequest request, CancellationToken cancellationToken);
+	/// <summary>Atomically freezes the first bounded root batch, including an empty batch. Later calls never resample it.</summary>
+	Task<DiscoveryPlanStageResult> StagePlanOnceAsync(DiscoveryWorkPlan plan,
+		IReadOnlyList<DiscoveryWorkRequest> roots, CancellationToken cancellationToken) =>
+		Task.FromException<DiscoveryPlanStageResult>(new NotSupportedException("Atomic plan staging is not supported."));
 	Task<DiscoveryWorkLease?> ClaimAsync(string? sourceId, string owner, TimeSpan leaseDuration, CancellationToken cancellationToken);
 	/// <summary>Strictly limit one-shot execution to the plan staged by the caller.</summary>
 	Task<DiscoveryWorkLease?> ClaimPlanAsync(string planKey, string sourceId, string owner,

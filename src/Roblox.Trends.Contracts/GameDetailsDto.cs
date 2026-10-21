@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Roblox.Trends.Contracts;
 
 public sealed record GameDetailsDto(
@@ -6,4 +8,5 @@ public sealed record GameDetailsDto(
 	ObservationSummaryDto[] ObservationsSummary,
 	RelatedVideoDto[] RelatedVideos,
 	NoteDto[] Notes,
-	string? Description = null, DateTime? DescriptionObservedAtUtc = null, string? DescriptionProvenance = null);
+	string? Description = null, DateTime? DescriptionObservedAtUtc = null, string? DescriptionProvenance = null,
+	[property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GameMetadataDto? Metadata = null);

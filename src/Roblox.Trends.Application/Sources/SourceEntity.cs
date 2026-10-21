@@ -12,4 +12,14 @@ public sealed record SourceEntity(
 	string? ChannelId = null,
 	DateTime? MetadataObservedAtUtc = null,
 	string? MetadataProvenance = null,
-	string? Description = null);
+	string? Description = null,
+	long? CreatorId = null,
+	string? CreatorType = null,
+	string? IconUrl = null,
+	DateTime? IconObservedAtUtc = null,
+	string? IconProvenance = null,
+	string[]? Tags = null,
+	long? DurationSeconds = null,
+	string? MetadataQuality = null,
+	DateTime? ContentMetadataObservedAtUtc = null,
+	string? ContentMetadataProvenance = null);

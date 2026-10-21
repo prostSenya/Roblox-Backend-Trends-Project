@@ -6,7 +6,7 @@ namespace Roblox.Trends.Domain.Analytics;
 /// </summary>
 public static class TrendScoreCalculator
 {
-	public const string AlgorithmVersion = "v6-external-interest";
+	public const string AlgorithmVersion = ProductAnalyticsPolicy.Version;
 
 	public static ScoreResult CalculatePopularity(
 		decimal? ccu,

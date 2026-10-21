@@ -19,6 +19,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Local native clients use a loopback API with local diagnostics.
 // Public hosting retains the production HTTPS pipeline.
 var localDesktop = builder.Configuration.GetValue<bool>("RobloxTrends:LocalDesktop");
+RemoteAccessProfile remoteAccess = RemoteAccessConfiguration.Read(builder.Configuration, localDesktop);
 if (localDesktop)
 {
 	builder.WebHost.UseUrls("http://127.0.0.1:5167");
@@ -30,6 +31,10 @@ builder.Services.AddOpenApi();
 builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.AddSingleton<ITrendCatalog, UnconfiguredBackend>();
 builder.Services.AddSingleton<IAnalysisJobs, UnconfiguredBackend>();
+builder.Services.AddSingleton<IReportReader, UnconfiguredBackend>();
+builder.Services.AddScoped<IProductRankingsReader, SnapshotProductRankingsReader>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddRemoteAccess(remoteAccess);
 builder.Services.AddSingleton<IExportJobs, UnconfiguredBackend>();
 builder.Services.AddSingleton<ICollectionJobs, UnconfiguredBackend>();
 builder.Services.AddSingleton<IExternalCollectionJobs, UnconfiguredBackend>();
@@ -66,19 +71,25 @@ if (string.IsNullOrWhiteSpace(connection) == false)
 var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+if (remoteAccess.AuthEnabled)
+{
+	app.UseRemoteTransportGuard();
+	app.UseAuthentication();
+	app.UseAuthorization();
+	app.UseConsumerContractGuard();
+}
 
 if (app.Environment.IsDevelopment())
 {
 	app.MapOpenApi();
 }
-else if (!localDesktop)
+else if (localDesktop == false)
 {
 	app.UseHsts();
-	app.UseHttpsRedirection();
 }
 
 app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }))
-	.WithName("Liveness").WithTags("Health");
+	.WithName("Liveness").WithTags("Health").AllowAnonymous();
 app.MapGet("/health/ready", async (IReadinessProbe probe, CancellationToken cancellationToken) =>
 	await probe.GetErrorAsync(cancellationToken) is { } error
 		? BackendHttpResults.Unavailable(error)
@@ -86,18 +97,25 @@ app.MapGet("/health/ready", async (IReadinessProbe probe, CancellationToken canc
 	.WithName("Readiness").WithTags("Health").ProducesProblem(503);
 app.MapTrendEndpoints();
 app.MapReportDownloadEndpoints();
+app.MapReportListEndpoints();
+app.MapProductRankingsEndpoints();
+app.MapDashboardHistoryEndpoints();
+app.MapBackendCapabilitiesEndpoints(localDesktop, string.IsNullOrWhiteSpace(connection) == false);
 app.MapClassificationEndpoints();
 app.MapSearchImportEndpoints();
 app.MapRobloxDiscoveryEndpoints();
 app.MapRobloxDiscoveryCatalogEndpoints();
 app.MapChartsMonitoringEndpoints();
-if (localDesktop)
+if (localDesktop || remoteAccess.AuthEnabled)
 {
-    app.MapMonitoringDiagnosticsEndpoints();
-    app.MapMonitoredGamesEndpoints();
-    app.MapGameGrowthCardEndpoints();
-} // until authenticated multi-profile routing is implemented
-if (string.IsNullOrWhiteSpace(connection) == false) app.MapSchedulerControlEndpoints();
+	app.MapMonitoringDiagnosticsEndpoints();
+	app.MapMonitoredGamesEndpoints();
+	app.MapGameGrowthCardEndpoints();
+}
+if (string.IsNullOrWhiteSpace(connection) == false)
+{
+	app.MapSchedulerControlEndpoints(remoteAccess.AuthEnabled);
+}
 app.MapCandidateMonitoringEndpoints(builder.Configuration.GetValue<bool>("Worker:EnableCatalogMonitoring"));
 app.MapGameGrowthEndpoints();
 app.MapLabelTrendEndpoints();

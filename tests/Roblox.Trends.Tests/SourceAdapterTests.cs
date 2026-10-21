@@ -40,9 +40,9 @@ public sealed class SourceAdapterTests
 		Assert.Equal("https://www.roblox.com/games/10", game.Url);
 		Assert.Equal(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc), game.CreatedAtUtc);
 		Assert.Equal(new DateTime(2026, 10, 1, 12, 0, 0, DateTimeKind.Utc), game.UpdatedAtUtc);
-		Assert.Equal("games.roblox.com", source.LastRequestUri!.Host);
-		Assert.Equal("/v1/games", source.LastRequestUri.AbsolutePath);
-		Assert.Equal("?universeIds=1", source.LastRequestUri.Query);
+		Assert.Equal("thumbnails.roblox.com", source.LastRequestUri!.Host);
+		Assert.Equal("/v1/games/icons", source.LastRequestUri.AbsolutePath);
+		Assert.Contains("universeIds=1", source.LastRequestUri.Query);
 	}
 
 	[Fact]

@@ -12,4 +12,10 @@ public sealed class ExternalEntityRow : RetainedRow
 	public string? ChannelId { get; set; }
 	public DateTime? MetadataObservedAtUtc { get; set; }
 	public string? MetadataProvenance { get; set; }
+	public string? MetadataQuality { get; set; }
+	public string? Description { get; set; }
+	public string[]? Tags { get; set; }
+	public long? DurationSeconds { get; set; }
+	public DateTime? ContentMetadataObservedAtUtc { get; set; }
+	public string? ContentMetadataProvenance { get; set; }
 }

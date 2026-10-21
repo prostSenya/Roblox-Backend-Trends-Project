@@ -234,7 +234,7 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "Roblox.Trends.Contracts": "1.0.0",
+          "Roblox.Trends.Contracts": "1.1.0",
           "Roblox.Trends.Domain": "1.0.0"
         },
         "compile": {
@@ -244,7 +244,7 @@
           "bin/placeholder/Roblox.Trends.Application.dll": {}
         }
       },
-      "Roblox.Trends.Contracts/1.0.0": {
+      "Roblox.Trends.Contracts/1.1.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "compile": {
@@ -591,7 +591,7 @@
       "path": "../src/Roblox.Trends.Application/Roblox.Trends.Application.csproj",
       "msbuildProject": "../src/Roblox.Trends.Application/Roblox.Trends.Application.csproj"
     },
-    "Roblox.Trends.Contracts/1.0.0": {
+    "Roblox.Trends.Contracts/1.1.0": {
       "type": "project",
       "path": "../src/Roblox.Trends.Contracts/Roblox.Trends.Contracts.csproj",
       "msbuildProject": "../src/Roblox.Trends.Contracts/Roblox.Trends.Contracts.csproj"

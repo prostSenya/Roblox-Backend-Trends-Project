@@ -13,7 +13,7 @@ using Roblox.Trends.Domain;
 namespace Roblox.Trends.Api.Foundation;
 
 /// <summary>Rejects requests until persistent implementations are registered.</summary>
-internal sealed class UnconfiguredBackend(IGoogleTrendsCsvParser parser) : ITrendCatalog, IAnalysisJobs, IExportJobs, ICollectionJobs, IExternalCollectionJobs, IExternalObservationReader, IContentClassification, IGoogleTrendsImports, IRobloxDiscoveryJobs
+internal sealed class UnconfiguredBackend(IGoogleTrendsCsvParser parser) : ITrendCatalog, IAnalysisJobs, IReportReader, IExportJobs, ICollectionJobs, IExternalCollectionJobs, IExternalObservationReader, IContentClassification, IGoogleTrendsImports, IRobloxDiscoveryJobs
 {
 	public Task<BackendResult<PagedResult<GameListItemDto>>> GetGamesAsync(GameQuery query, CancellationToken cancellationToken) =>
 		UnavailableAsync<PagedResult<GameListItemDto>>(cancellationToken);
@@ -35,6 +35,9 @@ internal sealed class UnconfiguredBackend(IGoogleTrendsCsvParser parser) : ITren
 
 	public Task<BackendResult<AnalysisSnapshotDto>> GetSnapshotAsync(Guid snapshotId, CancellationToken cancellationToken) =>
 		UnavailableAsync<AnalysisSnapshotDto>(cancellationToken);
+
+	public Task<BackendResult<ReportPageDto>> ReadAsync(ReportListQuery query, CancellationToken cancellationToken) =>
+		UnavailableAsync<ReportPageDto>(cancellationToken);
 
 	public Task<BackendResult<ExportJobAcceptedDto>> CreateGoogleDriveAsync(Guid reportId, string format, CancellationToken cancellationToken) =>
 		UnavailableAsync<ExportJobAcceptedDto>(cancellationToken);

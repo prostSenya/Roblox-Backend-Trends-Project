@@ -135,6 +135,8 @@ public sealed class ReportDownloadTests
 		new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
 		{
 			builder.UseEnvironment("Development");
+			builder.UseSetting("RobloxTrends:LocalDesktop", "true");
+			builder.UseSetting("RemoteAccess:AuthEnabled", "false");
 			builder.UseSetting("ConnectionStrings:Trends", string.Empty);
 			builder.UseSetting("ConnectionStrings:Redis", string.Empty);
 			if (storage is not null)

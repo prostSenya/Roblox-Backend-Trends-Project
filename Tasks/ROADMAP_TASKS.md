@@ -1,6 +1,6 @@
 # Roadmap backend задач 76–90
 
-Текущая ветка2026-10-22: [90](TASK_90_SIMPLE_VPS_INSTALLER.md) готовит и локально проверяет ready archive/установщик → оператор запускает Deploy-Server.cmd → [87](TASK_87_SERVER_PROFILE_READINESS.md) принимает реальный production certificate/renewal/systemd/API/БД/workers и подключение remote клиента. Уже подтверждены Ubuntu/SSH/update/Docker/UFW/Certbot5.8.0/staging IP dry-run/snap timer. Домен/DNS не используются, local user DB/Drive/YouTube не меняются. Actual VPS app deployment пока не выполнялся.
+Текущая ветка 2026-10-22: [90](TASK_90_SIMPLE_VPS_INSTALLER.md) выполнена — новый ready archive/установщик и атомарный descriptor проверены (13 safety/resume, 11 archive, 6 handoff, 12 actual runtime checks PASS/cleanup=true) → оператор запускает Deploy-Server.cmd → [87](TASK_87_SERVER_PROFILE_READINESS.md) принимает реальный production certificate/renewal/systemd/API/БД/workers и подключение remote клиента. [Текущий отчёт](../docs/VPS_INSTALLER_VERIFICATION.md). Уже подтверждены Ubuntu/SSH/update/Docker/UFW/Certbot 5.8.0/staging IP dry-run/snap timer. Домен/DNS не используются, local user DB/Drive/YouTube не меняются. Actual VPS app deployment пока не выполнялся.
 
 Ниже сохранён предыдущий общий roadmap2026-10-21; промежуточные ручные checkpoints вынесены в [историю](../docs/history/VPS_MANUAL_SETUP_CHECKPOINTS_2026_10_22.md).
 
@@ -22,6 +22,7 @@
 | E2 | [86](TASK_86_LIVE_INTEGRATIONS_ACCEPTANCE.md) | Real Redis/Drive/provider acceptance и token lifecycle |76 + access 82; внешние writes/cleanup только в разрешённом scope, mocks не live | Redis TCP/PG PASS; новая работа и live-проверки Drive/YouTube отложены пользователем |
 | R1 | [85](../docs/history/BACKEND_85_REMOTE_API_ACCEPTANCE.md) | Auth/profile/handshake и safe remote diagnostics | Model доступа сначала; local behavior сохраняется; isolated auth/compatibility tests доF82 | Выполнено и архивировано; actual VPS остаётся 87 |
 | R2 | [87](TASK_87_SERVER_PROFILE_READINESS.md) | Minimal server profile/runbook/TLS/secrets/lifecycle policy |77/85; внешнее deployment permission/access отдельно | Локальная runtime 10.0.13 поставка/audit/8 HTTPS cases PASS; VPS доступа нет |
+| R3 | [90](TASK_90_SIMPLE_VPS_INSTALLER.md) | Проверенный self-contained Linux архив и launcher descriptor | Accepted 87 topology / 85 auth; actual rollout отдельно после передачи оператору | Выполнено: publish/archive/safety/resume/runtime/cleanup PASS |
 | F | [88](TASK_88_BACKEND_PRODUCT_ACCEPTANCE.md) | Актуальная conformance и scoped backend acceptance | Обязательные local gates + выбранные 84/86, явные исключения | Матрица/package/native handoff PASS; corpus/live/physical gates открыты |
 | Будущее | [89](TASK_89_FIXED_REFERENCE_PRODUCT_HISTORY.md) | Общий historical product score с fixed reference | Отдельная политика до реализации, не часть принятой daily KPI history84 | Отложено по выбранному scope |
 

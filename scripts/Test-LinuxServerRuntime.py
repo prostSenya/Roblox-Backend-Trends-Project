@@ -75,8 +75,11 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     fixture = output / 'fixture'
     fixture.mkdir()
-    docker_bin = Path(os.environ.get('LOCALAPPDATA', '')) / 'Programs/DockerDesktop/resources/bin'
-    docker = docker_bin / 'docker.exe' if os.name == 'nt' else Path(shutil.which('docker') or 'docker')
+    docker_command = shutil.which('docker')
+    if not docker_command:
+        raise RuntimeError('Docker CLI is not available on PATH.')
+    docker = Path(docker_command)
+    docker_bin = docker.parent
     environment = dict(os.environ)
     environment['PATH'] = str(docker_bin) + os.pathsep + environment['PATH']
     identifier = uuid.uuid4().hex[:12]

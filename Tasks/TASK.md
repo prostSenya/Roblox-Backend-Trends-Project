@@ -1,6 +1,6 @@
 # Текущее ТЗ — оставшиеся реализации и приёмка backend
 
-Текущий приоритет2026-10-22 — [90: готовый Linux архив и установщик](TASK_90_SIMPLE_VPS_INSTALLER.md) по явной просьбе пользователя о простом запуске. [87](TASK_87_SERVER_PROFILE_READINESS.md) хранит фактическую серверную приёмку: Ubuntu/SSH/update/Docker/UFW/Certbot5.8.0/staging IP dry-run/timer приняты по выводу пользователя. Production certificate/API/БД/workers ещё не развёрнуты. Домен/DNS не используются, адрес API будет https://168.113.171.225:8443. Локальная user DB и отложенные Drive/YouTube вне scope. Следующий шаг после подготовки90 — пользователь запускает Deploy-Server.cmd, затем настраивается существующий remote profile клиента.
+[90: готовый Linux архив и установщик](TASK_90_SIMPLE_VPS_INSTALLER.md) выполнена 2026-10-22 в пределах локальной поставки: новый self-contained архив runtime 10.0.13 / Contracts 1.1.0 / SQL 23, проверенные SHA256/manifest и атомарный `VPS-READY.json`. Новый publish, 13 safety/resume, 11 archive, 6 handoff и 12 actual-PG/native Linux runtime checks PASS; cleanup=true. [Отчёт](../docs/VPS_INSTALLER_VERIFICATION.md) содержит текущие доказательства. Main подтянут, открытых PR нет. [87](TASK_87_SERVER_PROFILE_READINESS.md) хранит фактическую серверную приёмку: Ubuntu/SSH/update/Docker/UFW/Certbot 5.8.0/staging IP dry-run/timer приняты по выводу пользователя. Production certificate/API/БД/workers ещё не развёрнуты. Домен/DNS не используются, адрес API будет https://168.113.171.225:8443. Локальная user DB и отложенные Drive/YouTube вне scope. Следующий шаг — пользователь запускает [Deploy-Server.cmd](../Deploy-Server.cmd), затем настраивается существующий remote profile клиента.
 
 [Исторические checkpoints](../docs/history/VPS_MANUAL_SETUP_CHECKPOINTS_2026_10_22.md) сохранены. Ниже предыдущий общий план2026-10-21; новые решения90/87 имеют приоритет над прежними ограничениями только локальной подготовки VPS.
 
@@ -27,6 +27,7 @@
 
 | Задача | Назначение | Тип/приоритет | Статус |
 | --- | --- | --- | --- |
+| [90](TASK_90_SIMPLE_VPS_INSTALLER.md) | Готовый Linux архив, установщик и проверенный launcher handoff | Локальная поставка | Выполнено; fresh publish/archive/safety/resume/runtime/cleanup PASS, реальный rollout — 87 |
 | [76](TASK_76_LOCAL_BACKEND_VERIFICATION.md) | Локальная конфигурация/проверка уже существующего backend | Конфигурация/приёмка | Изолированная база принята; пользователь отложил schema rollout, БД не меняется |
 | [78](TASK_78_ANALYTICS_POLICY.md) | Согласование analytics definitions/calibration до реализации | Решения/research gate | Политика v7 pilot принята; реальная calibration открыта |
 | [79](TASK_79_METADATA_CLASSIFICATION_COMPLETENESS.md) | Полнота metadata/categories/identity и экспертная classification приёмка | Локальное product ядро | Code/schema/tests и Contracts 1.1.0 PASS; real corpus открыт |

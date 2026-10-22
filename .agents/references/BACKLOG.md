@@ -1,4 +1,12 @@
-## 2026-10-22 — начало настройки VPS по командам
+## 2026-10-22 — TASK 90: Linux архив и установщик завершены локально
+
+Пользователь подтвердил завершение текущей TASK 90; main подтянут (`Already up to date`), открытых PR нет. Новый self-contained Linux API/Worker архив runtime 10.0.13 / Contracts 1.1.0 / SQL 23 собран и проверен; 717 файлов, 103288451 bytes. Исправлен отсутствующий `VPS-READY.json`: builder атомарно записывает его только после независимой проверки настоящего tar.gz. Все 37 ordinary/Windows locks сохранены. [Задача](../../Tasks/TASK_90_SIMPLE_VPS_INSTALLER.md) и [отчёт](../../docs/VPS_INSTALLER_VERIFICATION.md) содержат hashes и фактическое evidence.
+
+Текущие результаты: evaluated→locked restore/audit/publish, 13 Linux safety/TLS/resume tests, 11 archive tests, 6 launcher handoff checks и 12 actual PostgreSQL 18.6 / native Linux API/analysis runtime checks PASS. Изолированная распаковка архива/installer checksums/modes/shell syntax PASS; launcher CheckOnly проходит PowerShell 5 и 7, VPS connections — 0. Runtime runner исправлен для Docker, найденного через PATH; первая неудачная попытка сохранена отдельно. Cleanup=true, owned тестовых контейнеров/сети не осталось; user DB/providers/VPS не менялись. C#/Contracts/schema не менялись, широкие C# suites повторно не запускались.
+
+Следующий шаг — оператор запускает [Deploy-Server.cmd](../../Deploy-Server.cmd), затем фактическая серверная приёмка [87](../../Tasks/TASK_87_SERVER_PROFILE_READINESS.md) и настройка remote profile клиента. Production CA/systemd/renewal/firewall/remote acceptance остаются открытыми; локальная 90 выполнена. Drive/YouTube отложены.
+
+## 2026-10-22 — начало настройки VPS по командам (история)
 
 Certbot snap успешно установлен повторной попыткой: версия5.8.0 подтверждена скриншотом, прежние ошибки отменённой операции не повторились. Следующий шаг — standalone shortlived IP certonly --dry-run/cert-name roblox-trends-ip и проверка таймера; затем production/renewal/deploy-hook/API. Docker fallback не применяется, сертификат ещё не выпущен.
 

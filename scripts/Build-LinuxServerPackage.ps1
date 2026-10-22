@@ -3,7 +3,8 @@ param(
     [string]$OutputPath,
     [ValidatePattern('^10\.0\.\d+$')][string]$RuntimeVersion = '10.0.13',
     [switch]$PublishOnly,
-    [string]$RepackageFrom
+    [string]$RepackageFrom,
+    [string]$PythonExecutable = 'python'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,7 +24,7 @@ foreach ($packageNewPath in @($packageRoot, $packageArchive, $packageArchive + '
 if ($RepackageFrom -and $PublishOnly) { throw 'RepackageFrom and PublishOnly cannot be combined.' }
 if (-not $RepackageFrom) { $null = Get-Command dotnet -ErrorAction Stop }
 $null = Get-Command git -ErrorAction Stop
-if (-not $PublishOnly) { $null = Get-Command python -ErrorAction Stop }
+if (-not $PublishOnly) { $null = Get-Command $PythonExecutable -ErrorAction Stop }
 $packageUtf8 = New-Object System.Text.UTF8Encoding($false)
 $packageBuildStartedAtUtc = [DateTime]::UtcNow.ToString('o')
 $packageOriginalManifest = $null
@@ -173,7 +174,7 @@ else:
         fail('legacy package MSBuild inputs no longer match its revision; rebuild required')
 print(json.dumps(manifest))
 '@
-    $packageVerifiedJson = (& python -c $packageVerifyPython $packageOriginalRoot $packageRepositoryRoot $RuntimeVersion | Out-String)
+    $packageVerifiedJson = (& $PythonExecutable -c $packageVerifyPython $packageOriginalRoot $packageRepositoryRoot $RuntimeVersion | Out-String)
     if ($LASTEXITCODE -ne 0) { throw 'Original package verification failed; no output was created.' }
     $packageJsonParameters = @{ InputObject = $packageVerifiedJson }
     if ((Get-Command ConvertFrom-Json).Parameters.ContainsKey('DateKind')) { $packageJsonParameters['DateKind'] = 'String' }
@@ -367,8 +368,11 @@ with tarfile.open(archive, 'r:gz') as tar:
             raise SystemExit('Unexpected archive mode/type: ' + member.name)
 print('Archive entries and executable modes verified')
 '@
-    & python -c $packageArchivePython $packageRoot $packageArchive
+    & $PythonExecutable -c $packageArchivePython $packageRoot $packageArchive
     if ($LASTEXITCODE -ne 0) { throw 'Archive generation failed; partial output is preserved.' }
+    & $PythonExecutable (Join-Path $PSScriptRoot 'Verify-LinuxServerPackage.py') $packageArchive --repository $packageRepositoryRoot --runtime-version $RuntimeVersion |
+        Tee-Object -FilePath (Join-Path $packageBuildLogs 'archive-verification.json') | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Final archive verification failed; the previous ready descriptor is preserved.' }
     $packageArchiveHash = (Get-FileHash -LiteralPath $packageArchive -Algorithm SHA256).Hash.ToLowerInvariant()
     Write-PackageText ($packageArchive + '.sha256') ($packageArchiveHash + '  ' + [System.IO.Path]::GetFileName($packageArchive) + "`n")
     $packageReport = [ordered]@{
@@ -380,6 +384,29 @@ print('Archive entries and executable modes verified')
         deploymentInputs = $packageDeploymentInputs
     }
     Write-PackageText ($packageArchive + '.report.json') (($packageReport | ConvertTo-Json -Depth 5) + "`n")
+    $packageArtifactsRoot = [System.IO.Path]::GetFullPath((Join-Path $packageRepositoryRoot 'artifacts')) + [System.IO.Path]::DirectorySeparatorChar
+    if ($packageArchive.StartsWith($packageArtifactsRoot, [StringComparison]::OrdinalIgnoreCase)) {
+        $packageReadyPath = Join-Path $packageArtifactsRoot 'VPS-READY.json'
+        $packageReadyTemporary = $packageReadyPath + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
+        $packageReady = [ordered]@{
+            Archive = Get-PackageRelativePath $packageRepositoryRoot $packageArchive; Sha256 = $packageArchiveHash;
+            Bytes = (Get-Item -LiteralPath $packageArchive).Length; VerifiedAtUtc = [DateTime]::UtcNow.ToString('o');
+            RuntimeFrameworkVersion = $RuntimeVersion; ContractsVersion = $packageContractVersion;
+            MigrationCount = $packageMigrationIds.Count; SourceRevision = $packageRevision
+        }
+        try {
+            Write-PackageText $packageReadyTemporary (($packageReady | ConvertTo-Json -Depth 3) + "`n")
+            if (Test-Path -LiteralPath $packageReadyPath -PathType Leaf) {
+                [System.IO.File]::Replace($packageReadyTemporary, $packageReadyPath, $null)
+            }
+            else { [System.IO.File]::Move($packageReadyTemporary, $packageReadyPath) }
+        }
+        finally {
+            if (Test-Path -LiteralPath $packageReadyTemporary -PathType Leaf) { Remove-Item -LiteralPath $packageReadyTemporary }
+        }
+        Write-Host "Verified launcher descriptor ready: $packageReadyPath"
+    }
+    else { Write-Host 'Archive is outside artifacts; the launcher descriptor was not changed.' }
     Write-Host "Linux server archive ready: $packageArchive"
     Write-Host "SHA256: $packageArchiveHash"
     Write-Host "Runtime $RuntimeVersion / Contracts $packageContractVersion / migrations $($packageMigrationIds.Count)"

@@ -3,6 +3,7 @@
 .vs/
 .idea/
 artifacts/
+**/__pycache__/
 **/appsettings.Local.json
 *.user
 *.suo

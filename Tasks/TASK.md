@@ -1,5 +1,9 @@
 # Текущее ТЗ — оставшиеся реализации и приёмка backend
 
+Текущий приоритет2026-10-22 — [90: готовый Linux архив и установщик](TASK_90_SIMPLE_VPS_INSTALLER.md) по явной просьбе пользователя о простом запуске. [87](TASK_87_SERVER_PROFILE_READINESS.md) хранит фактическую серверную приёмку: Ubuntu/SSH/update/Docker/UFW/Certbot5.8.0/staging IP dry-run/timer приняты по выводу пользователя. Production certificate/API/БД/workers ещё не развёрнуты. Домен/DNS не используются, адрес API будет https://168.113.171.225:8443. Локальная user DB и отложенные Drive/YouTube вне scope. Следующий шаг после подготовки90 — пользователь запускает Deploy-Server.cmd, затем настраивается существующий remote profile клиента.
+
+[Исторические checkpoints](../docs/history/VPS_MANUAL_SETUP_CHECKPOINTS_2026_10_22.md) сохранены. Ниже предыдущий общий план2026-10-21; новые решения90/87 имеют приоритет над прежними ограничениями только локальной подготовки VPS.
+
 Дата: 2026-10-21. **Статус исполнения: в работе.** Пользователь поручил выполнить задачи backend и WinForms и выпустить новый клиент в `../BuildWinForms`. Локальные metadata, v7 pilot, snapshot rankings, report list, daily KPI history, recurrence first contour и remote auth реализованы и проверены. Итоговый client handoff, новый WinForms publish и локальная Linux поставка приняты; открыты corpus, клиентская приёмка F79 и внешние эксплуатационные gates.
 
 ## Глобальная проблема и ожидаемый результат

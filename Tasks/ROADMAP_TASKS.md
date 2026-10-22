@@ -1,4 +1,8 @@
-# Roadmap backend задач 76–88 и будущей 89
+# Roadmap backend задач 76–90
+
+Текущая ветка2026-10-22: [90](TASK_90_SIMPLE_VPS_INSTALLER.md) готовит и локально проверяет ready archive/установщик → оператор запускает Deploy-Server.cmd → [87](TASK_87_SERVER_PROFILE_READINESS.md) принимает реальный production certificate/renewal/systemd/API/БД/workers и подключение remote клиента. Уже подтверждены Ubuntu/SSH/update/Docker/UFW/Certbot5.8.0/staging IP dry-run/snap timer. Домен/DNS не используются, local user DB/Drive/YouTube не меняются. Actual VPS app deployment пока не выполнялся.
+
+Ниже сохранён предыдущий общий roadmap2026-10-21; промежуточные ручные checkpoints вынесены в [историю](../docs/history/VPS_MANUAL_SETUP_CHECKPOINTS_2026_10_22.md).
 
 Дата: 2026-10-21. **Исполнение в работе.** Parent — [TASK](TASK.md). Политики v7 pilot, двух technical singletons, отдельных researcher tokens, first-contour расписания и daily KPI history приняты пользователем. Deployment и live provider access имеют самостоятельные gates.
 

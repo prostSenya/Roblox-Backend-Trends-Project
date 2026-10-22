@@ -1,5 +1,17 @@
 # TASK 87 — Готовность ограниченного серверного профиля
 
+## Актуальный checkpoint 2026-10-22
+
+Пользователь выполняет команды на VPS сам. Подтверждены Ubuntu24.04/x86_64, kernel6.8.0-147, SSH168.113.171.225:22, Docker/Compose/hello-world, синхронизированный UTC/NTP, UFW active+startup/allow22+80 IPv4/IPv6 и новый SSH login. Домен/DNS явно исключены; целевой API — https://168.113.171.225:8443.
+
+- [x] Certbot5.8.0 установлен по повторной snap попытке; ошибка отменённой загрузки больше не повторилась.
+- [x] Пользователь подтвердил IP standalone shortlived certonly --dry-run: `The dry run was successful`. Учетная запись staging зарегистрирована самим оператором; email/согласие не автоматизировались и в репозитории не хранятся.
+- [x] Подтверждён snap.certbot.renew.timer → snap.certbot.renew.service, следующий запуск на скриншоте 2026-10-22 16:20UTC. Это наличие таймера, не доказательство фактического production renewal/handoff.
+- [ ] Выполнить готовый установщик [90](TASK_90_SIMPLE_VPS_INSTALLER.md): новый owned PostgreSQL, конфигурация, production certificate/renewal-hook, native API/workers, UFW client allowlist и health. Локальная подготовка/проверки в90, actual VPS rollout пока не выполнен.
+- [ ] Подключить существующий клиент через его remote profile (URL/личный token), подтвердить реальные действия/историю и остальные критерии87 ниже. Local user DB не переносится и не меняется, Drive/YouTube не включаются.
+
+По просьбе пользователя вместо пошагового администрирования подготовлен простой запуск через Deploy-Server.cmd; точка продолжения — передача и выполнение проверенного пакета90 пользователем. [История ручной подготовки/ошибок](../docs/history/VPS_MANUAL_SETUP_CHECKPOINTS_2026_10_22.md) сохранена отдельно. Первичный план2026-10-21 ниже исторический; локальные и deployed gates различаются.
+
 Дата: 2026-10-21. **Статус: в работе; локальная Linux runtime 10.0.13 поставка принята, deployed acceptance открыта.** Пользователь выбрал Linux x64 VPS и принял Ubuntu 24.04 LTS/direct Kestrel HTTPS 8443/systemd 2026-10-21; это не авторизация deployment. Родитель — [TASK](TASK.md), порядок — [ROADMAP_TASKS](ROADMAP_TASKS.md).
 
 ## Проблема

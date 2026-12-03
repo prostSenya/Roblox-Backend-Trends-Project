@@ -1,5 +1,11 @@
 # Linux x64 VPS — установка 90 и серверная приёмка 87
 
+## Resource guardrail 2026-10-30
+
+Для принятого профиля 2 vCPU fresh installer включает общий `roblox-trends.slice` с `CPUQuota=60%` для API и всех workers и отдельный Docker ceiling `--cpus 0.20` для PostgreSQL. Это суммарно не более 0,80 CPU, то есть 40% host capacity, с запасом до 50% для ОС/Docker/SSH. Процент systemd считается от одного CPU; отдельный лимит 60% на каждом worker запрещён, поскольку не создаёт aggregate ceiling. Ограничение не относится к RAM, I/O wait, сети и load average.
+
+Уже установленный VPS fresh installer не переписывает. Для него используется проверяемый live-updater и rollback из [руководства](../../docs/VPS_RESOURCE_GUARDRAIL.md). После применения обязательны наблюдение latency/backlog/lease expiry и external health; наличие лимита не доказывает причину исходной нагрузки.
+
 ## Простой запуск новой серверной установки
 
 Готовая поставка собирается [Build-LinuxServerPackage.ps1](../../scripts/Build-LinuxServerPackage.ps1). После проверок `artifacts/VPS-READY.json` указывает единственный принятый архив и его SHA256. На Windows запустить [Deploy-Server.cmd](../../Deploy-Server.cmd): launcher сам проверяет архив, передаёт его по SCP и запускает установщик через SSH. Пароль VPS вводится в стандартном SSH prompt, не сохраняется скриптом. Интерактивные email/условия Certbot обрабатывает оператор. Проверка доверия SSH не отключается.

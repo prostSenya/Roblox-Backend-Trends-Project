@@ -53,6 +53,36 @@ public sealed class ResearchSchedulePeriodicWorker(
 				return;
 			}
 		}
+		if (research.BootstrapSearch is { } bootstrap
+			&& DiscoveryBootstrapPolicy.IsActive(bootstrap, clock.GetUtcNow().UtcDateTime))
+		{
+			try
+			{
+				await using var scope = scopes.CreateAsyncScope();
+				long catalogCount = await scope.ServiceProvider.GetRequiredService<IDiscoveryBootstrapCatalogCounter>()
+					.CountLiveUniverseIdsAsync(cancellationToken);
+				if (catalogCount < bootstrap.MaximumCatalogGames)
+				{
+					DiscoveryStageResult result = await scope.ServiceProvider.GetRequiredService<PeriodicDiscoveryPlanner>()
+						.StageBootstrapSearchAsync(bootstrap, cancellationToken);
+					logger.LogInformation("Bootstrap Search: {Status}, roots {Roots}, created {Created}",
+						result.Status, result.Candidates, result.Created);
+					if (result.Created > 0)
+					{
+						heartbeat.RecordWork();
+					}
+				}
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception exception)
+			{
+				heartbeat.RecordError("worker_loop_failed");
+				logger.LogError(exception, "Bootstrap Search staging failed; regular sources continue");
+			}
+		}
 		foreach (string source in new[] { "roblox_search", "roblox_recommendations", "roblox_developer" })
 		{
 			if (PeriodicDiscoveryPolicy.IsEnabled(source, research.Discovery) == false)

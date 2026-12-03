@@ -6,10 +6,17 @@ Backend для исследования краткосрочных трендо�
 
 ## Документация
 
+- [Сверка плана аналитики 105–112](docs/ANALYTICS_PLAN_AUDIT.md), [диагностика истории](docs/ANALYTICS_DIAGNOSTICS.md), [временные средние V2](docs/TEMPORAL_ANALYTICS_V2.md), [локальные проверки](docs/ANALYTICS_IMPLEMENTATION_CHECKS.md).
 - [Локальная PostgreSQL, User Secrets, API/Worker и запуск из Rider](docs/LOCAL_DATABASE_SETUP.md).
 - [Оставшиеся задачи и критерии завершения](Tasks/TASK.md), [порядок и зависимости](Tasks/ROADMAP_TASKS.md).
 - [v7 pilot](docs/PRODUCT_ANALYTICS_V7_PILOT.md), [snapshot rankings](docs/PRODUCT_RANKINGS_API.md), [список отчётов](docs/REPORT_LIST_API.md), [daily KPI history](docs/DASHBOARD_HISTORY_API.md).
 - [Private HTTPS API](docs/REMOTE_API_ACCESS.md), [opt-in source scheduling](docs/PERIODIC_RESEARCH_FIRST_CONTOUR.md).
+- [Последовательный Universe ID scan и первичное наблюдение 7/14/30 дней](docs/UNIVERSE_SCAN.md).
+- [Установка обновления Universe scan на существующий VPS](docs/VPS_UNIVERSE_SCAN.md).
+- [Установка оптимизации SQL-запроса каталога на VPS](docs/VPS_CATALOG_READ.md).
+- [Жёсткое ограничение CPU backend на VPS](docs/VPS_RESOURCE_GUARDRAIL.md).
+- [Продление IP-сертификата VPS при работающем Caddy](docs/VPS_TLS_RENEWAL.md).
+- [Восстановление статистики каталога на VPS, поставка 26 ноября](docs/VPS_STATISTICS_SCHEDULING.md).
 - [Сохранённый результат завершённой диагностики TASK 75](docs/BACKEND_STARTUP_DIAGNOSTICS_REPORT.md).
 - [Исходный дизайн](.agents/references/PROJECT_DESIGN_DOC.md), [правила инфраструктуры](.agents/references/INFRASTRUCTURE.md).
 

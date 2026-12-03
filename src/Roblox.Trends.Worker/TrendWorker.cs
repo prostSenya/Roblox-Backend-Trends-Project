@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Roblox.Trends.Adapters.Roblox;
 using Roblox.Trends.Application.Jobs;
 using Roblox.Trends.Application.Discovery;
 using Roblox.Trends.Application.Monitoring;
@@ -67,10 +68,10 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 					if (imported > 0) logger.LogInformation("Backfilled {RunCount} retained Charts runs into the catalog", imported);
 					// Path catch-up is database-only; no Roblox Search/Recommendations HTTP is enabled.
 					// Bound each scheduler tick so a large graph cannot monopolize the worker.
-					var frontier = scope.ServiceProvider.GetRequiredService<IDiscoveryWorkQueue>();
 					int replayed = 0;
 					for (int batch = 0; controls.CatalogMaintenanceEnabled && batch < 4; batch++)
 					{
+						var frontier = scope.ServiceProvider.GetRequiredService<IDiscoveryWorkQueue>();
 						int completed = await frontier.ProcessPendingPathReplaysAsync(32, stoppingToken);
 						replayed += completed;
 						if (completed < 32) break;
@@ -96,7 +97,15 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 				else
 				{
 					var queue = scope.ServiceProvider.GetRequiredService<IJobQueue>();
-					var jobTypes = settings.Role == "collection" ? new[] { "collection", "source_collection", RobloxDiscoveryJobs.JobType, RobloxDiscoveryJobs.GenreJobType } : new[] { settings.Role };
+					var jobTypes = settings.Role == "collection"
+						? settings.EnableCatalogStatistics
+							? new[] { "collection", "source_collection", RobloxDiscoveryJobs.JobType, RobloxDiscoveryJobs.GenreJobType, CatalogStatisticsJobPayload.JobType }
+							: new[] { "collection", "source_collection", RobloxDiscoveryJobs.JobType, RobloxDiscoveryJobs.GenreJobType }
+						: new[] { settings.Role };
+					if (settings.Role == "collection" && settings.SourceId == "roblox" && settings.EnableUniverseScan)
+					{
+						jobTypes = [.. jobTypes, UniverseScanJobPayload.JobType];
+					}
 					var lease = await queue.ClaimAsync(jobTypes, settings.Role == "collection" ? settings.SourceId : null, _owner, settings.LeaseDuration, stoppingToken);
                     heartbeatState.RecordCycle();
 					if (lease is null)
@@ -130,8 +139,11 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 		{
 			var completed = settings.Role switch
 			{
+				"collection" when lease.JobType == UniverseScanJobPayload.JobType && settings.EnableUniverseScan => await scope.GetRequiredService<UniverseScanJobHandler>().ExecuteAsync(lease, operation.Token),
+				"collection" when lease.JobType == CatalogStatisticsJobPayload.JobType && settings.EnableCatalogStatistics => await scope.GetRequiredService<CatalogStatisticsJobHandler>().ExecuteAsync(lease, operation.Token),
 				"collection" when lease.JobType is RobloxDiscoveryJobs.JobType or RobloxDiscoveryJobs.GenreJobType => await scope.GetRequiredService<RobloxDiscoveryJobHandler>().ExecuteAsync(lease, operation.Token),
 				"collection" when lease.JobType == "source_collection" => await scope.GetRequiredService<ExternalCollectionJobHandler>().ExecuteAsync(lease, operation.Token),
+				"collection" when lease.JobType == "collection" && settings.EnableCatalogStatistics => await scope.GetRequiredService<CatalogMetadataJobHandler>().ExecuteAsync(lease, operation.Token),
 				"collection" => await scope.GetRequiredService<CollectionJobHandler>().ExecuteAsync(lease, operation.Token),
 				"analysis" => await scope.GetRequiredService<AnalysisJobHandler>().ExecuteAsync(lease, operation.Token),
 				"export" => await scope.GetRequiredService<GoogleDriveExportHandler>().ExecuteAsync(lease, operation.Token),
@@ -146,11 +158,29 @@ public sealed class TrendWorker(IServiceScopeFactory scopes, WorkerSettings sett
 		}
 		catch (Exception exception)
 		{
+			bool localWait = exception is JobExecutionException { Code: "shared_rate_limited", Retryable: true }
+				or RobloxSharedBudgetDeferredException { ReasonCode: "shared_rate_limited" };
+			DateTime? retryNotBeforeUtc = exception switch
+			{
+				JobExecutionException expectedWait => expectedWait.RetryNotBeforeUtc,
+				RobloxSharedBudgetDeferredException permitWait => permitWait.RetryAtUtc,
+				_ => null
+			};
+			if (localWait && LocalQuotaDeferral.TryGetRetryAt("shared_rate_limited", retryNotBeforeUtc,
+					clock.GetUtcNow().UtcDateTime, out DateTime deferredUntil))
+			{
+				bool owned = await queue.DeferAsync(lease.JobId, lease.LeaseToken, "shared_rate_limited",
+					deferredUntil, stoppingToken);
+				logger.LogInformation("Job {JobId} awaits a local permit until {RetryAtUtc}; ownership {Owned}",
+					lease.JobId, deferredUntil, owned);
+				return;
+			}
 			heartbeatState.RecordError("job_attempt_failed");
-            var code = exception is JobExecutionException execution ? execution.Code : SafeCode(exception);
+            var code = exception is JobExecutionException execution ? execution.Code
+				: exception is RobloxSharedBudgetDeferredException deferred ? deferred.ReasonCode : SafeCode(exception);
 			var retryable = exception is JobExecutionException expected ? expected.Retryable : exception is not (ArgumentException or JsonException);
 			TimeSpan retryDelay = TimeSpan.FromSeconds(Math.Min(300, Math.Pow(2, lease.AttemptCount) * 5));
-			if (exception is JobExecutionException { RetryNotBeforeUtc: { } retryAt })
+			if (retryNotBeforeUtc is { } retryAt)
 			{
 				TimeSpan providerDelay = retryAt - clock.GetUtcNow().UtcDateTime;
 				if (providerDelay > TimeSpan.FromDays(1))

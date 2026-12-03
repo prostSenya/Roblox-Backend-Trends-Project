@@ -7,6 +7,7 @@ using Roblox.Trends.Infrastructure.Persistence;
 using Roblox.Trends.Infrastructure.Sources;
 using Roblox.Trends.Application.Jobs;
 using Roblox.Trends.Application.Discovery;
+using Roblox.Trends.Application.Monitoring;
 using Roblox.Trends.Worker;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -19,15 +20,31 @@ if (string.IsNullOrWhiteSpace(connection))
 	return 1;
 }
 
-builder.Services.AddTrendsPersistence(connection);
+var workerSettings = WorkerSettings.Read(builder.Configuration);
+var universeScanOptions = UniverseScanSettings.Read(builder.Configuration, workerSettings);
+var candidateLimits = new CandidateMonitoringLimits(
+	builder.Configuration.GetValue<int?>("Worker:CandidateMonitoring:MaximumJobsPerTick") ?? 8,
+	builder.Configuration.GetValue<int?>("Worker:CandidateMonitoring:MaximumCandidatesPerTick") ?? 32);
+builder.Services.AddTrendsPersistence(connection, candidateLimits);
 builder.Services.AddTrendsAnalysis();
 builder.Services.AddTrendsGoogleDrive(builder.Configuration);
 builder.Services.AddTrendSources(builder.Configuration);
 builder.Services.AddScoped<CollectionJobHandler>();
+builder.Services.AddScoped<CatalogStatisticsJobHandler>();
+builder.Services.AddScoped<CatalogMetadataJobHandler>();
+builder.Services.AddScoped<UniverseScanJobHandler>();
+builder.Services.AddSingleton(universeScanOptions);
 builder.Services.AddScoped<ExternalCollectionJobHandler>();
 builder.Services.AddScoped<RobloxDiscoveryJobHandler>();
-var workerSettings = WorkerSettings.Read(builder.Configuration);
 builder.Services.AddSingleton(workerSettings);
+if (workerSettings.Role == "scheduler" && workerSettings.EnableUniverseScan)
+{
+	builder.Services.AddHostedService<UniverseScanPeriodicWorker>();
+}
+if (workerSettings.Role == "scheduler" && workerSettings.EnableCatalogStatistics)
+{
+	builder.Services.AddHostedService<CatalogStatisticsPeriodicWorker>();
+}
 if (workerSettings.Role is "collection" or "scheduler" or "cleanup" or "analysis" or "export")
 {
     builder.Services.AddSingleton<WorkerHeartbeatState>();

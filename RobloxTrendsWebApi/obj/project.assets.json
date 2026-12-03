@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net10.0": {
       "Microsoft.AspNetCore.OpenApi/10.0.10": {
@@ -639,46 +639,46 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\kuv99\\.nuget\\packages\\": {}
+    "C:\\Users\\Admin\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj",
+      "projectUniqueName": "E:\\Git\\Roblox-Backend-Trends-Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj",
       "projectName": "RobloxTrendsWebApi",
-      "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj",
-      "packagesPath": "C:\\Users\\kuv99\\.nuget\\packages\\",
-      "outputPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi\\obj\\",
+      "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\RobloxTrendsWebApi\\RobloxTrendsWebApi.csproj",
+      "packagesPath": "C:\\Users\\Admin\\.nuget\\packages\\",
+      "outputPath": "E:\\Git\\Roblox-Backend-Trends-Project\\RobloxTrendsWebApi\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\NuGet.Config",
-        "C:\\Users\\kuv99\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "E:\\Git\\Roblox-Backend-Trends-Project\\NuGet.Config",
+        "C:\\Users\\Admin\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
-        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
-              "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
+            "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj": {
+              "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Application\\Roblox.Trends.Application.csproj"
             },
-            "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj": {
-              "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj"
+            "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj": {
+              "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Analysis\\Roblox.Trends.Infrastructure.Analysis.csproj"
             },
-            "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj": {
-              "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj"
+            "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj": {
+              "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Cache\\Roblox.Trends.Infrastructure.Cache.csproj"
             },
-            "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj": {
-              "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj"
+            "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj": {
+              "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.GoogleDrive\\Roblox.Trends.Infrastructure.GoogleDrive.csproj"
             },
-            "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj": {
-              "projectPath": "D:\\Projects\\WEB\\Roblox Backend Trends Project\\RobloxTrendsWebApi\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj"
+            "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj": {
+              "projectPath": "E:\\Git\\Roblox-Backend-Trends-Project\\src\\Roblox.Trends.Infrastructure.Sources\\Roblox.Trends.Infrastructure.Sources.csproj"
             }
           }
         }
@@ -697,10 +697,11 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.300"
+      "SdkAnalysisLevel": "10.0.400"
     },
     "frameworks": {
       "net10.0": {
+        "framework": "net10.0",
         "targetAlias": "net10.0",
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": {
@@ -731,7 +732,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

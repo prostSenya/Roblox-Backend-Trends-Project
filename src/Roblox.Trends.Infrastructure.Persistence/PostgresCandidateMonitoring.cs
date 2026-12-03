@@ -13,12 +13,13 @@ namespace Roblox.Trends.Infrastructure.Persistence;
 /// Charts continues to own its legacy follow-up. Source-neutral work is serialized in PG.
 /// </summary>
 public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue queue, TimeProvider clock,
-    IObservationDeadlineStore deadlines)
+    IObservationDeadlineStore deadlines, CandidateMonitoringLimits? limits = null)
     : ICandidateMonitoringScheduler, ICandidateMonitoringReader
 {
     private const long SchedulerLockKey = 1800222026L;
     private const int HistoryDays = 15;
     private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web);
+    private readonly CandidateMonitoringLimits _limits = ValidatedLimits(limits);
 
     public async Task<CandidateMonitoringOutcome> RunOnceAsync(CancellationToken cancellationToken)
     {
@@ -34,11 +35,7 @@ public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue qu
         var due = new List<CandidateDue>();
         await using (var command = await PostgresCommands.CreateAsync(db, """
             WITH live_candidates AS (
-                SELECT universe_id
-                FROM discovery_origins
-                WHERE expires_at_utc > statement_timestamp()
-                    AND persisted_at_utc <= statement_timestamp()
-                GROUP BY universe_id
+                SELECT universe_id, scan_trial_active FROM universe_candidate_eligibility
             )
             SELECT c.universe_id,
                 EXISTS (
@@ -49,7 +46,7 @@ public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue qu
                             OR charts.last_up_seen_at_utc IS NOT NULL)
                 ) AS charts_owned,
                 s.mode, s.mode_since_utc,
-                s.next_due_at_utc
+                s.next_due_at_utc, c.scan_trial_active
             FROM live_candidates c
             LEFT JOIN LATERAL (
                 SELECT mode, mode_since_utc, next_due_at_utc
@@ -58,16 +55,18 @@ public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue qu
                 ORDER BY persisted_at_utc DESC, id DESC LIMIT 1
             ) s ON true
             WHERE s.next_due_at_utc IS NULL OR s.next_due_at_utc <= @now
+                OR (c.scan_trial_active IS TRUE AND s.mode = 'reserve')
             ORDER BY s.next_due_at_utc NULLS FIRST, c.universe_id
             LIMIT @limit
             """, cancellationToken, ("now", now),
-            ("limit", CandidateObservationPolicy.MaximumCandidatesPerSchedulerTick)))
+            ("limit", _limits.MaximumCandidatesPerTick)))
         await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
         {
             while (await reader.ReadAsync(cancellationToken))
                 due.Add(new CandidateDue(reader.GetInt64(0), reader.GetBoolean(1),
                     reader.IsDBNull(2) ? null : reader.GetString(2),
-                    reader.IsDBNull(3) ? null : reader.GetDateTime(3)));
+                    reader.IsDBNull(3) ? null : reader.GetDateTime(3),
+                    !reader.IsDBNull(5) && reader.GetBoolean(5)));
         }
 
         if (due.Count == 0)
@@ -111,7 +110,11 @@ public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue qu
             CandidateObservationDecision decision = CandidateObservationPolicy.Decide(
                 candidate.Mode, candidate.ModeSinceUtc, qualification, ccu, visits,
                 candidate.ChartsOwned, now);
-            if (!candidate.ChartsOwned && scheduled >= CandidateObservationPolicy.MaximumJobsPerSchedulerTick)
+            if (candidate.ScanTrialActive && candidate.ChartsOwned == false)
+            {
+                decision = new("active", "universe_scan_trial_kept_active", CandidateObservationPolicy.ActiveInterval);
+            }
+            if (!candidate.ChartsOwned && scheduled >= _limits.MaximumJobsPerTick)
             {
                 deferred++;
                 continue; // Not acknowledged: remains due for next tick.
@@ -153,21 +156,21 @@ public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue qu
         DateTime now = clock.GetUtcNow().UtcDateTime;
         await using var command = await PostgresCommands.CreateAsync(db, """
             WITH live AS (
-                SELECT DISTINCT universe_id FROM discovery_origins
-                WHERE expires_at_utc > statement_timestamp()
-                    AND persisted_at_utc <= statement_timestamp()
+                SELECT universe_id, scan_trial_active FROM universe_candidate_eligibility
             ), latest AS (
                 SELECT DISTINCT ON (universe_id) universe_id, mode, next_due_at_utc
                 FROM candidate_monitor_snapshots
                 WHERE expires_at_utc > statement_timestamp()
                 ORDER BY universe_id, persisted_at_utc DESC, id DESC
             )
-            SELECT COUNT(*)::int, COUNT(*) FILTER (WHERE latest.mode = 'active')::int,
-                COUNT(*) FILTER (WHERE latest.mode = 'reserve')::int,
-                COUNT(*) FILTER (WHERE latest.mode = 'probe')::int,
+            SELECT COUNT(*)::int, COUNT(*) FILTER (WHERE latest.mode = 'active' OR live.scan_trial_active IS TRUE)::int,
+                COUNT(*) FILTER (WHERE latest.mode = 'reserve' AND live.scan_trial_active IS NOT TRUE)::int,
+                COUNT(*) FILTER (WHERE latest.mode = 'probe' AND live.scan_trial_active IS NOT TRUE)::int,
                 COUNT(*) FILTER (WHERE latest.mode = 'charts')::int,
-                COUNT(*) FILTER (WHERE latest.next_due_at_utc IS NULL OR latest.next_due_at_utc <= @now)::int,
-                MIN(latest.next_due_at_utc)
+                COUNT(*) FILTER (WHERE latest.next_due_at_utc IS NULL OR latest.next_due_at_utc <= @now
+                    OR (live.scan_trial_active IS TRUE AND latest.mode = 'reserve'))::int,
+                MIN(CASE WHEN live.scan_trial_active IS TRUE AND latest.mode = 'reserve'
+                    THEN @now ELSE latest.next_due_at_utc END)
             FROM live LEFT JOIN latest ON live.universe_id = latest.universe_id
             """, cancellationToken, ("now", now));
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -180,7 +183,7 @@ public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue qu
         int due = reader.GetInt32(5);
         DateTime? next = reader.IsDBNull(6) ? null : reader.GetDateTime(6);
         return new(CandidateObservationPolicy.Version, now, eligible, active, reserve, probe, chartsOwned,
-            due, Math.Max(0, due - CandidateObservationPolicy.MaximumJobsPerSchedulerTick), next, enabled);
+            due, Math.Max(0, due - _limits.MaximumJobsPerTick), next, enabled);
     }
 
     /// <summary>
@@ -193,12 +196,7 @@ public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue qu
         DateTime now = clock.GetUtcNow().UtcDateTime;
         await using var command = await PostgresCommands.CreateAsync(db, """
             WITH live AS (
-                SELECT universe_id,
-                    BOOL_OR(source_id = 'roblox_charts' AND evidence_json->>'Kind' = 'genre') AS from_genre
-                FROM discovery_origins
-                WHERE expires_at_utc > statement_timestamp()
-                    AND persisted_at_utc <= statement_timestamp()
-                GROUP BY universe_id
+                SELECT universe_id, from_genre FROM universe_candidate_eligibility
             ), classified AS (
                 SELECT live.universe_id, live.from_genre,
                     (snap.persisted_at_utc >= @fresh_after
@@ -292,14 +290,48 @@ public sealed class PostgresCandidateMonitoring(TrendsDbContext db, IJobQueue qu
                 AND observed_at_utc <= @now
             """, cancellationToken, ("universe", universeId), ("now", now));
         DateTime? last = await observations.ExecuteScalarAsync(cancellationToken) is DateTime instant ? instant : null;
-        bool eligible = sources.Count > 0;
+        bool eligible;
+        bool campaignExcluded = false;
+        await using (var campaign = await PostgresCommands.CreateAsync(db, """
+            SELECT EXISTS (SELECT 1 FROM universe_candidate_eligibility WHERE universe_id = @universe),
+                status, CASE WHEN status IN ('probation','growing')
+                    AND first_observed_at_utc + INTERVAL '720 hours' <= statement_timestamp()
+                    THEN 'trial_expired_pending_evaluation' ELSE reason END AS reason
+            FROM (SELECT 1) singleton LEFT JOIN universe_scan_candidates ON universe_id = @universe
+                AND expires_at_utc > statement_timestamp()
+            """, cancellationToken, ("universe", universeId)))
+        await using (var reader = await campaign.ExecuteReaderAsync(cancellationToken))
+        {
+            await reader.ReadAsync(cancellationToken);
+            eligible = reader.GetBoolean(0);
+            if (reader.IsDBNull(1) == false && sources.Contains("roblox_universe_scan") == false)
+            {
+                sources.Add("roblox_universe_scan");
+                sources.Sort(StringComparer.Ordinal);
+            }
+            if (eligible == false && reader.IsDBNull(2) == false)
+            {
+                campaignExcluded = true;
+                reason = reader.GetString(2);
+                version = UniverseCandidatePolicy.Version;
+            }
+        }
         return new(universeId, now, eligible, sources, eligible ? mode : null,
-            eligible ? reason : null, eligible ? status : null, eligible ? version : null,
+            eligible || campaignExcluded ? reason : null, eligible ? status : null,
+            eligible || campaignExcluded ? version : null,
             eligible ? since : null, eligible ? due : null, last, enabled);
+    }
+
+    private static CandidateMonitoringLimits ValidatedLimits(CandidateMonitoringLimits? limits)
+    {
+        CandidateMonitoringLimits configured = limits ?? CandidateMonitoringLimits.Default;
+        configured.Validate();
+        return configured;
     }
 
     private static DateTime DaySlot(DateTime instant) => DateTime.SpecifyKind(instant.Date, DateTimeKind.Utc);
     private static DateTime SixHourSlot(DateTime instant) => DaySlot(instant).AddHours(instant.Hour / 6 * 6);
     private static Guid StableId(string value) => new(SHA256.HashData(Encoding.UTF8.GetBytes(value)).AsSpan(0, 16));
-    private sealed record CandidateDue(long UniverseId, bool ChartsOwned, string? Mode, DateTime? ModeSinceUtc);
+    private sealed record CandidateDue(long UniverseId, bool ChartsOwned, string? Mode, DateTime? ModeSinceUtc,
+        bool ScanTrialActive);
 }

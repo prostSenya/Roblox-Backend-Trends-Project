@@ -27,7 +27,7 @@ internal static class RobloxDiscoveryCatalogEndpoints
     {
         var filter = new DiscoveryBrowseFilter(source ?? "all", minCcu, qualification ?? "all",
             sortBy ?? "last_seen", page ?? 1, pageSize ?? 25, search, genre, mode);
-        if (filter.Source is not ("all" or "roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer")
+        if (filter.Source is not ("all" or "roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer" or "roblox_universe_scan")
             || filter.Qualification is not ("all" or "rising" or "not_rising" or "undetermined")
             || filter.SortBy is not ("last_seen" or "first_seen" or "universe_id" or "latest_ccu" or "ccu_growth" or "visits_rate")
             || filter.Page is < 1 or > 10000 || filter.PageSize is < 1 or > 100

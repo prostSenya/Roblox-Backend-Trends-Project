@@ -51,7 +51,9 @@ builder.Services.AddSingleton(MonitoringExpectedWorkersConfiguration.Read(builde
 var connection = builder.Configuration.GetConnectionString("Trends");
 if (string.IsNullOrWhiteSpace(connection) == false)
 {
-	builder.Services.AddTrendsPersistence(connection);
+	builder.Services.AddTrendsPersistence(connection, new CandidateMonitoringLimits(
+        builder.Configuration.GetValue("Worker:CandidateMonitoring:MaximumJobsPerTick", 8),
+        builder.Configuration.GetValue("Worker:CandidateMonitoring:MaximumCandidatesPerTick", 32)));
 	builder.Services.AddTrendsSearchImports();
 	builder.Services.AddScoped<IRobloxDiscoveryJobs, RobloxDiscoveryJobs>();
 	builder.Services.AddTrendsAnalysis();

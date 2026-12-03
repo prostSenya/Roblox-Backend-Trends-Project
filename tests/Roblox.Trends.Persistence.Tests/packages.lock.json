@@ -501,6 +501,12 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
+      "analyticsresearchexport": {
+        "type": "Project",
+        "dependencies": {
+          "Roblox.Trends.Infrastructure.Persistence": "[1.0.0, )"
+        }
+      },
       "roblox.trends.adapters.googletrends": {
         "type": "Project",
         "dependencies": {
@@ -534,7 +540,7 @@
       "roblox.trends.application": {
         "type": "Project",
         "dependencies": {
-          "Roblox.Trends.Contracts": "[1.0.0, )",
+          "Roblox.Trends.Contracts": "[1.1.0, )",
           "Roblox.Trends.Domain": "[1.0.0, )"
         }
       },

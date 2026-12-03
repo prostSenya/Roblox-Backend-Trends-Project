@@ -17,9 +17,13 @@ namespace Roblox.Trends.Infrastructure.Persistence;
 
 public static class PersistenceRegistration
 {
-	public static IServiceCollection AddTrendsPersistence(this IServiceCollection services, string connectionString)
+	public static IServiceCollection AddTrendsPersistence(this IServiceCollection services, string connectionString,
+        CandidateMonitoringLimits? limits = null)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+        CandidateMonitoringLimits configuredLimits = limits ?? CandidateMonitoringLimits.Default;
+        configuredLimits.Validate();
+        services.AddSingleton(configuredLimits);
 		services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton(MonitoringExpectedWorkersPolicy.Empty);
 		services.AddDbContext<TrendsDbContext>(options => options.UseNpgsql(connectionString));
@@ -40,6 +44,10 @@ public static class PersistenceRegistration
 		services.AddScoped<ISchedulerControlStore, PostgresSchedulerControl>();
 		services.AddScoped<PostgresChartsMonitoring>();
         services.AddScoped<PostgresCandidateMonitoring>();
+        services.AddScoped<ICatalogStatisticsScheduler, PostgresCatalogStatisticsScheduler>();
+		services.AddScoped<IUniverseCandidateRegistry, PostgresUniverseCandidateRegistry>();
+		services.AddScoped<IUniverseScanScheduler, PostgresUniverseScanScheduler>();
+		services.AddScoped<IUniverseScanStore, PostgresUniverseScanStore>();
         services.AddScoped<ICandidateMonitoringScheduler>(provider => provider.GetRequiredService<PostgresCandidateMonitoring>());
         services.AddScoped<ICandidateMonitoringReader>(provider => provider.GetRequiredService<PostgresCandidateMonitoring>());
 		services.AddScoped<IGameGrowthReader, PostgresGameGrowthReader>();
@@ -53,6 +61,7 @@ public static class PersistenceRegistration
 		services.AddScoped<IChartsMonitoringReader>(provider => provider.GetRequiredService<PostgresChartsMonitoring>());
 		services.AddScoped<IRobloxDiscoveryRunStore, PostgresRobloxDiscoveryRunStore>();
 		services.AddScoped<IDiscoveryCatalog, PostgresDiscoveryCatalog>();
+        services.AddScoped<IDiscoveryBootstrapCatalogCounter, PostgresDiscoveryBootstrapCatalogCounter>();
 		services.AddScoped<IDiscoveryCatalogOverlapReader, PostgresDiscoveryCatalogOverlapReader>();
 		services.AddScoped<IDiscoveryCatalogBrowser, PostgresDiscoveryCatalogBrowser>();
 		services.AddScoped<IDiscoveryWorkQueue, PostgresDiscoveryWorkQueue>();
@@ -64,6 +73,7 @@ public static class PersistenceRegistration
 		services.AddScoped<IJobReader, PostgresJobReader>();
 		services.AddScoped<ISnapshotStore, PostgresSnapshotStore>();
 		services.AddScoped<IObservationStore, PostgresObservationStore>();
+        services.AddScoped<IGameMetadataFreshnessReader, PostgresGameMetadataFreshnessReader>();
 		services.AddScoped<IExternalCollectionStore, PostgresExternalCollectionStore>();
 		services.AddScoped<IExternalObservationReader, PostgresExternalObservationReader>();
 		services.AddScoped<IRetentionCleanup, PostgresRetentionCleanup>();

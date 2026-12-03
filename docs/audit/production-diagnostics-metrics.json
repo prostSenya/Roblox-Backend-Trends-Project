@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "task": 115,
+  "freshVpsStatus": "awaiting_authorized_access",
+  "freshVpsSnapshots": [],
+  "historicalVpsSnapshots": [
+    {
+      "evidenceRoot": "artifacts/verification/task113",
+      "databaseObservedAtUtc": "2026-11-30T11:51:04.695295+05:00",
+      "databaseBytes": 25577256639,
+      "relationEstimates": [
+        {
+          "relname": "classifications",
+          "n_live_tup": 0,
+          "n_dead_tup": 0,
+          "table_bytes": 8192,
+          "index_bytes": 32768,
+          "last_autovacuum": null,
+          "last_autoanalyze": null
+        },
+        {
+          "relname": "game_observations",
+          "n_live_tup": 11996778,
+          "n_dead_tup": 0,
+          "table_bytes": 12507250688,
+          "index_bytes": 3558039552,
+          "last_autovacuum": "2026-11-30T10:04:26.933112+05:00",
+          "last_autoanalyze": "2026-11-30T05:42:32.138219+05:00"
+        },
+        {
+          "relname": "games",
+          "n_live_tup": 3307,
+          "n_dead_tup": 119,
+          "table_bytes": 4374528,
+          "index_bytes": 606208,
+          "last_autovacuum": "2026-11-30T09:15:35.442087+05:00",
+          "last_autoanalyze": "2026-11-30T06:01:17.936796+05:00"
+        },
+        {
+          "relname": "jobs",
+          "n_live_tup": 415010,
+          "n_dead_tup": 11004,
+          "table_bytes": 185450496,
+          "index_bytes": 146620416,
+          "last_autovacuum": "2026-11-30T04:24:51.033471+05:00",
+          "last_autoanalyze": "2026-11-29T18:51:34.34596+05:00"
+        },
+        {
+          "relname": "discovery_candidates",
+          "n_live_tup": 3317,
+          "n_dead_tup": 0,
+          "table_bytes": 221184,
+          "index_bytes": 155648,
+          "last_autovacuum": null,
+          "last_autoanalyze": "2026-11-25T05:04:19.047498+05:00"
+        },
+        {
+          "relname": "discovery_origins",
+          "n_live_tup": 31934,
+          "n_dead_tup": 11,
+          "table_bytes": 36716544,
+          "index_bytes": 6946816,
+          "last_autovacuum": "2026-11-22T05:07:02.588196+05:00",
+          "last_autoanalyze": "2026-11-27T10:46:08.645448+05:00"
+        },
+        {
+          "relname": "roblox_chart_tracking_snapshots",
+          "n_live_tup": 1382825,
+          "n_dead_tup": 0,
+          "table_bytes": 124854272,
+          "index_bytes": 186605568,
+          "last_autovacuum": "2026-11-29T01:35:48.734663+05:00",
+          "last_autoanalyze": "2026-11-29T19:27:32.634861+05:00"
+        },
+        {
+          "relname": "candidate_monitor_snapshots",
+          "n_live_tup": 419453,
+          "n_dead_tup": 0,
+          "table_bytes": 76382208,
+          "index_bytes": 45801472,
+          "last_autovacuum": "2026-11-25T23:04:42.037486+05:00",
+          "last_autoanalyze": "2026-11-26T12:11:39.04064+05:00"
+        },
+        {
+          "relname": "universe_scan_candidates",
+          "n_live_tup": 0,
+          "n_dead_tup": 0,
+          "table_bytes": 0,
+          "index_bytes": 24576,
+          "last_autovacuum": null,
+          "last_autoanalyze": null
+        }
+      ],
+      "queueObservedAtUtc": "2026-11-30T12:10:17.738462+05:00",
+      "queueScope": "retained queued/running/failed jobs; completed history excluded",
+      "queueItems": [
+        {
+          "job_type": "roblox_discovery",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 3,
+          "oldest_available_at_utc": "2026-11-28T22:54:31.836155+05:00"
+        },
+        {
+          "job_type": "catalog_statistics",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 17,
+          "oldest_available_at_utc": "2026-11-30T12:05:45.247122+05:00"
+        },
+        {
+          "job_type": "catalog_statistics",
+          "source_id": "roblox",
+          "phase": "failed",
+          "jobs": 9547,
+          "oldest_available_at_utc": "2026-10-23T16:43:43.891028+05:00"
+        },
+        {
+          "job_type": "collection",
+          "source_id": "roblox",
+          "phase": "failed",
+          "jobs": 12515,
+          "oldest_available_at_utc": "2026-10-23T16:43:44.391146+05:00"
+        },
+        {
+          "job_type": "discovery_search",
+          "source_id": "roblox_search",
+          "phase": "queued",
+          "jobs": 21,
+          "oldest_available_at_utc": "2026-10-23T16:23:49.096022+05:00"
+        },
+        {
+          "job_type": "discovery_developer",
+          "source_id": "roblox_developer",
+          "phase": "failed",
+          "jobs": 1,
+          "oldest_available_at_utc": "2026-10-27T05:05:09.506157+05:00"
+        },
+        {
+          "job_type": "discovery_recommendations",
+          "source_id": "roblox_recommendations",
+          "phase": "failed",
+          "jobs": 4,
+          "oldest_available_at_utc": "2026-10-26T17:12:13.747138+05:00"
+        },
+        {
+          "job_type": "roblox_genre_discovery",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 3,
+          "oldest_available_at_utc": "2026-11-28T22:57:18.808847+05:00"
+        },
+        {
+          "job_type": "collection",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 12424,
+          "oldest_available_at_utc": "2026-11-28T22:24:23.875991+05:00"
+        }
+      ],
+      "catalogUniverseIds": 3309,
+      "retainedDiscoveryOriginsUniverseIds": 3267,
+      "genreMissingUniverseIds": 1962,
+      "comparableObservations": 6121630,
+      "gamesWithComparableCcu": 3219,
+      "activeMode": 2544,
+      "chartsMode": 765
+    },
+    {
+      "evidenceRoot": "artifacts/verification/task113-refresh-20261201",
+      "databaseObservedAtUtc": "2026-12-01T15:08:56.259964+05:00",
+      "databaseBytes": 31037658815,
+      "relationEstimates": [
+        {
+          "relname": "classifications",
+          "n_live_tup": 0,
+          "n_dead_tup": 0,
+          "table_bytes": 8192,
+          "index_bytes": 32768,
+          "last_autovacuum": null,
+          "last_autoanalyze": null
+        },
+        {
+          "relname": "game_observations",
+          "n_live_tup": 14697058,
+          "n_dead_tup": 0,
+          "table_bytes": 15342395392,
+          "index_bytes": 4345348096,
+          "last_autovacuum": "2026-12-01T13:16:23.134559+05:00",
+          "last_autoanalyze": "2026-12-01T08:10:59.146268+05:00"
+        },
+        {
+          "relname": "games",
+          "n_live_tup": 3307,
+          "n_dead_tup": 50,
+          "table_bytes": 4407296,
+          "index_bytes": 606208,
+          "last_autovacuum": "2026-12-01T13:51:09.041858+05:00",
+          "last_autoanalyze": "2026-12-01T15:01:16.43911+05:00"
+        },
+        {
+          "relname": "jobs",
+          "n_live_tup": 537536,
+          "n_dead_tup": 49402,
+          "table_bytes": 214081536,
+          "index_bytes": 148733952,
+          "last_autovacuum": "2026-11-30T04:24:51.033471+05:00",
+          "last_autoanalyze": "2026-12-01T10:56:02.641221+05:00"
+        },
+        {
+          "relname": "discovery_candidates",
+          "n_live_tup": 3317,
+          "n_dead_tup": 0,
+          "table_bytes": 221184,
+          "index_bytes": 155648,
+          "last_autovacuum": null,
+          "last_autoanalyze": "2026-11-25T05:04:19.047498+05:00"
+        },
+        {
+          "relname": "discovery_origins",
+          "n_live_tup": 31934,
+          "n_dead_tup": 11,
+          "table_bytes": 36716544,
+          "index_bytes": 6946816,
+          "last_autovacuum": "2026-11-22T05:07:02.588196+05:00",
+          "last_autoanalyze": "2026-11-27T10:46:08.645448+05:00"
+        },
+        {
+          "relname": "roblox_chart_tracking_snapshots",
+          "n_live_tup": 1562818,
+          "n_dead_tup": 0,
+          "table_bytes": 140673024,
+          "index_bytes": 211820544,
+          "last_autovacuum": "2026-11-30T12:44:56.963604+05:00",
+          "last_autoanalyze": "2026-12-01T12:39:04.732769+05:00"
+        },
+        {
+          "relname": "candidate_monitor_snapshots",
+          "n_live_tup": 419453,
+          "n_dead_tup": 0,
+          "table_bytes": 76382208,
+          "index_bytes": 45801472,
+          "last_autovacuum": "2026-11-25T23:04:42.037486+05:00",
+          "last_autoanalyze": "2026-11-26T12:11:39.04064+05:00"
+        },
+        {
+          "relname": "universe_scan_candidates",
+          "n_live_tup": 0,
+          "n_dead_tup": 0,
+          "table_bytes": 0,
+          "index_bytes": 24576,
+          "last_autovacuum": null,
+          "last_autoanalyze": null
+        }
+      ],
+      "queueObservedAtUtc": "2026-12-01T15:10:00.23852+05:00",
+      "queueScope": "retained queued/running/failed jobs; completed history excluded",
+      "queueItems": [
+        {
+          "job_type": "catalog_statistics",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 12,
+          "oldest_available_at_utc": "2026-12-01T15:05:37.737183+05:00"
+        },
+        {
+          "job_type": "collection",
+          "source_id": "roblox",
+          "phase": "failed",
+          "jobs": 12556,
+          "oldest_available_at_utc": "2026-10-23T16:43:44.391146+05:00"
+        },
+        {
+          "job_type": "discovery_developer",
+          "source_id": "roblox_developer",
+          "phase": "failed",
+          "jobs": 1,
+          "oldest_available_at_utc": "2026-10-27T05:05:09.506157+05:00"
+        },
+        {
+          "job_type": "roblox_genre_discovery",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 4,
+          "oldest_available_at_utc": "2026-11-28T22:57:18.808847+05:00"
+        },
+        {
+          "job_type": "roblox_discovery",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 4,
+          "oldest_available_at_utc": "2026-11-28T22:54:31.836155+05:00"
+        },
+        {
+          "job_type": "catalog_statistics",
+          "source_id": "roblox",
+          "phase": "failed",
+          "jobs": 9872,
+          "oldest_available_at_utc": "2026-10-23T16:43:43.891028+05:00"
+        },
+        {
+          "job_type": "discovery_search",
+          "source_id": "roblox_search",
+          "phase": "queued",
+          "jobs": 21,
+          "oldest_available_at_utc": "2026-10-23T16:23:49.096022+05:00"
+        },
+        {
+          "job_type": "discovery_recommendations",
+          "source_id": "roblox_recommendations",
+          "phase": "failed",
+          "jobs": 4,
+          "oldest_available_at_utc": "2026-10-26T17:12:13.747138+05:00"
+        },
+        {
+          "job_type": "collection",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 14899,
+          "oldest_available_at_utc": "2026-11-28T22:30:06.233257+05:00"
+        },
+        {
+          "job_type": "catalog_statistics",
+          "source_id": "roblox",
+          "phase": "running",
+          "jobs": 1,
+          "oldest_available_at_utc": "2026-12-01T15:05:37.734552+05:00"
+        }
+      ],
+      "catalogUniverseIds": 3309,
+      "retainedDiscoveryOriginsUniverseIds": 3267,
+      "genreMissingUniverseIds": 1962,
+      "comparableObservations": 7903126,
+      "gamesWithComparableCcu": 3219,
+      "activeMode": 2544,
+      "chartsMode": 765
+    },
+    {
+      "evidenceRoot": "artifacts/verification/task113-refresh-20261202",
+      "databaseObservedAtUtc": "2026-12-02T21:03:23.116332+05:00",
+      "databaseBytes": 36882126527,
+      "relationEstimates": [
+        {
+          "relname": "classifications",
+          "n_live_tup": 0,
+          "n_dead_tup": 0,
+          "table_bytes": 8192,
+          "index_bytes": 32768,
+          "last_autovacuum": null,
+          "last_autoanalyze": null
+        },
+        {
+          "relname": "game_observations",
+          "n_live_tup": 17549993,
+          "n_dead_tup": 0,
+          "table_bytes": 18372624384,
+          "index_bytes": 5201870848,
+          "last_autovacuum": "2026-12-02T18:43:39.934143+05:00",
+          "last_autoanalyze": "2026-12-02T17:51:45.145191+05:00"
+        },
+        {
+          "relname": "games",
+          "n_live_tup": 3307,
+          "n_dead_tup": 409,
+          "table_bytes": 4407296,
+          "index_bytes": 606208,
+          "last_autovacuum": "2026-12-01T13:51:09.041858+05:00",
+          "last_autoanalyze": "2026-12-02T16:46:43.539674+05:00"
+        },
+        {
+          "relname": "jobs",
+          "n_live_tup": 561091,
+          "n_dead_tup": 89343,
+          "table_bytes": 253820928,
+          "index_bytes": 153362432,
+          "last_autovacuum": "2026-11-30T04:24:51.033471+05:00",
+          "last_autoanalyze": "2026-12-02T10:55:26.545837+05:00"
+        },
+        {
+          "relname": "discovery_candidates",
+          "n_live_tup": 3317,
+          "n_dead_tup": 0,
+          "table_bytes": 221184,
+          "index_bytes": 155648,
+          "last_autovacuum": null,
+          "last_autoanalyze": "2026-11-25T05:04:19.047498+05:00"
+        },
+        {
+          "relname": "discovery_origins",
+          "n_live_tup": 31934,
+          "n_dead_tup": 11,
+          "table_bytes": 36716544,
+          "index_bytes": 6946816,
+          "last_autovacuum": "2026-11-22T05:07:02.588196+05:00",
+          "last_autoanalyze": "2026-11-27T10:46:08.645448+05:00"
+        },
+        {
+          "relname": "roblox_chart_tracking_snapshots",
+          "n_live_tup": 1741051,
+          "n_dead_tup": 0,
+          "table_bytes": 156073984,
+          "index_bytes": 235757568,
+          "last_autovacuum": "2026-12-02T13:46:31.83469+05:00",
+          "last_autoanalyze": "2026-12-02T16:48:40.237559+05:00"
+        },
+        {
+          "relname": "candidate_monitor_snapshots",
+          "n_live_tup": 419453,
+          "n_dead_tup": 0,
+          "table_bytes": 76382208,
+          "index_bytes": 45801472,
+          "last_autovacuum": "2026-11-25T23:04:42.037486+05:00",
+          "last_autoanalyze": "2026-11-26T12:11:39.04064+05:00"
+        },
+        {
+          "relname": "universe_scan_candidates",
+          "n_live_tup": 0,
+          "n_dead_tup": 0,
+          "table_bytes": 0,
+          "index_bytes": 24576,
+          "last_autovacuum": null,
+          "last_autoanalyze": null
+        }
+      ],
+      "queueObservedAtUtc": "2026-12-02T21:03:33.735859+05:00",
+      "queueScope": "retained queued/running/failed jobs; completed history excluded",
+      "queueItems": [
+        {
+          "job_type": "catalog_statistics",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 31,
+          "oldest_available_at_utc": "2026-12-02T21:01:01.144736+05:00"
+        },
+        {
+          "job_type": "collection",
+          "source_id": "roblox",
+          "phase": "failed",
+          "jobs": 12562,
+          "oldest_available_at_utc": "2026-10-23T16:43:44.391146+05:00"
+        },
+        {
+          "job_type": "discovery_developer",
+          "source_id": "roblox_developer",
+          "phase": "failed",
+          "jobs": 1,
+          "oldest_available_at_utc": "2026-10-27T05:05:09.506157+05:00"
+        },
+        {
+          "job_type": "roblox_genre_discovery",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 5,
+          "oldest_available_at_utc": "2026-11-28T22:57:18.808847+05:00"
+        },
+        {
+          "job_type": "roblox_discovery",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 5,
+          "oldest_available_at_utc": "2026-11-28T22:54:31.836155+05:00"
+        },
+        {
+          "job_type": "catalog_statistics",
+          "source_id": "roblox",
+          "phase": "failed",
+          "jobs": 10243,
+          "oldest_available_at_utc": "2026-10-23T16:43:43.891028+05:00"
+        },
+        {
+          "job_type": "discovery_search",
+          "source_id": "roblox_search",
+          "phase": "queued",
+          "jobs": 21,
+          "oldest_available_at_utc": "2026-10-23T16:23:49.096022+05:00"
+        },
+        {
+          "job_type": "discovery_recommendations",
+          "source_id": "roblox_recommendations",
+          "phase": "failed",
+          "jobs": 4,
+          "oldest_available_at_utc": "2026-10-26T17:12:13.747138+05:00"
+        },
+        {
+          "job_type": "collection",
+          "source_id": "roblox",
+          "phase": "queued",
+          "jobs": 18473,
+          "oldest_available_at_utc": "2026-11-28T22:33:17.229426+05:00"
+        }
+      ],
+      "catalogUniverseIds": 3309,
+      "retainedDiscoveryOriginsUniverseIds": 3267,
+      "genreMissingUniverseIds": 1962,
+      "comparableObservations": 9813336,
+      "gamesWithComparableCcu": 3219,
+      "activeMode": 2544,
+      "chartsMode": 765
+    }
+  ],
+  "historicalQualification": {
+    "staleUniverseIds": 3309,
+    "lastPersistedAtUtc": "2026-11-28T18:32:31.478835Z",
+    "discoveryCohortPersistedOnNovember28": 3267,
+    "metadataOnlyCohortWithOctoberSnapshots": 42,
+    "productionWriterStopCause": null
+  },
+  "unmeasuredFreshVps": {
+    "filesystemAndInodes": null,
+    "wal": null,
+    "runtimeResourcesAndCgroups": null,
+    "activeReleaseAndEffectiveWorkerFlags": null,
+    "permitShareBySubsystem": null,
+    "queueGrossFlows": null,
+    "discoveryAttributionFunnel": null,
+    "cleanupRate": null,
+    "clockContention": null,
+    "unchangedSnapshotRate": null
+  },
+  "localVerification": {
+    "q07PostgresTestsPassed": 3,
+    "q07RegressionReproduced": true,
+    "collectorSqlProbesPassed": 22
+  },
+  "adaptiveReplay": {
+    "games": 3309,
+    "referenceEpisodes": 4572,
+    "ccuPoints": 4906668,
+    "minimumCoverage": 0.85,
+    "kind": "offline_ccu_surrogate",
+    "profiles": [
+      {
+        "cadenceMinutes": 15,
+        "within15Minutes": 4374,
+        "pairedMeanCcuMAE": 8.73,
+        "carryMinutes": 15
+      },
+      {
+        "cadenceMinutes": 30,
+        "within15Minutes": 3550,
+        "pairedMeanCcuMAE": 25.51,
+        "carryMinutes": 60
+      },
+      {
+        "cadenceMinutes": 120,
+        "within15Minutes": 364,
+        "pairedMeanCcuMAE": 114.01,
+        "carryMinutes": 240
+      }
+    ]
+  }
+}

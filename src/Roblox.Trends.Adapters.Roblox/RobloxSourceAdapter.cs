@@ -1,13 +1,14 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using Roblox.Trends.Application.Discovery;
 using Roblox.Trends.Application.Sources;
 using Roblox.Trends.Contracts;
 
 namespace Roblox.Trends.Adapters.Roblox;
 
 /// <summary>Reads current public game details. It does not supply historical or regional measurements.</summary>
-public sealed class RobloxSourceAdapter : ITrendSourceAdapter
+public sealed class RobloxSourceAdapter : ITrendSourceAdapter, IUniverseScanSource
 {
 	private const int MaximumEntityIds = 100;
 	private const int BatchSize = 50;
@@ -29,6 +30,31 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 	}
 
 	public string SourceId => "roblox";
+
+	public async Task<UniverseScanBatch> ReadAsync(IReadOnlyList<long> universeIds, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(universeIds);
+		if (universeIds.Count is < 1 or > UniverseScanJobPayload.MaximumBatchSize
+			|| universeIds.Any(id => id <= 0) || universeIds.Distinct().Count() != universeIds.Count)
+		{
+			throw new ArgumentException("A scan requires up to 50 distinct positive Universe IDs.", nameof(universeIds));
+		}
+		GameBatch batch = await ReadGamesAsync(universeIds.ToArray(), cancellationToken, forScanning: true);
+		var observations = new List<ObservationDto>();
+		foreach (GameData game in batch.Games)
+		{
+			AddObservation(game, "visits", "visits", game.Visits, "count", "cumulative", observations);
+			AddObservation(game, "ccu", "playing", game.Playing, "concurrent_players", "gauge", observations);
+			AddObservation(game, "favorites", "favoritedCount", game.Favorites, "count", "gauge", observations);
+		}
+		SourceEntity[] entities = batch.Games.Select(game => new SourceEntity(
+			game.Id.ToString(CultureInfo.InvariantCulture), "game", game.Name,
+			game.RootPlaceId is null ? null : $"https://www.roblox.com/games/{game.RootPlaceId.Value.ToString(CultureInfo.InvariantCulture)}",
+			game.DeveloperName, game.RootPlaceId, game.CreatedAtUtc, game.UpdatedAtUtc,
+			MetadataObservedAtUtc: game.ObservedAtUtc, MetadataProvenance: "roblox-games-v1", Description: game.Description,
+			CreatorId: game.CreatorId, CreatorType: game.CreatorType, MetadataQuality: "observed")).ToArray();
+		return new(batch.Availability, entities, observations, batch.ReasonCode, batch.RetryNotBeforeUtc);
+	}
 
 	public async Task<SourceBatch<SourceEntity>> DiscoverAsync(DiscoveryRequest request, CancellationToken cancellationToken)
 	{
@@ -92,7 +118,7 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 		return new(batch.Availability, observations, null, reasonCode) { RetryNotBeforeUtc = batch.RetryNotBeforeUtc };
 	}
 
-	private async Task<GameBatch> ReadGamesAsync(long[] ids, CancellationToken cancellationToken)
+	private async Task<GameBatch> ReadGamesAsync(long[] ids, CancellationToken cancellationToken, bool forScanning = false)
 	{
 		using var timeout = new CancellationTokenSource(s_operationTimeout, _timeProvider);
 		using var operation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
@@ -103,7 +129,7 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 			{
 				string query = string.Join(",", chunk.Select(id => id.ToString(CultureInfo.InvariantCulture)));
 				var endpoint = new Uri($"https://games.roblox.com/v1/games?universeIds={query}");
-				GameBatch batch = await ReadBatchAsync(endpoint, chunk.ToHashSet(), operation.Token);
+				GameBatch batch = await ReadBatchAsync(endpoint, chunk.ToHashSet(), operation.Token, forScanning);
 				if (batch.Availability != SourceAvailability.Available)
 				{
 					return new(batch.Availability, [], batch.ReasonCode, batch.RetryNotBeforeUtc);
@@ -132,7 +158,8 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
         }
 	}
 
-	private async Task<GameBatch> ReadBatchAsync(Uri endpoint, HashSet<long> requestedIds, CancellationToken cancellationToken)
+	private async Task<GameBatch> ReadBatchAsync(Uri endpoint, HashSet<long> requestedIds, CancellationToken cancellationToken,
+		bool forScanning = false)
 	{
 		for (int attempt = 0; attempt < MaximumAttempts; attempt++)
 		{
@@ -180,11 +207,23 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 			var seenIds = new HashSet<long>();
 			foreach (JsonElement item in items.EnumerateArray())
 			{
+				// Restricted universes can be returned as an id=0 placeholder. Keep them unknown,
+				// eligible for a later bounded recheck, without manufacturing metadata or zeroes.
+				if (forScanning && item.ValueKind == JsonValueKind.Object
+					&& item.TryGetProperty("isContentRestricted", out JsonElement unavailable)
+					&& unavailable.ValueKind == JsonValueKind.True)
+				{
+					continue;
+				}
 				if (item.ValueKind != JsonValueKind.Object || TryGetPositiveId(item, "id", out long id) == false ||
 					requestedIds.Contains(id) == false || seenIds.Add(id) == false ||
 					item.TryGetProperty("isContentRestricted", out JsonElement restricted) && restricted.ValueKind == JsonValueKind.True ||
 					GetString(item, "name") is not { Length: > 0 } name || string.IsNullOrWhiteSpace(name))
 				{
+					if (forScanning)
+					{
+						return new(SourceAvailability.Unavailable, [], "invalid_source_response");
+					}
 					continue;
 				}
 
@@ -206,7 +245,7 @@ public sealed class RobloxSourceAdapter : ITrendSourceAdapter
 					creatorId, creatorType));
 			}
 
-			return games.Count == 0 && items.GetArrayLength() > 0
+			return !forScanning && games.Count == 0 && items.GetArrayLength() > 0
 				? new(SourceAvailability.Unavailable, [], "invalid_source_response")
 				: new(SourceAvailability.Available, games, null);
 		}

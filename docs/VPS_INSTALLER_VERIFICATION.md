@@ -1,5 +1,9 @@
 # Готовая серверная поставка — проверка 2026-10-22
 
+## Актуальный handoff после сообщения об отсутствующем descriptor
+
+Пользователь запустил launcher до наличия `artifacts/VPS-READY.json`; guard остановил его до SSH. Теперь descriptor атомарно опубликован для реально присутствующего [архива](../artifacts/server-linux-x64-20261022-125657-006.tar.gz), SHA256 `65b482c90890165c02fdeccf85729b40015905b655bd70503ac2516b5567191d`,103288689 bytes. Текущий `Verify-LinuxServerPackage.py --repository . --runtime-version 10.0.13` подтвердил717files/runtime13/Contracts1.1.0/SQL23/repositoryInputsVerified=true. Настоящий launcher `-CheckOnly` в Windows PowerShell5 PASS, VPS connections0. Пользователь может повторить Deploy-Server.cmd. Указанные ниже прежние artifact names/hashes — исторический checkpoint, они не определяют текущий выбор launcher; актуален только фактически проверенный VPS-READY.json.
+
 ## Результат
 
 Локальная [TASK 90](../Tasks/TASK_90_SIMPLE_VPS_INSTALLER.md) выполнена. `git pull --ff-only origin main` вернул `Already up to date`; открытых PR в репозитории нет, пользователь подтвердил продолжение этой задачи. Реальный rollout остаётся в [87](../Tasks/TASK_87_SERVER_PROFILE_READINESS.md).
@@ -37,6 +41,8 @@ Verifier читает архив без извлечения и проверяе
 
 Цель — подготовленный Ubuntu 24.04/x64, API `https://168.113.171.225:8443`. Установщик создаёт новую собственную PostgreSQL, секреты/конфигурацию и systemd units, получает production IP certificate и проверяет trusted HTTPS/auth/paused controls. Прежняя локальная история не переносится. Существующая пользовательская БД не изменяется, Drive/YouTube и новые source/capture opt-ins выключены.
 
-После успешной установки URL и личный bearer берутся на VPS из `/root/roblox-trends-access/researcher-1.json` и вводятся в существующий remote profile клиента; второму исследователю предназначен отдельный файл. Секретные файлы/токены не отправляются в чат и репозиторий.
+После успешной установки URL и личный bearer находятся на VPS в `/root/roblox-trends-access/researcher-1.json`; второму исследователю предназначен отдельный файл. Секретные файлы/токены не отправляются в чат и репозиторий. Важно: read-only аудит соседнего WinForms main/ac1b665 показал отсутствие bearer auth в этом checkout, поэтому обещание готового remote profile здесь неприменимо. Требуется актуальный выпуск с auth либо отдельная frontend реализация.
 
-Реальный production CA, полная orchestration на VPS/systemd/UFW, renewal/handoff, remote client, второй client IP и эксплуатационные backup/log/Redis gates остаются приёмкой 87. Выполненные локальные проверки подтверждают готовность пакета к передаче; сервер в этом продолжении не изменялся.
+Windows external проверка агентом после rollout: обычный Invoke-WebRequest к `https://168.113.171.225:8443/health/live` вернул HTTP200/healthy с включённой проверкой TLS. Это подтверждает внешний HTTPS доступ; authenticated client сценарии ещё не проверены.
+
+Checkpoint оператора 2026-10-22: пользователь передал успешный вывод всех 6 этапов реальной VPS установки. Production IP certificate получен (истекает 2026-10-29); simulated renewal с deploy-hook PASS; installer подтвердил trusted HTTPS, PostgreSQL readiness, authentication/capabilities/identity, API/worker services после настройки systemd/UFW. Первое интерактивное чтение email Certbot завершилось UnicodeDecodeError; регистрация account через non-interactive CLI и повторный запуск того же распакованного пакета успешно продолжили установку без повторного SCP. Реальные файлы credentials не получались агентом и не публиковались. Windows trusted HTTPS, remote client, второй IP, фактическое плановое renewal и backup/log/Redis gates остаются приёмкой87.

@@ -258,7 +258,7 @@ public sealed class PostgresDiscoveryCatalog(TrendsDbContext db) : IDiscoveryCat
 		{
 			if (origin is null || string.IsNullOrEmpty(origin.OriginKey) || string.IsNullOrEmpty(origin.EvidenceJson)
 				|| origin.UniverseId <= 0 || origin.RunId == Guid.Empty || origin.WorkId == Guid.Empty
-				|| origin.SourceId is not ("roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer")
+				|| origin.SourceId is not ("roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer" or "roblox_universe_scan")
 				|| origin.OriginKey.Length != 64 || origin.OriginKey.Any(character => character is not (>= '0' and <= '9' or >= 'a' and <= 'f'))
 				|| origin.FetchedAtUtc.Kind != DateTimeKind.Utc || origin.QueryText?.Length > 512 || origin.GeneratorVersion?.Length > 128
 				|| origin.SeedUniverseId is <= 0 || origin.Depth is < 0 or > 32 || origin.Position is < 1 or > 100000

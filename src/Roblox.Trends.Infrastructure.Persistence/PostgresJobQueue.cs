@@ -157,6 +157,24 @@ public sealed class PostgresJobQueue(TrendsDbContext db) : IJobQueue
 			""", jobId, leaseToken, cancellationToken, ("retry", retryable), ("delay", retryDelay), ("error", errorCode));
 	}
 
+	public Task<bool> DeferAsync(Guid jobId, Guid leaseToken, string reason, DateTime retryAtUtc, CancellationToken cancellationToken)
+	{
+		if (reason != "shared_rate_limited")
+		{
+			throw new ArgumentException("Only a local shared permit denial can refund a claim.", nameof(reason));
+		}
+		if (retryAtUtc.Kind != DateTimeKind.Utc || retryAtUtc > DateTime.UtcNow.AddDays(1))
+		{
+			throw new ArgumentOutOfRangeException(nameof(retryAtUtc));
+		}
+		return TransitionAsync("""
+			status = 'queued', attempt_count = GREATEST(0, attempt_count - 1),
+			available_at_utc = LEAST(expires_at_utc, GREATEST(@retry_at, clock_timestamp() + INTERVAL '1 second')),
+			error_code = @reason, error_message = NULL, finished_at_utc = NULL,
+			lease_token = NULL, lease_until_utc = NULL, lease_owner = NULL
+			""", jobId, leaseToken, cancellationToken, ("reason", reason), ("retry_at", retryAtUtc));
+	}
+
 	private static void ValidateToken(string value, string parameterName)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(value, parameterName);

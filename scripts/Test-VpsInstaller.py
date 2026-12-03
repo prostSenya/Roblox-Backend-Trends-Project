@@ -32,7 +32,7 @@ class InstallerSafetyTests(unittest.TestCase):
     def package(self):
         names = ['app/api/RobloxTrendsWebApi', 'app/worker/Roblox.Trends.Worker', 'db/deploy.sql',
                  'configure.py', 'install.sh', 'deploy-certificate.sh', 'status.sh',
-                 'roblox-trends-api.service', 'roblox-trends-worker@.service']
+                 'roblox-trends.slice', 'roblox-trends-api.service', 'roblox-trends-worker@.service']
         lines = []
         for name in names:
             path = self.root / name
@@ -46,6 +46,16 @@ class InstallerSafetyTests(unittest.TestCase):
         installer.package_files(self.root)
         (self.root / 'app/api/RobloxTrendsWebApi').write_text('modified')
         with self.assertRaisesRegex(RuntimeError, 'checksum mismatch'):
+            installer.package_files(self.root)
+
+    def test_package_requires_the_resource_slice(self):
+        self.package()
+        slice_path = self.root / 'roblox-trends.slice'
+        slice_path.unlink()
+        lines = [line for line in (self.root / 'SHA256SUMS').read_text().splitlines()
+                 if not line.endswith('  roblox-trends.slice')]
+        (self.root / 'SHA256SUMS').write_text('\n'.join(lines) + '\n')
+        with self.assertRaisesRegex(RuntimeError, 'Incomplete package manifest'):
             installer.package_files(self.root)
 
     def test_package_rejects_unlisted_files_and_path_traversal(self):
@@ -78,6 +88,29 @@ class InstallerSafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'unowned'):
                 installer.check_ownership(None)
             run.assert_not_called()
+
+    def test_owned_container_requires_the_postgres_cpu_ceiling(self):
+        state = self.state()
+        container = {
+            'Config': {'Labels': {installer.LABEL: state['installation']}, 'Image': installer.POSTGRES_IMAGE},
+            'HostConfig': {
+                'NetworkMode': 'bridge',
+                'NanoCpus': installer.POSTGRES_NANO_CPUS,
+                'PortBindings': {'5432/tcp': [{'HostIp': '127.0.0.1', 'HostPort': str(installer.DB_PORT)}]},
+            },
+            'Mounts': [
+                {'Type': 'volume', 'Name': installer.VOLUME, 'Destination': '/var/lib/postgresql'},
+                {'Type': 'bind', 'Destination': '/run/secrets/postgres-password', 'RW': False,
+                 'Source': str(installer.STATE_ROOT / 'postgres-password')},
+            ],
+        }
+        volume = {'Labels': {installer.LABEL: state['installation']}}
+        with mock.patch.object(installer, 'docker_inspect', side_effect=[container, volume]):
+            installer.check_ownership(state)
+        container['HostConfig']['NanoCpus'] = 0
+        with mock.patch.object(installer, 'docker_inspect', side_effect=[container, volume]):
+            with self.assertRaisesRegex(RuntimeError, 'configuration changed'):
+                installer.check_ownership(state)
 
     def test_missing_initialized_volume_cannot_be_replaced(self):
         state = self.state()
@@ -148,7 +181,7 @@ class InstallerSafetyTests(unittest.TestCase):
         original_is_file = Path.is_file
 
         def fixture_read_text(path, *args, **kwargs):
-            if str(path) == '/etc/os-release':
+            if str(path).replace('\\', '/') == '/etc/os-release':
                 return 'ID=ubuntu\nVERSION_ID="24.04"\n'
             return original_read_text(path, *args, **kwargs)
 
@@ -165,7 +198,8 @@ class InstallerSafetyTests(unittest.TestCase):
             mock.patch.object(installer, 'package_files', return_value=({}, state['package_hash'])),
             mock.patch.object(Path, 'read_text', fixture_read_text),
             mock.patch.object(Path, 'is_file', fixture_is_file),
-            mock.patch.object(installer.os, 'uname', return_value=types.SimpleNamespace(machine='x86_64')),
+            mock.patch.object(installer.os, 'uname', return_value=types.SimpleNamespace(machine='x86_64'), create=True),
+            mock.patch.object(installer, 'online_cpu_count', return_value=installer.EXPECTED_CPU_COUNT),
             mock.patch.object(installer.shutil, 'which', return_value='/fixture/tool'),
             mock.patch.object(installer, 'check_ownership') as ownership,
             mock.patch.object(installer, 'run', side_effect=preflight_command) as command,
@@ -181,6 +215,27 @@ class InstallerSafetyTests(unittest.TestCase):
         health.assert_called_once_with(state)
         self.assertEqual(1, command.call_count)
         self.assertEqual(before, state_file.read_bytes())
+
+    def test_wrong_cpu_count_is_rejected_before_ownership_or_provisioning(self):
+        original_read_text = Path.read_text
+
+        def fixture_read_text(path, *args, **kwargs):
+            if str(path).replace('\\', '/') == '/etc/os-release':
+                return 'ID=ubuntu\nVERSION_ID="24.04"\n'
+            return original_read_text(path, *args, **kwargs)
+
+        args = types.SimpleNamespace(package=str(self.root), check_only=True)
+        with (
+            mock.patch.object(installer, 'package_files', return_value=({}, 'a' * 64)),
+            mock.patch.object(Path, 'read_text', fixture_read_text),
+            mock.patch.object(installer.os, 'uname', return_value=types.SimpleNamespace(machine='x86_64'), create=True),
+            mock.patch.object(installer, 'online_cpu_count', return_value=4),
+            mock.patch.object(installer, 'check_ownership') as ownership,
+            mock.patch.object(installer, 'new_state', side_effect=AssertionError('Provisioning must not start')),
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'exactly 2'):
+                installer.install(args)
+        ownership.assert_not_called()
 
 
 @unittest.skipUnless(shutil.which('openssl'), 'openssl required')

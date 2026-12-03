@@ -1,5 +1,7 @@
 # TASK 90 — Готовая поставка и установка backend на VPS
 
+Актуальный handoff: устранён отсутствующий `artifacts/VPS-READY.json`, который остановил преждевременный запуск пользователя до SSH. Descriptor атомарно указывает на существующий server-linux-x64-20261022-125657-006.tar.gz, SHA25665b482c90890165c02fdeccf85729b40015905b655bd70503ac2516b5567191d. Текущий verifier с --repository PASS/717files/runtime13/Contracts1.1.0/SQL23, Windows PowerShell5 launcher -CheckOnly PASS без VPS connection. Следующий шаг — пользователь повторяет Deploy-Server.cmd; actual rollout в87. Прежние имена artifacts ниже исторические, текущий выбор определяется готовым descriptor.
+
 Дата: 2026-10-22. Статус: выполнено в пределах локальной поставки и проверок. Родитель — [TASK](TASK.md), серверная приёмка — [87](TASK_87_SERVER_PROFILE_READINESS.md).
 
 ## Проблема и результат

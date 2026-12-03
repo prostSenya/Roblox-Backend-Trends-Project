@@ -15,7 +15,8 @@ public sealed class DiscoveryPeriodicWorker(
 {
 	private readonly string _owner = $"research83:{Environment.ProcessId}:{Guid.NewGuid():N}";
 	private readonly string[] _sources = new[] { "roblox_search", "roblox_recommendations", "roblox_developer" }
-		.Where(source => PeriodicDiscoveryPolicy.IsEnabled(source, research.Discovery)).ToArray();
+		.Where(source => PeriodicDiscoveryPolicy.IsEnabled(source, research.Discovery)
+			|| source == "roblox_search" && research.BootstrapSearch is not null).ToArray();
 	private int _nextSource;
 
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -61,14 +62,31 @@ public sealed class DiscoveryPeriodicWorker(
 		await using var scope = scopes.CreateAsyncScope();
 		var queue = scope.ServiceProvider.GetRequiredService<IDiscoveryWorkQueue>();
 		DiscoveryWorkLease? lease = null;
+		if (sourceId == "roblox_search" && research.BootstrapSearch is { } bootstrap
+			&& DiscoveryBootstrapPolicy.IsActive(bootstrap, clock.GetUtcNow().UtcDateTime))
+		{
+			long catalogCount = await scope.ServiceProvider.GetRequiredService<IDiscoveryBootstrapCatalogCounter>()
+				.CountLiveUniverseIdsAsync(operation.Token);
+			// Never start another page after the fixed deadline or target. A page already in
+			// flight may finish within the existing 60-second operation deadline.
+			if (catalogCount < bootstrap.MaximumCatalogGames
+				&& DiscoveryBootstrapPolicy.IsActive(bootstrap, clock.GetUtcNow().UtcDateTime))
+			{
+				DiscoveryWorkPlan plan = DiscoveryBootstrapPolicy.CreatePlan(bootstrap);
+				lease = await queue.ClaimPlanAsync(plan.PlanKey, sourceId, _owner, settings.LeaseDuration, operation.Token);
+			}
+		}
 		// Execute only approved recurring occurrences. A family-wide claim could activate
 		// an unrelated manually staged plan or create a historical catch-up stream.
-		foreach (DiscoveryWorkPlan plan in PeriodicDiscoveryPolicy.ActivePlans(sourceId, research.Discovery, clock.GetUtcNow().UtcDateTime))
+		if (lease is null && PeriodicDiscoveryPolicy.IsEnabled(sourceId, research.Discovery))
 		{
-			lease = await queue.ClaimPlanAsync(plan.PlanKey, sourceId, _owner, settings.LeaseDuration, operation.Token);
-			if (lease is not null)
+			foreach (DiscoveryWorkPlan plan in PeriodicDiscoveryPolicy.ActivePlans(sourceId, research.Discovery, clock.GetUtcNow().UtcDateTime))
 			{
-				break;
+				lease = await queue.ClaimPlanAsync(plan.PlanKey, sourceId, _owner, settings.LeaseDuration, operation.Token);
+				if (lease is not null)
+				{
+					break;
+				}
 			}
 		}
 		if (lease is null)
@@ -94,6 +112,16 @@ public sealed class DiscoveryPeriodicWorker(
 		}
 		catch (Exception exception)
 		{
+			if (exception is RobloxSharedBudgetDeferredException { ReasonCode: "shared_rate_limited" } localWait
+				&& LocalQuotaDeferral.TryGetRetryAt(localWait.ReasonCode, localWait.RetryAtUtc,
+					clock.GetUtcNow().UtcDateTime, out DateTime deferredUntil))
+			{
+				bool owned = await scope.ServiceProvider.GetRequiredService<IJobQueue>().DeferAsync(
+					lease.Job.JobId, lease.Job.LeaseToken, localWait.ReasonCode, deferredUntil, stoppingToken);
+				logger.LogInformation("Periodic source {Source} job {JobId} awaits a local permit until {RetryAtUtc}; ownership {Owned}",
+					sourceId, lease.Job.JobId, deferredUntil, owned);
+				return;
+			}
 			bool retryable = exception is RobloxSharedBudgetDeferredException or HttpRequestException or OperationCanceledException
 				|| exception is DiscoveryLiveHttpException { StatusCode: >= 500 };
 			string reason = exception switch

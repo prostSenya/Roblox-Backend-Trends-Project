@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 HOSTS = {'app/api/RobloxTrendsWebApi', 'app/worker/Roblox.Trends.Worker'}
 DEPLOYMENT_FILES = {
     'install.sh', 'configure.py', 'deploy-certificate.sh', 'status.sh',
-    'roblox-trends-api.service', 'roblox-trends-worker@.service', 'README.md',
+    'roblox-trends.slice', 'roblox-trends-api.service', 'roblox-trends-worker@.service', 'README.md',
     'api/appsettings.example.json', 'worker/appsettings.example.json',
 }
 BUILD_SETTINGS = {

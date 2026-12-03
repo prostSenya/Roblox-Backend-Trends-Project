@@ -237,6 +237,16 @@ public sealed class DiscoveryOneShotWorker(IServiceScopeFactory scopes, IConfigu
 			}
 			catch (Exception exception)
 			{
+				if (exception is RobloxSharedBudgetDeferredException { ReasonCode: "shared_rate_limited" } localWait
+					&& LocalQuotaDeferral.TryGetRetryAt(localWait.ReasonCode, localWait.RetryAtUtc,
+						clock.GetUtcNow().UtcDateTime, out DateTime deferredUntil))
+				{
+					bool owned = await services.GetRequiredService<IJobQueue>().DeferAsync(lease.Job.JobId,
+						lease.Job.LeaseToken, localWait.ReasonCode, deferredUntil, cancellationToken);
+					logger.LogInformation("Plan {Plan} awaits a local permit until {RetryAtUtc}; ownership {Owned}",
+						plan.PlanKey, deferredUntil, owned);
+					break;
+				}
 				bool retryable = exception is RobloxSharedBudgetDeferredException or HttpRequestException
 					|| exception is DiscoveryLiveHttpException http && http.StatusCode is >= 500;
 				string reason = exception switch
@@ -248,8 +258,19 @@ public sealed class DiscoveryOneShotWorker(IServiceScopeFactory scopes, IConfigu
 					HttpRequestException => "discovery_network_error",
 					_ => "discovery_execution_failed"
 				};
+				TimeSpan retryDelay = TimeSpan.FromMinutes(2);
+				if (exception is RobloxSharedBudgetDeferredException { RetryAtUtc: { } retryAt })
+				{
+					TimeSpan providerDelay = retryAt - clock.GetUtcNow().UtcDateTime;
+					if (providerDelay > TimeSpan.FromDays(1))
+					{
+						retryable = false;
+						reason = "source_retry_after_exceeds_job_budget";
+					}
+					else if (providerDelay > retryDelay) retryDelay = providerDelay;
+				}
 				await services.GetRequiredService<IJobQueue>().FailOrRetryAsync(lease.Job.JobId,
-					lease.Job.LeaseToken, reason, retryable, TimeSpan.FromMinutes(2), cancellationToken);
+					lease.Job.LeaseToken, reason, retryable, retryDelay, cancellationToken);
 				logger.LogWarning(exception, "Stopped plan {Plan} at page {Page}: {Reason}",
 					plan.PlanKey, pageIndex + 1, reason);
 				break;

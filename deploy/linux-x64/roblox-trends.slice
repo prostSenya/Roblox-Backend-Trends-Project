@@ -1,0 +1,6 @@
+[Unit]
+Description=Roblox Trends aggregate application CPU budget
+
+[Slice]
+CPUAccounting=true
+CPUQuota=60%

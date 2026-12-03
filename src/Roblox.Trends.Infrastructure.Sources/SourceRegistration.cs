@@ -45,6 +45,7 @@ public static class SourceRegistration
             })
             .AddHttpMessageHandler<RobloxSharedBudgetHandler>();
 		services.AddScoped<ITrendSourceAdapter>(provider => provider.GetRequiredService<RobloxSourceAdapter>());
+		services.AddScoped<IUniverseScanSource>(provider => provider.GetRequiredService<RobloxSourceAdapter>());
 		services.TryAddSingleton<RobloxChartsThrottleState>();
 		services.AddTransient<RobloxChartsRateLimitHandler>();
 		var chartsClient = services.AddHttpClient<RobloxChartsSourceAdapter>(client => client.Timeout = Timeout.InfiniteTimeSpan)

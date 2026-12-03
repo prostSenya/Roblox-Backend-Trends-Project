@@ -67,6 +67,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--package', required=True, type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--catalog-statistics', action='store_true', help='Also start opted-in scheduler/collection with paused controls.')
     args = parser.parse_args()
     repository = Path(__file__).resolve().parent.parent
     package = args.package.resolve()
@@ -210,6 +211,11 @@ def main():
         certificate['KeyPath'] = '/fixture/tls/server.key'
         write_json(fixture / 'api/appsettings.json', api)
         write_json(fixture / 'analysis/appsettings.json', workers['analysis'])
+        if args.catalog_statistics:
+            for role in ('scheduler', 'collection-roblox'):
+                workers[role]['Worker']['CatalogStatistics'] = {'Enabled': True}
+                workers[role]['Roblox']['SharedBudget']['Enabled'] = True
+                write_json(fixture / role / 'appsettings.json', workers[role])
         write_json(fixture / 'client.json', state['researcher_tokens'])
         (fixture / 'tls_probe.py').write_text(TLS_PROBE, encoding='utf-8')
         runtime_image = 'mcr.microsoft.com/dotnet/runtime-deps:10.0.13-noble'
@@ -249,6 +255,29 @@ def main():
         stopped, _ = sql("SELECT count(*) FROM monitoring_worker_heartbeats WHERE role='analysis' AND stopped_at_utc IS NOT NULL;")
         assert stopped == '1', stopped
         manifest['checks']['native_analysis_graceful_stopped_heartbeat'] = True
+        if args.catalog_statistics:
+            for role in ('scheduler', 'collection-roblox'):
+                native_name = prefix + '-' + role
+                d('run', '-d', '--name', native_name, '--label', label, '--network', network, '--memory', '512m',
+                  '--user', '65532:65532', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--read-only',
+                  '--tmpfs', '/tmp:rw,nosuid,nodev,size=64m',
+                  '--mount', f'type=bind,src={package / "app/worker"},dst=/app,readonly',
+                  '--mount', f'type=bind,src={fixture},dst=/fixture,readonly', '-e', 'DOTNET_ENVIRONMENT=Production',
+                  runtime_image, '/app/Roblox.Trends.Worker', '--contentRoot', '/fixture/' + role)
+                containers.append(native_name)
+                expected_role = 'scheduler' if role == 'scheduler' else 'collection'
+                for _ in range(40):
+                    heartbeat, _ = sql("SELECT count(*) FROM monitoring_worker_heartbeats WHERE role='" + expected_role + "' AND stopped_at_utc IS NULL;")
+                    if heartbeat == '1':
+                        break
+                    time.sleep(1)
+                else:
+                    raise RuntimeError('Opted-in native worker startup failed: ' + role)
+                time.sleep(2)
+                assert d('inspect', '--format', '{{.State.Running}}', native_name).strip() == 'true'
+                (output / (role + '.log')).write_text(redact(d('logs', '--tail', '100', native_name)), encoding='utf-8')
+                d('stop', '--signal', 'SIGINT', '--timeout', '15', native_name)
+                manifest['checks']['native_catalog_statistics_' + role + '_paused'] = True
         jobs, _ = sql('SELECT count(*) FROM jobs;')
         assert jobs == '0', jobs
         manifest['checks']['zero_jobs_and_no_provider_network'] = True

@@ -200,7 +200,7 @@ public sealed class PostgresDiscoveryWorkQueue(TrendsDbContext db, IJobQueue job
 
 		var paths = await ReadPathsAsync(lease.Job.JobId, cancellationToken);
 		int added = await MaterializePathsAsync(result.Origins, paths, lease.Job.JobId,
-			lease.Work.Plan.ExpiresAtUtc, cancellationToken);
+			OriginSourceExpiry(lease.Work.Plan), cancellationToken);
 		int created = 0;
 		bool truncated = false;
 		// The network page is shared by every ancestry path. Reproject each continuation
@@ -546,7 +546,7 @@ public sealed class PostgresDiscoveryWorkQueue(TrendsDbContext db, IJobQueue job
 		{
 			List<DiscoveryOrigin> results = JsonSerializer.Deserialize<List<DiscoveryOrigin>>(savedResults) ?? [];
 			await MaterializePathsAsync(results, [(pathKey, request.SeedUniverseId, request.Depth, request.PathJson)],
-				id, expiry, cancellationToken);
+				id, OriginSourceExpiry(request.Plan), cancellationToken);
 		}
 		return new(id, existing ? DiscoveryEnqueueStatus.PathAdded : DiscoveryEnqueueStatus.Created);
 	}
@@ -567,7 +567,7 @@ public sealed class PostgresDiscoveryWorkQueue(TrendsDbContext db, IJobQueue job
 
 	private async Task<int> MaterializePathsAsync(IReadOnlyList<DiscoveryOrigin> originals,
 		IReadOnlyList<(string Key, long? Seed, int Depth, string Path)> paths, Guid workId,
-		DateTime expiry, CancellationToken cancellationToken)
+		DateTime? expiry, CancellationToken cancellationToken)
 	{
 		var all = new List<DiscoveryOrigin>(originals.Count * paths.Count);
 		foreach (var path in paths)
@@ -581,6 +581,11 @@ public sealed class PostgresDiscoveryWorkQueue(TrendsDbContext db, IJobQueue job
 		}
 		return await catalog.IngestAsync(all, expiry, cancellationToken);
 	}
+
+	// Bootstrap's fixed one-day expiry stops execution only. Its newly discovered evidence
+	// follows the catalog's first-persist/fetched 45-day cap; duplicate evidence is never renewed.
+	private static DateTime? OriginSourceExpiry(DiscoveryWorkPlan plan) =>
+		DiscoveryBootstrapPolicy.IsBootstrapPlan(plan) ? null : plan.ExpiresAtUtc;
 
 	private static string JobType(string sourceId) => sourceId switch
 	{

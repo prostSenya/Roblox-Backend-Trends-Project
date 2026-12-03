@@ -3,7 +3,8 @@ using Microsoft.Extensions.Configuration;
 namespace Roblox.Trends.Worker;
 
 public sealed record WorkerSettings(string Role, string SourceId, TimeSpan PollInterval, TimeSpan LeaseDuration, TimeSpan ScheduleInterval, bool EnableCatalogMonitoring = false,
-	bool EnableAutomaticAlertEvaluation = false, TimeSpan AutomaticAlertInterval = default)
+	bool EnableAutomaticAlertEvaluation = false, TimeSpan AutomaticAlertInterval = default,
+	bool EnableCatalogStatistics = false, bool EnableUniverseScan = false)
 {
 	public static WorkerSettings Read(IConfiguration configuration)
 	{
@@ -35,6 +36,20 @@ public sealed record WorkerSettings(string Role, string SourceId, TimeSpan PollI
 			throw new InvalidOperationException("Worker:SourceId is not supported.");
 		}
 
+		bool catalogStatistics = configuration.GetValue<bool>("Worker:CatalogStatistics:Enabled")
+			&& (role == "scheduler" || role == "collection" && source == "roblox");
+		bool universeScan = configuration.GetValue<bool>("Roblox:UniverseScan:Enabled")
+			&& (role == "scheduler" || role == "collection" && source == "roblox");
+		if (universeScan && (!catalogStatistics || !configuration.GetValue<bool>("Worker:EnableCatalogMonitoring")
+			|| !configuration.GetValue<bool>("Roblox:SharedBudget:Enabled")))
+		{
+			throw new InvalidOperationException("Universe scanning requires catalog statistics, candidate monitoring and shared Roblox budget.");
+		}
+		if (catalogStatistics && !configuration.GetValue<bool>("Roblox:SharedBudget:Enabled"))
+		{
+			throw new InvalidOperationException("Catalog statistics requires Roblox:SharedBudget:Enabled=true for coordinated HTTP quotas.");
+		}
+
         if (configuration.GetValue<bool>("Worker:EnableCatalogMonitoring") &&
             !configuration.GetValue<bool>("Roblox:SharedBudget:Enabled"))
             throw new InvalidOperationException(
@@ -52,6 +67,6 @@ public sealed record WorkerSettings(string Role, string SourceId, TimeSpan PollI
 
 		return new WorkerSettings(role, source, TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5),
 			configuration.GetValue<bool>("Worker:EnableCatalogMonitoring"), enableAutomaticAlerts,
-			TimeSpan.FromSeconds(alertIntervalSeconds));
+			TimeSpan.FromSeconds(alertIntervalSeconds), catalogStatistics, universeScan);
 	}
 }

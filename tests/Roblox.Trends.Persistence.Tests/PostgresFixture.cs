@@ -92,6 +92,7 @@ public sealed class PostgresFixture : IAsyncLifetime
 	public async Task ResetAsync()
 	{
 		await using var db = CreateContext();
+		await db.Database.ExecuteSqlRawAsync("TRUNCATE universe_scan_candidates");
 		await db.Database.ExecuteSqlRawAsync("TRUNCATE candidate_monitor_snapshots, roblox_chart_tracking_snapshots, discovery_route_budgets, discovery_work_paths, discovery_work_items, discovery_work_plans, discovery_origins, discovery_candidates, discovery_catalog_imports, roblox_discovery_runs, search_imports, snapshot_rows, export_jobs, game_observations, external_observations, classifications, notes, games, external_entities, analysis_snapshots, jobs CASCADE");
         // Non-retained singleton state must be reset between fixture cases.
         await db.Database.ExecuteSqlRawAsync("UPDATE scheduler_control SET charts_discovery_enabled = TRUE, charts_measurements_enabled = TRUE, candidate_monitoring_enabled = TRUE, catalog_maintenance_enabled = TRUE, revision = 0, updated_at_utc = statement_timestamp() WHERE id = 1");

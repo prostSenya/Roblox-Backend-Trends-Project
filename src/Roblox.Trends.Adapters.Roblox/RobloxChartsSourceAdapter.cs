@@ -104,6 +104,7 @@ public sealed class RobloxChartsSourceAdapter(HttpClient httpClient, TimeProvide
 			}
 			return Failed("provider_unavailable");
 		}
+		catch (RobloxSharedBudgetDeferredException exception) when (exception.ReasonCode == "shared_rate_limited") { throw; }
 		catch (RobloxChartsRateLimitDeferredException) { return Failed("rate_limited"); }
         catch (RobloxSharedBudgetDeferredException exception) { return Failed(exception.ReasonCode); }
 		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return Failed("provider_timeout"); }
@@ -253,6 +254,7 @@ public sealed class RobloxChartsSourceAdapter(HttpClient httpClient, TimeProvide
 			}
 			if (next is not null && failure is null) failure = "catalog_page_limit_reached";
 		}
+		catch (RobloxSharedBudgetDeferredException exception) when (exception.ReasonCode == "shared_rate_limited") { throw; }
 		catch (RobloxChartsRateLimitDeferredException) { failure = "catalog_rate_limited"; }
         catch (RobloxSharedBudgetDeferredException exception) { failure = exception.ReasonCode; }
 		catch (OperationCanceledException) when (!caller.IsCancellationRequested) { failure = "catalog_timeout"; }

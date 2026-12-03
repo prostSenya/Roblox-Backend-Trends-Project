@@ -35,6 +35,8 @@ VOLUME = 'roblox-trends-postgres-data'
 LABEL = 'com.roblox-trends.installation'
 POSTGRES_IMAGE = 'postgres:18.6-bookworm@sha256:bbf83594798e144bff365a9c191c5d779f181fb3135902064ab8ff11918020fc'
 DB_PORT = 55432
+POSTGRES_NANO_CPUS = 200_000_000
+EXPECTED_CPU_COUNT = 2
 ROLES = {'analysis': 'analysis', 'collection-roblox': 'collection', 'cleanup': 'cleanup', 'scheduler': 'scheduler'}
 UNITS = ['roblox-trends-api'] + ['roblox-trends-worker@' + role for role in ROLES]
 
@@ -89,6 +91,10 @@ def save_state(state):
     private_write(STATE_FILE, json.dumps(state, indent=2) + '\n')
 
 
+def online_cpu_count():
+    return len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()
+
+
 def package_files(package):
     """Check bytes and refuse path traversal/symlinks before privileged changes."""
     package = Path(package).resolve()
@@ -111,7 +117,7 @@ def package_files(package):
         expected[name] = digest
     required = ['app/api/RobloxTrendsWebApi', 'app/worker/Roblox.Trends.Worker',
                 'db/deploy.sql', 'configure.py', 'install.sh', 'deploy-certificate.sh',
-                'status.sh', 'roblox-trends-api.service', 'roblox-trends-worker@.service']
+                'status.sh', 'roblox-trends.slice', 'roblox-trends-api.service', 'roblox-trends-worker@.service']
     if any(name not in expected for name in required):
         raise RuntimeError('Incomplete package manifest.')
     actual = {str(item.relative_to(package)).replace(os.sep, '/')
@@ -190,6 +196,7 @@ def check_ownership(state):
                 password = [mount for mount in mounts if mount.get('Destination') == '/run/secrets/postgres-password']
                 if (resource['Config']['Image'] != POSTGRES_IMAGE or host.get('NetworkMode') not in ('bridge', 'default')
                         or bindings != {'5432/tcp': [{'HostIp': '127.0.0.1', 'HostPort': str(DB_PORT)}]}
+                        or host.get('NanoCpus') != POSTGRES_NANO_CPUS
                         or len(volume) != 1 or volume[0].get('Name') != VOLUME
                         or volume[0].get('Destination') != '/var/lib/postgresql'
                         or len(mounts) != 2 or len(password) != 1 or password[0].get('RW')
@@ -197,6 +204,7 @@ def check_ownership(state):
                     raise RuntimeError('Owned PostgreSQL configuration changed; review image/mounts/ports before resuming.')
     if state is None:
         for path in (ROOT, CONFIG, ACCESS, STATE_ROOT,
+                     Path('/etc/systemd/system/roblox-trends.slice'),
                      Path('/etc/systemd/system/roblox-trends-api.service'),
                      Path('/etc/systemd/system/roblox-trends-worker@.service'),
                      Path('/etc/letsencrypt/renewal-hooks/deploy/50-roblox-trends')):
@@ -209,7 +217,7 @@ def check_ownership(state):
                 continue
             raise RuntimeError('Existing service account without owned state: ' + name)
         for folder in ('/lib/systemd/system', '/usr/lib/systemd/system'):
-            for name in ('roblox-trends-api.service', 'roblox-trends-worker@.service'):
+            for name in ('roblox-trends.slice', 'roblox-trends-api.service', 'roblox-trends-worker@.service'):
                 if (Path(folder) / name).exists():
                     raise RuntimeError('Existing vendor unit; refusing replacement: ' + name)
 
@@ -246,7 +254,7 @@ def database(state, package):
             probe.bind(('127.0.0.1', DB_PORT))
         run(['docker', 'pull', POSTGRES_IMAGE], capture=False)
         run(['docker', 'create', '--name', CONTAINER, '--label', marker, '--restart', 'unless-stopped',
-             '--memory', '1g', '--shm-size', '128m', '-p', f'127.0.0.1:{DB_PORT}:5432',
+             '--memory', '1g', '--cpus', '0.20', '--shm-size', '128m', '-p', f'127.0.0.1:{DB_PORT}:5432',
              '-e', 'POSTGRES_DB=trends', '-e', 'POSTGRES_PASSWORD_FILE=/run/secrets/postgres-password',
              '-e', 'POSTGRES_HOST_AUTH_METHOD=scram-sha-256',
              '-v', f'{VOLUME}:/var/lib/postgresql',
@@ -317,8 +325,10 @@ def service_files(state, package):
         protected_directory(folder, 0o750, worker_group)
         private_write(folder / 'appsettings.json', json.dumps(config, indent=2) + '\n', 0o640, worker_group)
     protected_directory(CONFIG / 'tls', 0o750, api_group)
-    for name in ('roblox-trends-api.service', 'roblox-trends-worker@.service'):
-        unit = (package / name).read_text().replace('After=network-online.target', 'After=network-online.target docker.service')
+    for name in ('roblox-trends.slice', 'roblox-trends-api.service', 'roblox-trends-worker@.service'):
+        unit = (package / name).read_text()
+        if name != 'roblox-trends.slice':
+            unit = unit.replace('After=network-online.target', 'After=network-online.target docker.service')
         private_write(Path('/etc/systemd/system') / name, unit, 0o644)
     protected_directory(ACCESS)
     for index, token in enumerate(state['researcher_tokens'], 1):
@@ -328,7 +338,8 @@ def service_files(state, package):
             value['SchedulerControlToken'] = state['control_token']
         private_write(ACCESS / f'researcher-{index}.json', json.dumps(value, indent=2) + '\n')
     run(['systemctl', 'daemon-reload'])
-    run(['systemd-analyze', 'verify', '/etc/systemd/system/roblox-trends-api.service',
+    run(['systemd-analyze', 'verify', '/etc/systemd/system/roblox-trends.slice',
+         '/etc/systemd/system/roblox-trends-api.service',
          '/etc/systemd/system/roblox-trends-worker@.service'])
     state['configuration_ready'] = True
     save_state(state)
@@ -423,6 +434,8 @@ def install(args):
     os_release = dict(line.split('=', 1) for line in Path('/etc/os-release').read_text().splitlines() if '=' in line)
     if os_release.get('ID', '').strip('"') != 'ubuntu' or os_release.get('VERSION_ID', '').strip('"') != '24.04' or os.uname().machine != 'x86_64':
         raise RuntimeError('This package targets Ubuntu 24.04 x86_64.')
+    if online_cpu_count() != EXPECTED_CPU_COUNT:
+        raise RuntimeError(f'This resource policy requires exactly {EXPECTED_CPU_COUNT} online CPUs; nothing was changed.')
     state = load_state() if STATE_FILE.exists() else None
     check_ownership(state)
     for executable in ('docker', 'openssl', 'ufw', 'systemctl', 'systemd-analyze', 'useradd', 'apt-get'):

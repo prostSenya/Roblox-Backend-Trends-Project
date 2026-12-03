@@ -1,0 +1,33 @@
+# TASK 106: локальное вычислительное ядро Temporal Analytics V2
+
+Дата: 2026-11-30. Версия алгоритма: `roblox-temporal-v2-draft`.
+
+Новые `TemporalCcuCalculator` и `TemporalVisitsCalculator` находятся в существующем Application/Growth и используют `GrowthPoint`. Это диагностический срез без подключения к operational qualification, promotion/exclusion, старым API или сохранённым snapshots. Старые `SampledMean`, point-to-point изменения и v7 pilot сохраняют прежнюю семантику.
+
+## Временная политика
+
+Вызывающий код обязан передать `TemporalCadenceProfile`: имя профиля, MaximumCarry, MinimumCoverage, CoverageParts и MinimumPartCoverage. В коде нет принятого по умолчанию профиля или автоматического определения cadence по пропускам. Предложенные в плане 15 минут / 85% остаются гипотезами для отдельной калибровки. Тестовый профиль 24 часа применяется только к синтетическим fixtures.
+
+`Calculate` принимает UTC `[startUtc,endUtc)` и as-of не раньше конца окна. Наблюдения после as-of и на правой границе не вносят вклад. Последнее значение действует до следующей точки, конца окна либо MaximumCarry. Предыдущая точка может покрывать начало окна в рамках того же carry. Пробелы не заполняются нулями. Реальный ноль допустим. Identical duplicates дедуплицируются. Конфликт/отрицательная точка прерывают прошлое значение до следующей валидной точки и блокируют MeanForTrend затронутого окна.
+
+Взвешенная сумма вычисляется в decimal как `value × seconds`, среднее — сумма / coveredSeconds. Промежуточное округление отсутствует. Переполнение даёт `numeric_out_of_range` и null, а не недостоверное число. `ObservedTimeMean` показывает предварительное среднее по подтверждённому времени. `MeanForTrend` доступно только после всех gates: отсутствие конфликтов/invalid, наличие покрытия, возраст последней contributing точки относительно EndUtc не больше MaximumCarry, покрытие всего окна и каждой равной по времени части. Если старый последний sample уже вышел за carry, высокая доля общего покрытия не делает результат свежим.
+
+Результат сохраняет границы, as-of, profile/version, carry, покрытые секунды, coverage, число contributing уникальных samples, их временные bounds, longest uncovered gap, coverage частей, status/reason. PeakObservedCcu — максимум валидных contributing наблюдений внутри полуоткрытого окна; carry-in не считается наблюдённым пиком периода. Это не истинный пик между замерами. Вход обязан представлять одну уже сопоставимую когорту source/metric/unit/region/language с retention/data-quality predicates; выбор cohort и валидность целочисленного CCU остаются ответственностью reader.
+
+`CompareAdjacent` считает два соседних непересекающихся окна одинаковой продолжительности с одним as-of. Поддерживаются 24h/3d/7d и другие положительные durations; `Calculate` также поддерживает 6h. Неполное окно не даёт delta/percent. Нулевой previous mean сохраняет абсолютную delta, процент null с `zero_baseline`; overflow процента сохраняет delta и `percent_overflow`. Разница часовых поясов/DST не меняет длительность UTC окон.
+
+## Visits
+
+Для накопительного счётчика отдельный калькулятор требует реальные наблюдения точно на обоих краях `[startUtc,endUtc]`. Это консервативный первый срез: нет интерполяции Visits через границу и нет среднего накопительного счётчика. Любой reset/conflict/negative или интервал длиннее MaximumCarry блокирует delta/rate. Rate = delta / фактические сутки. При rate overflow абсолютная delta сохраняется с явной причиной, rate null. Это Visits/day, не уникальные пользователи. Более мягкий выбор реальных endpoints требует следующего policy review; текущий старый Visits API не заменён.
+
+`TemporalVisitsCalculator.CompareAdjacent` сравнивает rates двух равных соседних окон при общем as-of. Возвращает оба исходных результата с отдельными причинами, абсолютную разницу Visits/day и процент изменения rate. Reset/неполнота в любом окне блокирует сравнение; нулевой previous rate сохраняет абсолютную разницу с `zero_baseline`. При percent overflow абсолютная разница сохраняется. Разная плотность наблюдений не меняет rate, если действительные endpoints и история пригодны.
+
+## Проверки и границы приёмки
+
+Выполнен behavioral RED: `dotnet test tests/Roblox.Trends.Tests/Roblox.Trends.Tests.csproj --filter FullyQualifiedName~LegacySampledMeanCharacterizesDensityBias --no-restore --verbosity minimal` дал **1 FAIL**, `Expected: 4000`, `Actual: 8857.142857142857142857142857` на действующем `GameGrowthCalculator.SampledMean`. После фиксации различия тест сохраняет legacy семантику через NotEqual и проверяет V2=4000. Отдельно исходный RED на ещё не реализованной новой функции был 1 FAIL (NotImplemented), после реализации 1/1 PASS; это не выдаётся за воспроизведение legacy дефекта.
+
+Расширенная проверка покрывает регулярные и нерегулярные sampling, 4000 CCU в примере 18h/6h и независимость от oversampling, края/carry-in, долгие gaps/stale, future, duplicates/conflicts/invalid, нули, coverage частей, adjacent24h/3d/7d, short history,6h/DST, overflow и UTC/profile validation; отдельно Visits exact boundaries/reset/разные intervals/gap/overflow. Первый расширенный прогон:26/26 PASS,0 warnings/errors. Финальный прогон с дополнительным legacy characterization, coarse/high-frequency fixture и прежними Growth/Qualification/UniverseCandidatePolicy: **60/60 PASS,0 FAIL,0 SKIP** (28 новых cases +32 прежних). Команда: `dotnet test tests/Roblox.Trends.Tests/Roblox.Trends.Tests.csproj --filter "FullyQualifiedName~TemporalCcuCalculatorTests|FullyQualifiedName~TemporalVisitsCalculatorTests|FullyQualifiedName~GameGrowth|FullyQualifiedName~GameQualification|FullyQualifiedName~UniverseCandidatePolicy" --no-restore --verbosity quiet`. `git diff --check` для новых файлов PASS.
+
+Production/Roblox запросы и калибровка на реальной истории не проводились. Диагностический PG reader с теми же comparable predicates реализован в TASK105:6/6 actual-PG PASS, включая неравномерный fixture→reader→pure calculation с mean4000/coverage1;16 legacy PG regression PASS. Для публичного research read model остаётся отдельный version gate TASK109. Изменение operational eligibility этим срезом не разрешается.
+
+Дополнительный срез Visits adjacent:9 новых cases (2h/24h/3d/7d, irregular cadence, previous zero, reset в одном из окон, missing boundary, percent overflow). Итоговый focused temporal suite **37/37 PASS,0 FAIL,0 SKIP**. После этого полный `dotnet test tests/Roblox.Trends.Tests/Roblox.Trends.Tests.csproj --no-build --no-restore --verbosity minimal`: **956/956 PASS,0 FAIL,0 SKIP**,13s. `git diff --check` по изменённым файлам PASS. Это локальные автоматические проверки, не статистическая калибровка на live данных.

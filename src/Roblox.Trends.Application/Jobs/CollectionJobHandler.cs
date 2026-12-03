@@ -35,18 +35,23 @@ public sealed class CollectionJobHandler(IEnumerable<ITrendSourceAdapter> adapte
 			throw new JobExecutionException("game_not_visible_at_source");
 		}
 
+		return await observations.SaveAndCompleteAsync(lease.JobId, lease.LeaseToken,
+            CreateMetadata(request.UniverseId, game), collected.Items, cancellationToken);
+	}
+
+    internal static GameMetadata CreateMetadata(long universeId, SourceEntity game)
+    {
 		bool versionedMetadata = game.MetadataObservedAtUtc is not null;
 		string? gameUrl = versionedMetadata && game.RootPlaceId is > 0
 			? $"https://www.roblox.com/games/{game.RootPlaceId.Value.ToString(CultureInfo.InvariantCulture)}" : null;
-		var metadata = new GameMetadata(request.UniverseId, game.RootPlaceId, game.Name, game.DeveloperName ?? string.Empty,
+		return new GameMetadata(universeId, game.RootPlaceId, game.Name, game.DeveloperName ?? string.Empty,
 			game.CreatedAtUtc, game.Description, game.MetadataObservedAtUtc, versionedMetadata ? game.UpdatedAtUtc : null,
 			gameUrl, versionedMetadata ? game.CreatorId : null, versionedMetadata ? game.CreatorType : null,
 			game.MetadataObservedAtUtc, versionedMetadata ? game.MetadataProvenance : null, versionedMetadata ? game.MetadataQuality : null,
 			game.IconUrl, game.IconObservedAtUtc, game.IconProvenance);
-		return await observations.SaveAndCompleteAsync(lease.JobId, lease.LeaseToken, metadata, collected.Items, cancellationToken);
 	}
 
-	private static void EnsureAvailable<T>(SourceBatch<T> batch)
+	internal static void EnsureAvailable<T>(SourceBatch<T> batch)
 	{
 		if (batch.Availability == SourceAvailability.Available)
 		{

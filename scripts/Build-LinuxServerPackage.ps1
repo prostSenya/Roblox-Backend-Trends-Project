@@ -247,7 +247,7 @@ try {
     }
     $packageDeploySource = Join-Path $packageRepositoryRoot 'deploy/linux-x64'
     $packageRequiredAssets = @('install.sh', 'configure.py', 'deploy-certificate.sh', 'status.sh',
-        'roblox-trends-api.service', 'roblox-trends-worker@.service')
+        'roblox-trends.slice', 'roblox-trends-api.service', 'roblox-trends-worker@.service')
     foreach ($packageRequiredAsset in $packageRequiredAssets) {
         if (-not (Test-Path -LiteralPath (Join-Path $packageDeploySource $packageRequiredAsset) -PathType Leaf)) {
             throw "Deployment asset not ready: $packageRequiredAsset. Published outputs are preserved."

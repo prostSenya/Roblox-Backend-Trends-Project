@@ -7,6 +7,7 @@ StartLimitBurst=5
 
 [Service]
 Type=simple
+Slice=roblox-trends.slice
 User=roblox-trends-api
 Group=roblox-trends-api
 WorkingDirectory=/etc/roblox-trends/api

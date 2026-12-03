@@ -6,6 +6,7 @@ public sealed class PostgresRetentionCleanup(TrendsDbContext db) : IRetentionCle
 {
 	private static readonly (string Table, string Key, string Extra)[] s_tables =
 	[
+		("universe_scan_candidates", "universe_id", ""),
         ("monitoring_supervisor_children", "child_instance_id", ""),
         ("monitoring_observation_deadlines", "job_id", ""),
         ("monitoring_worker_heartbeats", "instance_id", ""),

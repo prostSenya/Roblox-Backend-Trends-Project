@@ -54,9 +54,17 @@ public sealed class PostgresMonitoredGamesReader(TrendsDbContext db, TimeProvide
                     ccu.value AS ccu_value, ccu.observed_at_utc AS ccu_at,
                     visits.value AS visits_value, visits.observed_at_utc AS visits_at,
                     GREATEST(ccu.observed_at_utc, visits.observed_at_utc) AS measured_at,
-                    cm.mode, cm.reason AS mode_reason, cm.next_due_at_utc, cm.qualification_status,
+                    CASE WHEN eligibility.universe_id IS NULL THEN NULL
+                        WHEN eligibility.scan_trial_active IS TRUE THEN 'active'
+                        ELSE cm.mode END AS mode,
+                    CASE WHEN eligibility.universe_id IS NULL THEN 'not_eligible_for_monitoring'
+                        WHEN eligibility.scan_trial_active IS TRUE THEN 'universe_scan_trial_kept_active'
+                        ELSE cm.reason END AS mode_reason,
+                    CASE WHEN eligibility.universe_id IS NULL THEN NULL
+                        ELSE cm.next_due_at_utc END AS next_due_at_utc, cm.qualification_status,
                     cm.qualification_policy_version, cm.persisted_at_utc AS qualified_at
                 FROM retained r
+                LEFT JOIN universe_candidate_eligibility eligibility ON eligibility.universe_id = r.universe_id
                 LEFT JOIN games g ON g.universe_id = r.universe_id AND g.expires_at_utc > @floor
                 LEFT JOIN LATERAL (
                     SELECT o.value, o.observed_at_utc FROM game_observations o
@@ -177,7 +185,7 @@ public sealed class PostgresMonitoredGamesReader(TrendsDbContext db, TimeProvide
             items.Add(new MonitoredGameItem(row.UniverseId, row.RootPlaceId, row.Name,
                 row.Sources, row.Origins, row.FirstSeen, row.LastSeen, row.MeasuredAt,
                 row.MeasuredAt is null ? "no_retained_measurement" : "retained_measurement",
-                row.Mode ?? "unknown", row.Mode is null ? "no_retained_monitoring_snapshot" : row.ModeReason!,
+                row.Mode ?? "unknown", row.ModeReason ?? "no_retained_monitoring_snapshot",
                 row.Due, row.Qualification,
                 row.Qualification == "undetermined" ? "stale_missing_or_unversioned_qualification"
                     : "fresh_retained_qualification", row.QualificationPolicyVersion ?? "unknown",
@@ -187,10 +195,11 @@ public sealed class PostgresMonitoredGamesReader(TrendsDbContext db, TimeProvide
         string? next = last is null ? null : EncodeCursor(new CursorState(1, signature, asOfUtc,
             last.UniverseId, last.SortTime, last.SortNumeric));
         return new(asOfUtc, evidenceFloor, Scope,
-            "pinned_immutable_evidence;metadata_mutable;not_a_database_snapshot",
+            "pinned_immutable_evidence;metadata_mutable;monitoring_eligibility_current;not_a_database_snapshot",
             GameGrowthPolicy.Version, query with { Cursor = null }, items, hasMore, next,
             ["first_seen_is_retained_only", "unmeasured_means_no_retained_compatible_measurement",
-                "game_metadata_not_historically_versioned", "next_due_only_when_candidate_snapshot_exists",
+                "game_metadata_not_historically_versioned", "monitoring_eligibility_is_current_state",
+                "next_due_only_when_candidate_snapshot_exists",
                 "qualification_is_current_retained_snapshot_not_a_prediction"]);
     }
 
@@ -239,7 +248,7 @@ public sealed class PostgresMonitoredGamesReader(TrendsDbContext db, TimeProvide
 
     private static void Validate(MonitoredGamesQuery query)
     {
-        if (query.Source is not ("all" or "roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer")
+        if (query.Source is not ("all" or "roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer" or "roblox_universe_scan")
             || query.Mode is not ("all" or "active" or "reserve" or "probe" or "charts" or "unknown")
             || query.Qualification is not ("all" or "rising" or "stable_low" or "observed_not_rising" or "undetermined")
             || query.Measurement is not ("all" or "measured" or "unmeasured")

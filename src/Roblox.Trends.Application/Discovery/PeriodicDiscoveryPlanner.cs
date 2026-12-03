@@ -8,6 +8,49 @@ public sealed class PeriodicDiscoveryPlanner(
 	IDiscoveryRecommendationSeedSource recommendationSeeds, IDiscoveryCreatorSeedSource creatorSeeds,
 	TimeProvider clock)
 {
+	public async Task<DiscoveryStageResult> StageBootstrapSearchAsync(
+		DiscoveryBootstrapConfiguration? configuration, CancellationToken cancellationToken)
+	{
+		if (configuration is null)
+		{
+			return new("disabled", 0, 0, 0, 0, 0);
+		}
+		DiscoveryBootstrapPolicy.Validate(configuration);
+		configuration = configuration with { Queries = DiscoveryBootstrapPolicy.NormalizeQueries(configuration.Queries) };
+		DateTime now = clock.GetUtcNow().UtcDateTime;
+		if (now < configuration.StartedAtUtc)
+		{
+			return new("not_started", 0, 0, 0, 0, 0);
+		}
+		if (now >= configuration.EndsAtUtc)
+		{
+			return new("expired", 0, 0, 0, 0, 0);
+		}
+		DiscoveryWorkPlan plan = DiscoveryBootstrapPolicy.CreatePlan(configuration);
+		if (await queue.ReadPlanStatusAsync(plan.PlanKey, cancellationToken) is { } retained)
+		{
+			return new(retained.WorkCount == 0 ? "already_staged_empty" : "already_staged",
+				retained.WorkCount, 0, 0, retained.WorkCount, 0);
+		}
+		string session = PeriodicDiscoveryPolicy.SearchSessionId(plan);
+		DiscoveryWorkRequest[] roots = configuration.Queries.Select(query => DiscoverySourcePlanner.SearchWork(plan,
+			new(query, PeriodicDiscoveryPolicy.QueryKey(query), DiscoveryBootstrapPolicy.Version,
+				session, null, 0, configuration.PagesPerQuery), "{\"Method\":\"bootstrap_manual\"}")).ToArray();
+		if (DiscoveryBootstrapPolicy.IsActive(configuration, clock.GetUtcNow().UtcDateTime) == false)
+		{
+			return new("expired", roots.Length, 0, 0, 0, roots.Length);
+		}
+		DiscoveryPlanStageResult result = await queue.StagePlanOnceAsync(plan, roots, cancellationToken);
+		return new(result.Status switch
+		{
+			DiscoveryPlanStageStatus.Staged => "staged",
+			DiscoveryPlanStageStatus.AlreadyStaged => "already_staged",
+			_ => "expired"
+		}, roots.Length, result.CreatedRoots, 0,
+			result.Status == DiscoveryPlanStageStatus.AlreadyStaged ? roots.Length : 0,
+			result.Status == DiscoveryPlanStageStatus.PlanExpired ? roots.Length : 0);
+	}
+
 	public async Task<DiscoveryStageResult> StageCurrentAsync(string sourceId,
 		PeriodicDiscoveryConfiguration configuration, CancellationToken cancellationToken)
 	{

@@ -165,7 +165,7 @@ public sealed class PostgresMonitoringDiagnosticsReader(TrendsDbContext db, Time
     public async Task<MonitoringCatalogCoverage> ReadCoverageAsync(string source,
         CancellationToken cancellationToken)
     {
-        if (source is not ("all" or "roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer"))
+        if (source is not ("all" or "roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer" or "roblox_universe_scan"))
             throw new ArgumentException("Invalid source.", nameof(source));
         DateTime now = clock.GetUtcNow().UtcDateTime;
         DateTime freshAfter = now.AddHours(-GameGrowthPolicy.MaximumLatestAgeHours);

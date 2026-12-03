@@ -1,4 +1,81 @@
+# Текущее ТЗ — Production Diagnostics
+
+2026-12-02. Аудит 114 принят. [TASK 115](TASK_115_PRODUCTION_DIAGNOSTICS.md) — локальные проверки и fallback готовы, два свежих среза VPS ждут действующего доступа. [Отчёт и инструкции](../docs/audit/production-diagnostics-summary.md). [TASK 122](TASK_122_ADAPTIVE_MONITORING.md) — формулы и локальный replay. [Roadmap](ROADMAP_TASKS.md).
+
+---
+
+# Текущее ТЗ — аудит backend (107/A)
+
+2026-12-02. [TASK 114](TASK_114_BACKEND_AUDIT.md) выполнена в доступном объёме. [Сводка и девять документов](../docs/audit/backend-audit-summary.md). Проверки: .NET 1546 PASS / 1 opt-in Redis SKIP, Python 14 PASS. Эксплуатационные вопросы локализованы, новая read-only диагностика ждёт согласованного доступа. [Roadmap](ROADMAP_TASKS.md).
+
+---
+# Текущее ТЗ — промежуточная приёмка TASK 105–106
+
+2026-11-30 — [TASK 113](TASK_113_INTERMEDIATE_ANALYTICS_ACCEPTANCE.md) завершён и передан на пользовательскую приёмку. Снимок VPS содержит 3309 игр и 6 121 630 наблюдений. Проверены два CSV и диагностический отчёт. TASK 107 ожидает решения пользователя.
+
+---
+# Текущее ТЗ — аналитика Roblox Trends, TASK 105–112
+
+2026-11-30. Статус: **в работе**. [Исходный план](../docs/Roblox_Trends_Codex_Implementation_Plan.md) сверяется с checkout HEAD `3ff6d34dabf6d1ed79f2b8928b931c46998e3cc8` и существующими локальными изменениями. Присланный файл из Downloads скопирован в docs без изменения содержания; прежние результаты ниже сохраняются как история.
+
+Глобальная проблема: средние по samples и point-to-point изменения не дают сопоставимого роста окон; качество и регулярность истории и причины unknown нужно измерить. Ожидаемый результат текущего исполнения: локальные проверенные срезы105 →106 и полная декомпозиция107–112 с dependencies/acceptance/tests. Реализация всего112 и live приёмка не подразумеваются.
+
+Границы: backend, существующая архитектура; production/Roblox traffic и quotas/retention45d/Contracts/exclusion не менять. Новые thresholds только explicit experimental research profiles, без operational подключения. Не выдавать отсутствие runtime конфигурации за defaults, short historical smoke104 — за текущую стабильность.
+
+| Задача | Результат | Статус | Зависимость |
+|---|---|---|---|
+| [105](TASK_105_ANALYTICS_DIAGNOSTICS_BASELINE.md) | Диагностика и качество исторических данных | Локальный срез выполнен; runtime открыт | 104 |
+| [106](TASK_106_TEMPORAL_ANALYTICS_V2.md) | Средние CCU по времени и соседние окна | Локальный срез выполнен; calibration отдельно | 105 |
+| [107](TASK_107_RESEARCH_QUALIFICATION_FRESHNESS.md) | Research qualification и свежесть | Не начато | 106 |
+| [108](TASK_108_CATALOG_MARKET_BASELINE.md) | Сопоставимые когорты и относительный рост | Не начато | 106 |
+| [109](TASK_109_RESEARCH_READ_MODEL_EXPORT.md) | Research read model и экспорт | Не начато | 108 |
+| [110](TASK_110_MECHANIC_THEME_RESEARCH_TRENDS.md) | Тренды механик и тематик | Не начато | 108 |
+| [111](TASK_111_HISTORICAL_AGGREGATES_RETENTION_REVIEW.md) | Проектирование агрегатов и review хранения | Не начато | 105 |
+| [112](TASK_112_ANALYTICS_CALIBRATION_DELIVERY.md) | Интеграция, калибровка и локальная поставка | Не начато | 109 |
+
+Порядок и gates: [ROADMAP_TASKS](ROADMAP_TASKS.md). Локальные105→106 выполнены: bounded read-only diagnostics/JSON и temporal V2 с явными profiles, quality/reasons, соседними CCU/Visits окнами. Итог: main956/956, diagnostics6/6 actual PG, legacy PG16/16 PASS0skip; CLI build0/0 и failure-path smoke PASS. [Команды и первоначальные failures](../docs/ANALYTICS_IMPLEMENTATION_CHECKS.md). Runtime baseline105, calibration и публичный research consumer остаются открытыми;107–112 не начаты. Production данные пяти игр не читались. Прежние контракты, operational eligibility, quotas и TTL сохранены.
+
+---
+2026-11-26 — TASK103/104 выполнены: исправление SQL установлено на VPS, release `statistics104-d0a1a783ccc73847`. Подтверждены новые catalog_statistics jobs, observation_saved и свежие CCU/Visits. Финальный summary81 jobs: completed51/deferred30 (shared quota)/failed0. За 09:23:58–09:29:34 UTC scheduler SQL errors/timeouts0; schema/config/resources/5 active services сохранены, temporary SSH key отозван и локальная copy удалена. [103](TASK_103_STATISTICS_SCHEDULING_FIX.md), [104](TASK_104_STATISTICS_SCHEDULING_DELIVERY.md), [runbook](../docs/VPS_STATISTICS_SCHEDULING.md). Full catalog refresh/long-running gates отдельно. Предыдущие checkpoints ниже — история.
+
+2026-11-26 — Возобновлено завершение TASK103/104 по прямому поручению пользователя: проверить exact Linux overlay, установить на VPS и подтвердить новые catalog_statistics jobs, observation_saved и свежие CCU/Visits. Production ещё не изменён; доступ и локальные gates проверяются.
+
+2026-11-19 — Текущее ТЗ: восстановление статистики каталога на VPS. Статус: в работе. [103 — SQL и regressions](TASK_103_STATISTICS_SCHEDULING_FIX.md) → [104 — exact поставка и live-измерения](TASK_104_STATISTICS_SCHEDULING_DELIVERY.md). Критерий завершения: новые statistics jobs и сохранённые свежие CCU/Visits при прежних CPU/RAM/quotas/Contracts/schema. Диагностика завершена, RED/fix/GREEN и доставка ещё выполняются. [Порядок](ROADMAP_TASKS.md). Предыдущие результаты ниже сохранены.
+
+2026-11-17 — Текущее ТЗ: [102 — восстановление HTTPS и продления IP-сертификата](TASK_102_VPS_TLS_RENEWAL.md). Выполнено на VPS: конфликт standalone Certbot/Caddy устранён отдельным IP HTTP challenge и webroot; production renewal и dry-run с deploy-hook PASS. TLS fingerprints совпали, health/ready и authenticated handshake HTTP200, включая Windows .NET с прежним DPAPI token. Caddy sites проверены, timer active/enabled, временный SSH key удалён и повторный вход им отклонён. [Инструкция и ограничения](../docs/VPS_TLS_RENEWAL.md). Отдельные сетевые тайм-ауты ещё встречались; причина не установлена. Предыдущие результаты ниже сохранены.
+
+2026-10-30 — Текущее ТЗ: [101 — жёсткий предел CPU для VPS backend](TASK_101_SERVER_RESOURCE_GUARDRAIL.md). Статус: локально выполнено. Для профиля ровно 2 vCPU подготовлен deployment ceiling 0,8 CPU (40% host): общий systemd slice 0,6 CPU для API/всех динамически найденных workers и Docker limit 0,2 CPU для PostgreSQL. RED 4 FAIL → guardrail8/package11/installer3 PASS, compile/dry-run/diff PASS. Live-updater имеет ownership/cgroup/active/resume gates и rollback. API/Contracts/schema/TTL/provider budgets не менялись; production rollout и live-метрики ещё не выполнялись. Следующий шаг — операторский [запуск](../docs/VPS_RESOURCE_GUARDRAIL.md) и наблюдение latency/backlog/leases.
+
+2026-10-25 — Текущее ТЗ99/100 локально выполнено: [оптимизация чтения](TASK_99_CATALOG_READ_OPTIMIZATION.md) и [готовая поставка](TASK_100_CATALOG_READ_DELIVERY.md).24 focused PG tests,14 сравнений на2,4млн observations,23 native Linux checks PASS; installer21/builder16. Exact97 overlay2DLL/595041bytes, pinned Deploy-CatalogRead.cmd готов; schema24/Contracts/данные/TTL/config сохраняются. [Инструкция](../docs/VPS_CATALOG_READ.md), [ready manifest](../artifacts/VPS-CATALOG-READ-READY.json). Следующий шаг — операторское применение и проверка actual VPS latency; агент сервер не менял.
+
+2026-10-25 — [98 — диагностика каталога](TASK_98_CATALOG_TIMEOUT_DIAGNOSIS.md) выполнена: пользователь передал production план/schema24. История~2,39млн строк/2985MB; каталог рассчитывает весь корпус до LIMIT, главный подозреваемый — широкий freshness SubPlan2 без universe_id в Index Cond. Снимок IO wait29s/blockers{} не привязан к SQL PID. Plain EXPLAIN не подтверждает actual node timings; рекомендации по исправлению сохранены. Product/production агентом не менялись.
+
+2026-10-25 — Текущее ТЗ локально выполнено: исправление review TASK94 и готовая VPS поставка. [95 — correctness](TASK_95_UNIVERSE_SCAN_REVIEW_FIXES.md): RED regressions → исправления → main919/targeted105/quota7 GREEN. [96 — installer](TASK_96_UNIVERSE_SCAN_INSTALLER.md):21 installer и22 builder fixtures PASS. [97 — delivery](TASK_97_UNIVERSE_SCAN_DELIVERY.md): locked Linux publish, реальный delta archive, SHA pin и21 native Linux checks PASS/cleanup=true; [ready manifest](../artifacts/VPS-UNIVERSE-SCAN-READY.json). [Roadmap](ROADMAP_TASKS.md), [операторская инструкция](../docs/VPS_UNIVERSE_SCAN.md). Следующий шаг — запуск оператором Deploy-UniverseScan.cmd; внешний rollout локальной подготовкой не выполнялся. Исходные результаты94 и review сохраняются ниже/в связанных файлах.
+2026-10-24 — Текущее ТЗ: [94](TASK_94_UNIVERSE_SCAN.md), последовательный поиск Universe ID и наблюдение 7/14/30 дней. Статус: локально выполнено. Durable scan/zero CCU/trial/readside интегрированы, build0/0, main917 + targeted103 + isolated quota7 PASS/0skip; SQL24 дважды, ownedPG cleanup=true. TTL45d и Contracts сохранены. [Инструкция включения](../docs/UNIVERSE_SCAN.md), [порядок](ROADMAP_TASKS.md). Внешний rollout и реальные provider scan не выполнялись; продолжение — управляемое применение migration24 и opt-in конфигурации, вне завершённого локального scope.
+
+2026-10-23 — [93](TASK_93_QUOTA_DEFERRAL.md): исправление local shared_rate_limited, которое сейчас расходует MaxAttempts. Durable defer/Worker/adapter regression и новый small update в работе. VPS93 не применён; Task92 подтверждён live, его сбор затронут quota failures.
+
+2026-10-23 — [92](TASK_92_BATCH_CATALOG_STATISTICS.md): локальная реализация и финальный пакет V2 готовы. Main894/worker15/core11, update safety15, native Linux14 checks PASS/cleanup=true. Новый Deploy-CatalogStatistics.cmd устанавливает1,19МБ, deadline91/credentials/history/budget сохраняются. VPS применение и фактическое время цикла открыты.
+
+2026-10-23 — [92](TASK_92_BATCH_CATALOG_STATISTICS.md): пользователь поручил пакетное обновление статистики каталога с ориентиром пять минут. Application/Persistence, Worker и малый update ведутся параллельно; локальная реализация в работе, новая VPS поставка ещё не применена. TASK91 установлен по сообщению пользователя; его сутки live-наблюдения открыты.
+
+2026-10-23 — [91](TASK_91_DAILY_DISCOVERY_BOOTSTRAP.md): локальная реализация и малое обновление готовы; фактические проверки/ограничения в runbook задачи. VPS rollout и сутки наблюдения открыты. Five-minute batch statistics исследован, не реализован.
+
+2026-10-23 — текущее поручение: [91: суточный широкий обход](TASK_91_DAILY_DISCOVERY_BOOTSTRAP.md). Выбраны все жанры, несколько тысяч игр, редкие проверки слабых игр. Локально реализуются конечная 24h кампания с целью до 2500 игр и capacity 64/256 при прежнем shared budget. На VPS эти изменения ещё не установлены. Candidate control revision 3 уже включён; старые записи об ожидании revision 2 ниже исторические.
+
 # Текущее ТЗ — оставшиеся реализации и приёмка backend
+
+2026-10-23 expanded modes: helper применён пользователем, API/collection/scheduler active; новые worker heartbeat приняты read-only API, Recommendations coverage29, Developer0, Candidate server opt-in=true/eligible508. Осталось Candidate control=true (сейчас revision2/false). [Checkpoint87](TASK_87_SERVER_PROFILE_READINESS.md), [live evidence](../docs/VPS_EXPANDED_DISCOVERY.md). Предыдущая запись об ожидании SSH применения ниже историческая.
+
+2026-10-23: расширение режимов по явному запросу пользователя (Genre/Candidate/Recommendations/Developer) ведётся в [87](TASK_87_SERVER_PROFILE_READINESS.md). [Helper/команды](../docs/VPS_EXPANDED_DISCOVERY.md) готовы и проверены на временных файлах, повторный upload backend не нужен. Ожидаются операторский SSH запуск, перезапуск трёх служб, Candidate control и live подтверждение. Search/Lifecycle/прочие источники этим поручением не включаются.
+
+2026-10-23 — [VPS live checkpoint](../docs/VPS_LIVE_ACCEPTANCE_2026_10_23.md): remote WinForms Compatible/HTTP200, 132 игры видны после frontend fix; UFW8443 открыт любым IP по явному поручению пользователя. Он включил Charts Discovery/Measurements (revision2). Read-only API подтвердил автоматический Discovery, 132 tracked и 132 pending measurements; queued132/running1/completed2/failed0. Heartbeat всех worker roles свежие. Первые завершённые collection measurements, исторические показатели и остальные эксплуатационные gates87 ещё не приняты; credentials не публиковались.
+
+Checkpoint 2026-10-22: пользователь обновил WinForms до 4e58e4c с готовой remote auth, подтвердил Compatible/HTTP200, восстановил UFW allow для своего нового IP и выполнил Charts Discovery на VPS — 132 уникальные игры. Найден клиентский minCCU=0 дефект (API без порога total132, с нулём total0); по отдельному явному поручению пользователя он исправлен в соседнем frontend репозитории, пять catalog suites и локальный publish/smoke PASS. Новая сборка E:/Git/BuildWinForms ожидает пользовательского перезапуска; подробности в [frontend F79](../../Roblox-Trends-WinForms/Tasks/TASK_79_UI_ACCEPTANCE.md). Это заменяет прежнее утверждение об отсутствии remote auth в старом checkout. Backend/Contracts/schema этим исправлением не менялись.
+
+Windows external health также подтверждён: HTTP200 `{"status":"healthy"}` с обычной TLS проверкой. Текущий соседний WinForms checkout main/ac1b665 не содержит bearer auth; прежнее предположение о готовом remote profile к нему не применимо. Подключение клиента требует актуального auth-capable выпуска либо отдельной frontend доработки; frontend этим backend заданием не изменялся.
+
+Актуальный серверный checkpoint 2026-10-22: пользователь успешно продолжил тот же пакет без повторной загрузки. Все 6 этапов PASS: production IP certificate (до 2026-10-29), simulated renewal/hook, trusted HTTPS, готовность PostgreSQL, auth/capabilities/identity, API/workers. База пустая, source scheduling paused. Следующий шаг — проверка HTTPS из Windows и настройка/приёмка клиента; фактическое плановое renewal и backup/restore остаются открытыми. Подробности в [87](TASK_87_SERVER_PROFILE_READINESS.md). Прежние указания о ещё не начатой установке ниже исторические.
 
 [90: готовый Linux архив и установщик](TASK_90_SIMPLE_VPS_INSTALLER.md) выполнена 2026-10-22 в пределах локальной поставки: новый self-contained архив runtime 10.0.13 / Contracts 1.1.0 / SQL 23, проверенные SHA256/manifest и атомарный `VPS-READY.json`. Новый publish, 13 safety/resume, 11 archive, 6 handoff и 12 actual-PG/native Linux runtime checks PASS; cleanup=true. [Отчёт](../docs/VPS_INSTALLER_VERIFICATION.md) содержит текущие доказательства. Main подтянут, открытых PR нет. [87](TASK_87_SERVER_PROFILE_READINESS.md) хранит фактическую серверную приёмку: Ubuntu/SSH/update/Docker/UFW/Certbot 5.8.0/staging IP dry-run/timer приняты по выводу пользователя. Production certificate/API/БД/workers ещё не развёрнуты. Домен/DNS не используются, адрес API будет https://168.113.171.225:8443. Локальная user DB и отложенные Drive/YouTube вне scope. Следующий шаг — пользователь запускает [Deploy-Server.cmd](../Deploy-Server.cmd), затем настраивается существующий remote profile клиента.
 

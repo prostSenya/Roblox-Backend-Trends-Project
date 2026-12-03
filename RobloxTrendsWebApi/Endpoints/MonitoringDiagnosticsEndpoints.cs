@@ -131,7 +131,7 @@ public static class MonitoringDiagnosticsEndpoints
         var reader = provider.GetService<IMonitoringDiagnosticsReader>();
         if (reader is null) return BackendHttpResults.Unavailable("monitoring_diagnostics_not_configured");
         string selected = source ?? "all";
-        if (selected is not ("all" or "roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer"))
+        if (selected is not ("all" or "roblox_charts" or "roblox_search" or "roblox_recommendations" or "roblox_developer" or "roblox_universe_scan"))
             return BackendHttpResults.Invalid("source", "Choose a supported Discovery source or all.");
         if (await readiness.GetErrorAsync(cancellationToken) is { } error)
             return BackendHttpResults.Unavailable(error);

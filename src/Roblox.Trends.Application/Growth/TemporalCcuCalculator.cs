@@ -7,6 +7,21 @@ public static class TemporalCcuCalculator
 
 	public static TemporalCcuWindow Calculate(IReadOnlyList<GrowthPoint> observations,
 		DateTime startUtc, DateTime endUtc, DateTime asOfUtc, TemporalCadenceProfile profile)
+		=> CalculateCore(observations, startUtc, endUtc, asOfUtc, profile, captureFacts: false, out _);
+
+	internal static TemporalCcuWindow CalculateWithFacts(IReadOnlyList<GrowthPoint> observations,
+		DateTime startUtc, DateTime endUtc, DateTime asOfUtc, TemporalCadenceProfile profile,
+		out TemporalCcuIntegralFacts facts)
+	{
+		TemporalCcuWindow window = CalculateCore(observations, startUtc, endUtc, asOfUtc, profile,
+			captureFacts: true, out TemporalCcuIntegralFacts? captured);
+		facts = captured!;
+		return window;
+	}
+
+	private static TemporalCcuWindow CalculateCore(IReadOnlyList<GrowthPoint> observations,
+		DateTime startUtc, DateTime endUtc, DateTime asOfUtc, TemporalCadenceProfile profile,
+		bool captureFacts, out TemporalCcuIntegralFacts? facts)
 	{
 		ArgumentNullException.ThrowIfNull(observations);
 		ArgumentNullException.ThrowIfNull(profile);
@@ -23,6 +38,7 @@ public static class TemporalCcuCalculator
 		long coveredTicks = 0;
 		decimal weightedSeconds = 0;
 		decimal? peak = null;
+		decimal? minimum = null;
 		DateTime? first = null;
 		DateTime? last = null;
 		int sampleCount = 0;
@@ -57,7 +73,11 @@ public static class TemporalCcuCalculator
 			first ??= group.Key;
 			last = group.Key;
 			sampleCount++;
-			if (group.Key >= startUtc) peak = peak is null ? values[0] : Math.Max(peak.Value, values[0]);
+			if (group.Key >= startUtc)
+			{
+				peak = peak is null ? values[0] : Math.Max(peak.Value, values[0]);
+				if (captureFacts) minimum = minimum is null ? values[0] : Math.Min(minimum.Value, values[0]);
+			}
 		}
 
 		long cursor = startUtc.Ticks;
@@ -69,11 +89,13 @@ public static class TemporalCcuCalculator
 		}
 		longestGap = Math.Max(longestGap, endUtc.Ticks - cursor);
 		var partCoverage = new decimal[profile.CoverageParts];
+		long[]? partCoveredTicks = captureFacts ? new long[profile.CoverageParts] : null;
 		for (int part = 0; part < partCoverage.Length; part++)
 		{
 			long partStart = startUtc.Ticks + (long)((decimal)windowTicks * part / profile.CoverageParts);
 			long partEnd = startUtc.Ticks + (long)((decimal)windowTicks * (part + 1) / profile.CoverageParts);
 			long covered = intervals.Sum(interval => Math.Max(0, Math.Min(interval.End, partEnd) - Math.Max(interval.Start, partStart)));
+			if (partCoveredTicks is not null) partCoveredTicks[part] = covered;
 			partCoverage[part] = (decimal)covered / (partEnd - partStart);
 		}
 		decimal coverage = (decimal)coveredTicks / windowTicks;
@@ -84,6 +106,9 @@ public static class TemporalCcuCalculator
 			: partCoverage.Any(part => part < profile.MinimumPartCoverage) ? "insufficient_part_coverage" : null;
 		decimal? observedMean = coveredTicks == 0 || overflow ? null
 			: weightedSeconds / ((decimal)coveredTicks / TimeSpan.TicksPerSecond);
+		facts = partCoveredTicks is null ? null : new(overflow ? null : weightedSeconds, coveredTicks, Array.AsReadOnly(partCoveredTicks),
+			intervals.Count == 0 ? windowTicks : intervals[0].Start - startUtc.Ticks,
+			endUtc.Ticks - cursor, minimum, conflict, invalid, overflow);
 		return new(Version, profile.Name, startUtc, endUtc, asOfUtc, profile.MaximumCarry,
 			(decimal)coveredTicks / TimeSpan.TicksPerSecond, coverage, sampleCount,
 			(decimal)longestGap / TimeSpan.TicksPerSecond, first, last, observedMean,
@@ -131,3 +156,7 @@ public sealed record TemporalCcuWindow(string PolicyVersion, string ProfileName,
 
 public sealed record TemporalCcuComparison(TemporalCcuWindow Current, TemporalCcuWindow Previous,
 	decimal? MeanDeltaCcu, decimal? MeanGrowthPercent, string? UnavailableReason);
+
+internal sealed record TemporalCcuIntegralFacts(decimal? WeightedPlayerSeconds, long CoveredTicks,
+	IReadOnlyList<long> PartCoveredTicks, long LeadingGapTicks, long TrailingGapTicks,
+	decimal? MinimumObservedCcu, bool HasConflict, bool HasInvalid, bool HasOverflow);

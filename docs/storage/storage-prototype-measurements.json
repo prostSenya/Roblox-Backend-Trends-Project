@@ -1,0 +1,21 @@
+{
+  "kind": "offline_sqlite_pilot_not_postgres_benchmark",
+  "as_of": "2026-12-02T16:03:48.0105850Z",
+  "games": 170,
+  "raw_ccu": 259894,
+  "raw_visits": 259894,
+  "raw_rows": 519788,
+  "compact_rows": 259894,
+  "roundtrip_rows": 519788,
+  "rollups_1h": 25650,
+  "complete_ccu_1h": 24530,
+  "complete_visits_1h": 0,
+  "rollups_6h": 4077,
+  "complete_ccu_6h": 3922,
+  "complete_visits_6h": 0,
+  "six_hour_parity": 4077,
+  "raw_bytes": 135131136,
+  "compact_bytes": 76046336,
+  "rollup_bytes": 21311488,
+  "elapsed_seconds": 17.804
+}

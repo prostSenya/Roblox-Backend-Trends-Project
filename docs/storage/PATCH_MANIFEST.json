@@ -1,0 +1,38 @@
+{
+  "src/Roblox.Trends.Application/Growth/TemporalCcuCalculator.cs": {
+    "baseline_sha256": "61c0ae792fbf12597788454f26ba8a195f959e8f979362c4596c3c46afe2089d",
+    "patched_sha256": "56749f7d34e14328fe1fb6cb92a3722c6bc71db1bd2a28ee6e2b8e394b98e809"
+  },
+  "src/Roblox.Trends.Application/Growth/HistoricalCcuRollupCalculator.cs": {
+    "baseline_sha256": null,
+    "patched_sha256": "cde5cfcee537c517330460b36affdab5ca0a3c7950d70248aca3bf1bfe06140b"
+  },
+  "tests/Roblox.Trends.Tests/HistoricalCcuRollupCalculatorTests.cs": {
+    "baseline_sha256": null,
+    "patched_sha256": "79688a5cd62a53d1255a18bba264137179245711b0f77a1993da4fc8a6ee17b0"
+  },
+  "scripts/Prototype-CompactHistory.py": {
+    "baseline_sha256": null,
+    "patched_sha256": "7aa5570c36d4b20582ec40d90961c6be58d7962ecdb3ae94168676daf30b5101"
+  },
+  "scripts/Test-CompactHistoryPrototype.py": {
+    "baseline_sha256": null,
+    "patched_sha256": "13eabcf2131e77bb26d436b4f8d175ee94c22cd4536be9103e809f54d7db2205"
+  },
+  "Tasks/TASK_118_STORAGE_PROTOTYPE.md": {
+    "baseline_sha256": null,
+    "patched_sha256": "885dcbe90288c0614806f6788ba083eb04f1f0c5f6cfdb7d597204f2cd2964d8"
+  },
+  "Tasks/TASK.md": {
+    "baseline_sha256": "c6509670e5dc54f429a2c5469f2b736887278dc6eaa271d2fce7d4bc78d74ee4",
+    "patched_sha256": "5960fc9b642a3aa8cfa86c60970a88f47cd2cc9d624bc879026277a16e480b07"
+  },
+  "docs/storage/STORAGE_PROTOTYPE_REPORT.md": {
+    "baseline_sha256": null,
+    "patched_sha256": "dc726b28d9b0ab6367d870e96929024d1edadae4737561402c75c6f4c11a7e19"
+  },
+  "docs/storage/storage-prototype-measurements.json": {
+    "baseline_sha256": null,
+    "patched_sha256": "e98aa2945aebb00a148f2cfd9fc11d8e0f0678e1af43bd82c351d25ce80bd343"
+  }
+}

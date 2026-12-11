@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RobloxTrendsWebApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3ff6d34dabf6d1ed79f2b8928b931c46998e3cc8")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+aae663e91f6af646d7b5ef94f96f876af2729c20")]
 [assembly: System.Reflection.AssemblyProductAttribute("RobloxTrendsWebApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RobloxTrendsWebApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

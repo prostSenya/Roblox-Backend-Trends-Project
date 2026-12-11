@@ -1,3 +1,9 @@
+# Текущее ТЗ — исследовательский прототип хранения
+
+2026-12-04. [TASK 118/111](TASK_118_STORAGE_PROTOTYPE.md): Python 9/9 tests, 519788/519788 rows round-trip, 4077/4077 six-hour parity. Пользователь подтвердил .NET 10 сборку и 44/44 тестов HistoricalCcuRollup/Temporal. TASK 118/B: добавлена изолированная PostgreSQL lab, 2 новых теста и benchmark; [инструкция](../docs/storage/POSTGRES_COMPACT_HISTORY_LAB.md). Новый PG-прогон, интеграция и migration открыты. [Первый отчёт](../docs/storage/STORAGE_PROTOTYPE_REPORT.md). TASK 115 live gate сохраняется.
+
+---
+
 # Текущее ТЗ — Production Diagnostics
 
 2026-12-02. Аудит 114 принят. [TASK 115](TASK_115_PRODUCTION_DIAGNOSTICS.md) — локальные проверки и fallback готовы, два свежих среза VPS ждут действующего доступа. [Отчёт и инструкции](../docs/audit/production-diagnostics-summary.md). [TASK 122](TASK_122_ADAPTIVE_MONITORING.md) — формулы и локальный replay. [Roadmap](ROADMAP_TASKS.md).
